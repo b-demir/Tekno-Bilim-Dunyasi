@@ -219,6 +219,19 @@ class IletisimFormYoneticisi {
 
         // Tüm alanlar doğru doldurulduysa kullanıcının adını alıp kişiselleştirilmiş başarı mesajı ve toast bildirimi gösteriyoruz
         let kullanici_adi = this.ad_soyad_input.value.trim();
+
+        // İleride admin panelinde görüntülenebilmesi için mesajı VeriYoneticisi üzerinden localStorage'a kaydediyoruz
+        if (window.VeriYoneticisi) {
+            const seciliOncelik = this.form_elemani.querySelector('input[name="oncelik"]:checked');
+            window.VeriYoneticisi.iletisimMesajiEkle({
+                adSoyad: kullanici_adi,
+                eposta: this.eposta_input.value.trim(),
+                konu: this.konu_select.value,
+                oncelik: seciliOncelik ? seciliOncelik.value : "normal",
+                mesaj: this.mesaj_textarea.value.trim()
+            });
+        }
+
         this.uyariGoster("success", `Teşekkürler ${kullanici_adi}! Mesajınız başarıyla alındı. En kısa sürede e-posta adresinize dönüş yapılacaktır.`);
         this.toastGoster("İletişim formunuz başarıyla gönderildi.");
 

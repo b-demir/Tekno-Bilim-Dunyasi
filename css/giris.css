@@ -24,7 +24,7 @@
     width: 64px; /* amblemin genişliği */
     height: 64px; /* yüksekliği de 64px olduğu için rounded-circle ile tam yuvarlak görünür */
     background: var(--vurgu-renk); /* arka planı vurgu rengiyle doldurur */
-    color: #222831; /* içindeki ikonun her temada okunması için koyu renk verdik */
+    color: var(--vurgu-metin); /* içindeki ikonun her temada yüksek kontrastla okunması için */
 }
 
 /* Amblemin hemen altındaki küçük "Tekno Bilim Dünyası" üst yazısı */
@@ -79,14 +79,14 @@
 /* Göz butonunun üzerine gelince veya buton seçili olunca rengi canlandırıyoruz */
 .GirisSifreButon:hover, .GirisSifreButon:focus {
     background-color: var(--vurgu-renk); /* zemini vurgu rengi yapar */
-    color: #222831; /* ikon koyu renge döner */
+    color: var(--vurgu-metin); /* ikon yüksek kontrastlı renge döner */
     border-color: var(--vurgu-renk); /* kenarlığı da zeminle aynı renk yapar */
 }
 
 /* Formun en altındaki tam genişlikli "Giriş Yap" gönderme butonu */
 .GirisGonderButon {
     background-color: var(--vurgu-renk); /* ana eylem butonu olduğu için vurgu rengini kullanır */
-    color: #222831; /* buton yazısı her iki temada da koyu ve okunaklı kalır */
+    color: var(--vurgu-metin); /* buton yazısı her iki temada da okunaklı kalır */
     border: 1px solid transparent; /* varsayılan kenarlığı görünmez yapar */
     border-radius: 12px; /* köşeleri 12px yuvarlatır */
 }
@@ -94,7 +94,7 @@
 /* Giriş butonunun üzerine gelince veya klavyeden seçilince ufak bir hareket efekti */
 .GirisGonderButon:hover, .GirisGonderButon:focus-visible {
     background-color: var(--vurgu-hover); /* üzerine gelince biraz daha koyu tonunu alır */
-    color: #222831; /* yazı rengini koyu tutar */
+    color: var(--vurgu-metin); /* yazı rengini korur */
     transform: translateY(-1px); /* butonu 1 piksel yukarı kaydırıp hafif kalkma hissi verir */
 }
 
@@ -138,4 +138,64 @@
     .GirisKarti {
         border-radius: 18px; /* dar ekranda 24px yerine 18px köşe yuvarlaklığı daha derli toplu durur */
     }
+}
+
+/* Kayıt ol sayfasındaki şifre gücü çubuğu */
+.SifreGucCubuk {
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--ikon-buton-bg);
+    overflow: hidden;
+}
+
+.SifreGucDolgu {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.SifreGucDolgu.Zayif {
+    background-color: #dc3545;
+}
+
+.SifreGucDolgu.Orta {
+    background-color: #fd7e14;
+}
+
+.SifreGucDolgu.Guclu {
+    background-color: #198754;
+}
+
+/* Giriş ve kayıt kartları arasında geçiş bağlantısı */
+.AuthGecisLink {
+    color: var(--metin-ana);
+    text-decoration: underline;
+    text-decoration-color: var(--vurgu-renk);
+    text-underline-offset: 4px;
+    transition: opacity 0.2s ease;
+}
+
+.AuthGecisLink:hover {
+    opacity: 0.78;
+}
+
+/* Giriş sayfasındaki demo hesaplar bilgi ve tek-tık doldurma kutusu */
+.DemoHesapKutusu {
+    background-color: var(--arka-plan);
+    border: 1px dashed var(--kenarlik);
+    border-radius: 14px;
+}
+
+.DemoHesapBtn {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.DemoHesapBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
 }

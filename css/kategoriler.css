@@ -1,0 +1,101 @@
+/* Kategoriler sayfasına özel stiller: tema değişkenleri style.css içinden gelir */
+
+/* Üst filtreleme, anlık arama ve sıralama paneli */
+.KategoriFiltrePaneli {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+[data-bs-theme="dark"] .KategoriFiltrePaneli {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+/* Arama kutusu ve sıralama seçicisi */
+.KategoriAramaIkon {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.KategoriAramaInput,
+.KategoriSiralaSelect {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+.KategoriAramaInput::placeholder {
+    color: var(--metin-ana);
+    opacity: 0.55;
+}
+
+.KategoriAramaInput:focus,
+.KategoriSiralaSelect:focus {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 24%, transparent);
+}
+
+/* Ana sayfadaki Editörün Seçimi kartlarıyla uyumlu tam arka plan görselli haber kartları */
+.KategoriOverlayKart {
+    height: 390px;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.KategoriOverlayKart:hover {
+    transform: translateY(-3px);
+}
+
+@media (max-width: 767px) {
+    .KategoriOverlayKart {
+        height: 330px;
+    }
+}
+
+.KategoriKartOverlay {
+    padding: 20px;
+    background: linear-gradient(to top,
+            rgba(0, 0, 0, 0.95) 0%,
+            rgba(0, 0, 0, 0.68) 58%,
+            rgba(0, 0, 0, 0.12) 100%);
+}
+
+.KategoriKartMeta {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* Karttaki stretched-link üstünde bağımsız tıklanabilen etiket rozetleri */
+.KategoriEtiketPillOverlay {
+    position: relative;
+    z-index: 2;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(4px);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.KategoriEtiketPillOverlay:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Eşleşen haber yoksa gösterilen boş durum kartı */
+.KategoriBosKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px dashed var(--kenarlik);
+    border-radius: 16px;
+}

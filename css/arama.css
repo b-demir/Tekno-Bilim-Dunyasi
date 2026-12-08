@@ -1,0 +1,244 @@
+/* Gelişmiş Arama sayfasına özel stiller: renkler style.css içindeki tema değişkenlerinden alınır */
+
+/* Sayfa üstündeki geniş arama kartı */
+.AramaHeroKarti {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+[data-bs-theme="dark"] .AramaHeroKarti {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.AramaHeroInputGrup {
+    border: 1.5px solid var(--kenarlik);
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--arka-plan);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AramaHeroInputGrup:focus-within {
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--vurgu-renk) 22%, transparent);
+}
+
+.AramaHeroInput {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: none;
+    min-height: 50px;
+    font-size: 1rem;
+}
+
+.AramaHeroInput:focus {
+    background-color: transparent;
+    color: var(--metin-ana);
+    box-shadow: none;
+}
+
+.AramaHeroInput::placeholder {
+    color: var(--metin-ana);
+    opacity: 0.55;
+}
+
+.AramaHeroBtn {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border: none;
+    transition: background-color 0.2s ease;
+}
+
+.AramaHeroBtn:hover {
+    background-color: var(--vurgu-hover);
+    color: var(--vurgu-metin);
+}
+
+/* Popüler ve son aramalar öneri çipleri */
+.AramaOneriCip {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.AramaOneriCip:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Sol sütundaki gelişmiş filtre paneli */
+.AramaFiltreSidebar {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+[data-bs-theme="dark"] .AramaFiltreSidebar {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+@media (min-width: 992px) {
+    .AramaFiltreSidebar {
+        position: sticky;
+        top: 132px;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+        transition: top 0.3s ease;
+    }
+
+    body.HeaderGizliAktif .AramaFiltreSidebar {
+        top: 20px;
+        max-height: calc(100vh - 40px);
+    }
+}
+
+.AramaFiltreGrup {
+    border-bottom: 1px solid var(--kenarlik);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+.AramaFiltreGrup:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.AramaFiltreSidebar .form-check-input:checked {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+}
+
+.AramaFormKontrol {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.AramaFormKontrol:focus {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 22%, transparent);
+}
+
+/* Ana sayfadaki Son Yazılar tablosuyla uyumlu Liste görünümü satırı */
+.AramaListeSatir {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border-bottom: 1px solid var(--kenarlik);
+    padding: 24px 0;
+}
+
+.AramaListeSatir:first-child {
+    padding-top: 8px;
+}
+
+.AramaListeGorselKutu {
+    width: 100%;
+    height: 215px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+    .AramaListeGorselKutu {
+        width: 38%;
+        max-width: 290px;
+        height: 205px;
+    }
+}
+
+.AramaSonucGorsel {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.AramaListeGorselKutu:hover .AramaSonucGorsel {
+    transform: scale(1.02);
+}
+
+/* Izgara (Grid) görünümü: Ana sayfadaki Carousel kartlarıyla uyumlu tam arka plan görselli kart */
+.AramaGridOverlayKart {
+    height: 370px;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s ease;
+}
+
+.AramaGridOverlayKart:hover {
+    transform: translateY(-3px);
+}
+
+@media (max-width: 767px) {
+    .AramaGridOverlayKart {
+        height: 320px;
+    }
+}
+
+.AramaGridMeta {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* Aranan kelime vurgusu */
+.AramaVurgu {
+    background-color: color-mix(in srgb, var(--vurgu-renk) 25%, transparent);
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 3px;
+    font-weight: 700;
+}
+
+/* Koyu görsel overlay üstünde aranan kelimenin net okunması için */
+.AramaGridOverlayKart .AramaVurgu {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Görünüm değiştirici ve sayfalama butonları */
+.AramaGorunumBtn,
+.AramaSayfaBtn {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.AramaGorunumBtn:hover,
+.AramaSayfaBtn:hover:not(:disabled) {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+}
+
+.AramaGorunumBtn.Aktif,
+.AramaSayfaBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Aktif filtre kaldırılabilir çipi */
+.AktifFiltreCip {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-size: 0.78rem;
+}
+
+.AktifFiltreCip:hover {
+    border-color: var(--vurgu-renk);
+}

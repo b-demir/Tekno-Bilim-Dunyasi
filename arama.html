@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<!-- Gelişmiş Arama sayfası: sol sütunda çoklu filtreler, sağ sütunda liste/ızgara sonuçları, kelime vurgulama ve sayfalama -->
+<html lang="tr" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <script>
+        // Sayfa alt klasörden açılsa bile göreceli css, js ve sayfa linklerinin proje kökünden çözülmesi için <base> etiketi yazıyoruz
+        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi";
+        const tam_yol = window.location.href;
+        const klasor_baslangici = tam_yol.indexOf(PROJE_KLASORU);
+        if (klasor_baslangici !== -1) {
+            const ana_dizin = tam_yol.substring(0, klasor_baslangici + PROJE_KLASORU.length) + "/";
+            document.write('<base href="' + ana_dizin + '">');
+        }
+    </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tekno Bilim Dünyası gelişmiş haber arama ve çoklu filtreleme sayfası">
+    <title>Arama | Tekno Bilim Dünyası</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/arama.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="js/veri-yoneticisi.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/arama.js" defer></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Ortak üst menü -->
+    <header class="sticky-top SiteHeader">
+
+        <!-- Masaüstü menü -->
+        <div class="d-none d-lg-block">
+            <div class="UstCubuk py-2">
+                <div class="container d-flex justify-content-end align-items-center gap-2">
+                    <form id="masaustu_arama_formu" class="d-flex align-items-center" role="search">
+                        <input type="search" id="masaustu_arama_input"
+                            class="form-control form-control-sm rounded-pill AramaKutusu"
+                            placeholder="Sitede ara..." aria-label="Sitede ara">
+                        <button type="button" id="masaustu_arama_butonu"
+                            class="btn btn-sm rounded-circle YuvarlakIkonButon ms-1"
+                            aria-label="Arama kutusunu aç veya kapat">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+
+                    <button type="button" class="btn btn-sm rounded-circle YuvarlakIkonButon TemaDegistirBtn"
+                        aria-label="Temayı değiştir" title="Açık / Koyu Mod">
+                        <i class="bi bi-moon-stars-fill TemaIkonu"></i>
+                    </button>
+
+                    <!-- Oturum durumuna göre main.js tarafından doldurulur -->
+                    <div id="masaustu_oturum_alani" class="d-flex align-items-center gap-2">
+                        <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">GİRİŞ YAP</a>
+                        <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">KAYIT OL</a>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="navbar navbar-expand-lg py-3 AnaNavbar" aria-label="Ana Menü">
+                <div class="container">
+                    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo" href="index.html">
+                        <span>Tekno Bilim Dünyası</span>
+                    </a>
+
+                    <ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=uzay">Uzay</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=donanim">Donanım</a>
+                        </li>
+
+                        <li class="nav-item MenuAyraciItem" aria-hidden="true">
+                            <span class="MenuAyraci">|</span>
+                        </li>
+
+                        <!-- Sayfalar Dropdown Menüsü (Masaüstü) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle active fw-semibold" href="#" id="sayfalar_dropdown_masaustu"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sayfalar
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end SayfalarDropdownMenu" aria-labelledby="sayfalar_dropdown_masaustu">
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="index.html"><i class="bi bi-house-door me-2"></i>Ana Sayfa</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kategoriler.html"><i class="bi bi-tags me-2"></i>Kategoriler</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem active" aria-current="page" href="arama.html"><i class="bi bi-search me-2"></i>Arama</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="hakkimizda.html"><i class="bi bi-info-circle me-2"></i>Hakkımızda</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="iletisim.html"><i class="bi bi-envelope me-2"></i>İletişim</a></li>
+                                <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="giris.html"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kayit.html"><i class="bi bi-person-plus me-2"></i>Kayıt Ol</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Mobil üst çubuk -->
+        <div class="d-lg-none MobilHeader py-2">
+            <div class="container d-flex justify-content-between align-items-center">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo mb-0" href="index.html">
+                    <span class="fs-5">TBD</span>
+                </a>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas" aria-label="Arama yap">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn" aria-label="Temayı değiştir">
+                        <i class="bi bi-moon-stars-fill TemaIkonu"></i>
+                    </button>
+
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
+                        aria-controls="mobil_menu_offcanvas" aria-label="Menüyü aç">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobil Offcanvas Hamburger Menü (transform uygulanan header dışında tutulur) -->
+    <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
+            aria-labelledby="mobil_menu_baslik">
+
+            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">GİRİŞ YAP</a>
+                    <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">KAYIT OL</a>
+                </div>
+
+                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
+                    data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
+                    GERİ DÖN
+                </button>
+            </div>
+
+            <div class="offcanvas-body d-flex flex-column p-0">
+                <nav aria-label="Mobil Menü Linkleri">
+                    <ul class="list-unstyled mb-0">
+                        <!-- Sayfalar Açılır/Kapanır Dropdown (Hamburger Menü Modu) -->
+                        <li class="border-bottom OffcanvasKenarlik">
+                            <button class="d-flex justify-content-between align-items-center px-4 py-3 fw-bold MobilDropdownButon"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#mobil_sayfalar_dropdown"
+                                aria-expanded="true" aria-controls="mobil_sayfalar_dropdown">
+                                <span><i class="bi bi-grid me-2"></i>Sayfalar</span>
+                                <i class="bi bi-chevron-down MobilDropdownOk"></i>
+                            </button>
+                            <div class="collapse show MobilDropdownAltListe" id="mobil_sayfalar_dropdown">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="index.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Ana Sayfa</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kategoriler.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kategoriler</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="arama.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink active" aria-current="page">Arama</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="hakkimizda.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Hakkımızda</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="iletisim.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">İletişim</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="giris.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Giriş Yap</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kayit.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kayıt Ol</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75" data-mobil-kategori-baslik>KATEGORİLER</li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=yapay-zeka" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=uzay" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=biyoteknoloji" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=donanim" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="mt-auto p-3 border-top OffcanvasKenarlik">
+                    <form id="mobil_arama_formu" class="input-group" role="search">
+                        <input type="search" id="mobil_arama_input" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
+                        <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    <!-- Ana İçerik -->
+    <main class="flex-grow-1 py-4 py-lg-5">
+        <div class="container">
+
+            <!-- Konum yolu -->
+            <nav aria-label="Sayfa konumu" class="mb-3 small">
+                <a href="index.html" class="text-decoration-none TabloBaslikLink">
+                    <i class="bi bi-house-door-fill me-1"></i>Ana Sayfa
+                </a>
+                <span class="mx-2 opacity-50">/</span>
+                <span class="fw-semibold">Gelişmiş Arama</span>
+            </nav>
+
+            <!-- Üst Geniş Arama Kartı -->
+            <section class="AramaHeroKarti p-4 p-md-5 mb-4" aria-label="Arama kutusu ve hızlı öneriler">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-lg-8">
+                        <h1 class="h3 fw-bold mb-1">
+                            <i class="bi bi-search me-2"></i>Site İçi Gelişmiş Arama
+                        </h1>
+                        <p class="small opacity-75 mb-0">
+                            Başlık, özet, tam metin blokları, yazar veya etiketler arasında anlık arama yapın; sol paneldeki çoklu filtrelerle sonuçları daraltın.
+                        </p>
+                    </div>
+                </div>
+
+                <form id="arama_hero_formu" role="search">
+                    <div class="input-group AramaHeroInputGrup">
+                        <span class="input-group-text bg-transparent border-0 ps-3">
+                            <i class="bi bi-search fs-5 opacity-75" aria-hidden="true"></i>
+                        </span>
+                        <input type="search" id="arama_ana_input" class="form-control AramaHeroInput"
+                            placeholder="Örn: kuantum, Mars, CRISPR, fotonik çip, Rust..." aria-label="Aranacak kelime">
+                        <button type="button" id="arama_temizle_btn" class="btn bg-transparent border-0 px-3 d-none"
+                            aria-label="Arama metnini temizle" title="Temizle">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                        <button type="submit" class="btn px-4 fw-bold AramaHeroBtn">
+                            ARA
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Popüler ve Son Aramalar -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <span class="small fw-semibold opacity-75 me-1">Popüler:</span>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Kuantum">Kuantum</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Yapay Zeka">Yapay Zeka</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Mars">Mars</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="CRISPR">CRISPR</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Fotonik">Fotonik</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Siber">Siber</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Robot">Robot</button>
+                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="6G">6G</button>
+                </div>
+
+                <div id="son_aramalar_satiri" class="d-flex flex-wrap align-items-center gap-2 mt-2 d-none"></div>
+            </section>
+
+            <!-- 2 Sütunlu Ana Düzen: Solda Gelişmiş Filtreler, Sağda Sonuçlar -->
+            <div class="row g-4 align-items-start">
+
+                <!-- Sol Sütun: Çoklu Filtreler -->
+                <aside class="col-lg-3" aria-label="Arama filtreleri">
+                    <!-- Mobilde filtre panelini açıp kapatan buton -->
+                    <div class="d-lg-none mb-3">
+                        <button class="btn w-100 d-flex justify-content-between align-items-center fw-bold py-2 px-3 AramaGorunumBtn rounded-3"
+                            type="button" data-bs-toggle="collapse" data-bs-target="#arama_filtre_collapse"
+                            aria-expanded="false" aria-controls="arama_filtre_collapse">
+                            <span><i class="bi bi-sliders me-2"></i>Detaylı Filtreler</span>
+                            <span id="mobil_filtre_sayisi" class="badge rounded-pill EditorRozet">0</span>
+                        </button>
+                    </div>
+
+                    <div id="arama_filtre_collapse" class="collapse d-lg-block">
+                        <div class="AramaFiltreSidebar p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--kenarlik) !important;">
+                                <h2 class="h6 fw-bold text-uppercase mb-0">
+                                    <i class="bi bi-funnel-fill me-2"></i>Filtreler
+                                </h2>
+                                <button type="button" id="arama_tum_filtreleri_temizle" class="btn btn-sm rounded-pill px-2 py-1 CikisButonu small d-none">
+                                    Temizle
+                                </button>
+                            </div>
+
+                            <!-- 1. Kategoriler (Çoklu Seçim) -->
+                            <div class="AramaFiltreGrup">
+                                <h3 class="small fw-bold text-uppercase opacity-75 mb-2">Kategoriler (Çoklu)</h3>
+                                <div id="filtre_kategori_listesi" class="d-flex flex-column gap-2 small"></div>
+                            </div>
+
+                            <!-- 2. Yayın Tarihi (Radio) -->
+                            <div class="AramaFiltreGrup">
+                                <h3 class="small fw-bold text-uppercase opacity-75 mb-2">Yayın Tarihi</h3>
+                                <div class="d-flex flex-column gap-2 small">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="filtre_tarih" id="tarih_tumu" value="tumu" checked>
+                                        <label class="form-check-label" for="tarih_tumu">Tüm Zamanlar</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="filtre_tarih" id="tarih_7g" value="7g">
+                                        <label class="form-check-label" for="tarih_7g">Son 7 Gün</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="filtre_tarih" id="tarih_30g" value="30g">
+                                        <label class="form-check-label" for="tarih_30g">Son 30 Gün</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="filtre_tarih" id="tarih_90g" value="90g">
+                                        <label class="form-check-label" for="tarih_90g">Son 3 Ay</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="filtre_tarih" id="tarih_365g" value="365g">
+                                        <label class="form-check-label" for="tarih_365g">Son 1 Yıl</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Okuma Süresi (Çoklu Seçim) -->
+                            <div class="AramaFiltreGrup">
+                                <h3 class="small fw-bold text-uppercase opacity-75 mb-2">Okuma Süresi</h3>
+                                <div class="d-flex flex-column gap-2 small">
+                                    <div class="form-check">
+                                        <input class="form-check-input filtre-okuma-cb" type="checkbox" id="okuma_kisa" value="kisa">
+                                        <label class="form-check-label" for="okuma_kisa">Kısa (1 - 3 dk)</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filtre-okuma-cb" type="checkbox" id="okuma_orta" value="orta">
+                                        <label class="form-check-label" for="okuma_orta">Orta (4 - 5 dk)</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filtre-okuma-cb" type="checkbox" id="okuma_detayli" value="detayli">
+                                        <label class="form-check-label" for="okuma_detayli">Detaylı (6+ dk)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Yazar Seçimi -->
+                            <div class="AramaFiltreGrup">
+                                <label for="filtre_yazar_select" class="small fw-bold text-uppercase opacity-75 mb-2 d-block">Yazar</label>
+                                <select id="filtre_yazar_select" class="form-select form-select-sm AramaFormKontrol">
+                                    <option value="tumu">Tüm Yazarlar</option>
+                                </select>
+                            </div>
+
+                            <!-- 5. Özel İçerik Filtreleri (Switch) -->
+                            <div class="AramaFiltreGrup">
+                                <h3 class="small fw-bold text-uppercase opacity-75 mb-2">İçerik Özellikleri</h3>
+                                <div class="d-flex flex-column gap-2 small">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="filtre_sadece_manset">
+                                        <label class="form-check-label" for="filtre_sadece_manset">Sadece Manşetler</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="filtre_editor_secimi">
+                                        <label class="form-check-label" for="filtre_editor_secimi">Editörün Seçimi</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="filtre_yorumlu">
+                                        <label class="form-check-label" for="filtre_yorumlu">Yorumlu Haberler</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="filtre_kod_veya_bilgi">
+                                        <label class="form-check-label" for="filtre_kod_veya_bilgi">Kod / Bilgi Kutusu İçeren</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. Etiket Bulutu -->
+                            <div class="AramaFiltreGrup">
+                                <h3 class="small fw-bold text-uppercase opacity-75 mb-2">Popüler Etiketler</h3>
+                                <div id="filtre_etiket_bulutu" class="d-flex flex-wrap gap-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Sağ Sütun: Arama Sonuçları -->
+                <section class="col-lg-9" id="arama_sonuc_bolumu" aria-label="Arama sonuçları">
+
+                    <!-- Araç Çubuğu: Sonuç Özeti, Sıralama ve Görünüm Modu -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom" style="border-color: var(--kenarlik) !important;">
+                        <div id="arama_sonuc_ozeti" class="small fw-semibold">
+                            Sonuçlar hazırlanıyor...
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <select id="arama_siralama_select" class="form-select form-select-sm AramaFormKontrol" style="width: auto;" aria-label="Sıralama ölçütü">
+                                <option value="ilgililik">İlgililik / En Yeni</option>
+                                <option value="en-cok-okunan">En Çok Okunan</option>
+                                <option value="en-eski">En Eski</option>
+                                <option value="en-kisa">En Kısa Okuma</option>
+                                <option value="baslik-az">Başlık (A - Z)</option>
+                            </select>
+
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Görünüm modu">
+                                <button type="button" id="gorunum_liste_btn" class="btn AramaGorunumBtn Aktif" title="Liste görünümü" aria-label="Liste görünümü">
+                                    <i class="bi bi-list-ul"></i>
+                                </button>
+                                <button type="button" id="gorunum_grid_btn" class="btn AramaGorunumBtn" title="Izgara görünümü" aria-label="Izgara görünümü">
+                                    <i class="bi bi-grid-fill"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aktif Filtre Çipleri -->
+                    <div id="arama_aktif_filtreler" class="d-flex flex-wrap align-items-center gap-2 mb-3 d-none"></div>
+
+                    <!-- Sonuç Listesi -->
+                    <div id="arama_sonuc_listesi" class="d-flex flex-column gap-3">
+                        <div class="p-5 text-center rounded-4 border">
+                            <div class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
+                            <span>Haberler taranıyor...</span>
+                        </div>
+                    </div>
+
+                    <!-- Numaralı Sayfalama -->
+                    <nav id="arama_sayfalama_nav" class="mt-4 d-flex justify-content-center" aria-label="Arama sonuç sayfaları"></nav>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Ortak footer -->
+    <footer class="SiteFooter pt-5 pb-4 mt-4">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom FooterKenarlik">
+                <div class="col-lg-5">
+                    <a href="index.html" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5 mb-3 MarkaLogo">
+                        <span>Tekno Bilim Dünyası</span>
+                    </a>
+                    <p class="small mb-0">
+                        Bilim, teknoloji, uzay ve mühendislik dünyasından en güncel gelişmeleri sade ve anlaşılır bir dille aktaran dijital yayın platformu.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 fw-bold mb-3">Sayfalar</h3>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="index.html" class="FooterLink">Ana Sayfa</a></li>
+                        <li><a href="kategoriler.html" class="FooterLink">Kategoriler</a></li>
+                        <li><a href="arama.html" class="FooterLink">Arama</a></li>
+                        <li><a href="hakkimizda.html" class="FooterLink">Hakkımızda</a></li>
+                        <li><a href="iletisim.html" class="FooterLink">İletişim</a></li>
+                        <li><a href="giris.html" class="FooterLink">Giriş Yap</a></li>
+                        <li><a href="kayit.html" class="FooterLink">Kayıt Ol</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-4">
+                    <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
+                    <ul id="footer_one_cikan_kategoriler" class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="kategoriler.html?kategori=yapay-zeka" class="FooterLink">Yapay Zeka</a></li>
+                        <li><a href="kategoriler.html?kategori=uzay" class="FooterLink">Uzay ve Astronomi</a></li>
+                        <li><a href="kategoriler.html?kategori=biyoteknoloji" class="FooterLink">Biyoteknoloji</a></li>
+                        <li><a href="kategoriler.html?kategori=donanim" class="FooterLink">Donanım ve Yazılım</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+                <span>&copy; 2026 Tekno Bilim Dünyası. Tüm hakları saklıdır.</span>
+                <span>Kırklareli Üniversitesi Yazılım Mühendisliği</span>
+            </div>
+        </div>
+    </footer>
+
+    <button type="button" id="yukari_cik_butonu" class="btn rounded-circle shadow YukariCikBtn"
+        aria-label="Sayfanın en üstüne çık" title="Yukarı Çık">
+        <i class="bi bi-arrow-up fs-5"></i>
+    </button>
+
+</body>
+
+</html>

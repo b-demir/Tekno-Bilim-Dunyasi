@@ -1,86 +1,165 @@
-// Giriş sayfasındaki form doğrulama, şifre göster/gizle ve e-posta hatırlama işlemleri (gerçek sunucu girişi yok)
-document.addEventListener("DOMContentLoaded", function () {
-    // HTML'deki form, inputlar, butonlar ve bildirim kutusu elemanlarını id ile seçiyoruz
-    const form = document.getElementById("girisFormu"); // giriş formunun kendisi
-    const eposta = document.getElementById("girisEposta"); // e-posta input kutusu
-    const sifre = document.getElementById("girisSifre"); // şifre input kutusu
-    const goster = document.getElementById("sifreGosterButon"); // şifrenin yanındaki göz butonu
-    const hatirla = document.getElementById("beniHatirla"); // "E-postamı hatırla" onay kutusu
-    const toastEl = document.getElementById("girisBildirim"); // sağ altta çıkacak Bootstrap toast kutusu
-    const toastText = document.getElementById("girisBildirimMetni"); // toast içindeki mesaj yazısı alanı
+// Giriş sayfasındaki form doğrulama, demo hesap doldurma ve VeriYoneticisi üzerinden oturum açma işlemleri
 
-    // Güvenlik için sadece e-posta adresini localStorage'da tutuyoruz, şifreyi kesinlikle kaydetmiyoruz
+document.addEventListener("DOMContentLoaded", async function () {
+    const form = document.getElementById("girisFormu");
+    if (!form) return;
+
+    const eposta = document.getElementById("girisEposta");
+    const sifre = document.getElementById("girisSifre");
+    const goster = document.getElementById("sifreGosterButon");
+    const hatirla = document.getElementById("beniHatirla");
+    const uyariEl = document.getElementById("girisUyari");
+    const toastEl = document.getElementById("girisBildirim");
+    const toastText = document.getElementById("girisBildirimMetni");
+    const demoButonlari = document.querySelectorAll(".DemoHesapBtn");
+    const gonderBtn = form.querySelector('button[type="submit"]');
+    let girisTamlandi = false;
+
+    if (window.VeriYoneticisi) {
+        await window.VeriYoneticisi.hazirla();
+    }
+
+    // URL parametresinde ?eposta= varsa (kayıt sonrası yönlendirmeden geldiyse) e-posta kutusunu otomatik doldur
+    const urlParametreleri = new URLSearchParams(window.location.search);
+    const gelenEposta = urlParametreleri.get("eposta");
     const kayitliEposta = localStorage.getItem("tbd_hatirlanan_eposta");
-    // Eğer daha önceden kayıtlı e-posta varsa kutuyu otomatik doldurup onay kutusunu işaretliyoruz
-    if (kayitliEposta) { eposta.value = kayitliEposta; hatirla.checked = true; }
 
-    // Göz butonuna basınca şifreyi açık metin ve yıldızlı şifre modu arasında çeviriyoruz
-    goster.addEventListener("click", function () {
-        // Şu an type="text" ise şifre görünür durumda demektir
-        const gorunur = sifre.type === "text";
-        // Görünürse tekrar password yapıp gizle, gizliyse text yapıp göster
-        sifre.type = gorunur ? "password" : "text";
-        // Ekran okuyucular için butonun basılı durumunu ve açıklamasını güncelliyoruz
-        goster.setAttribute("aria-pressed", String(!gorunur));
-        goster.setAttribute("aria-label", gorunur ? "Şifreyi göster" : "Şifreyi gizle");
-        // Butonun içindeki ikonu açık göz veya üstü çizili göz olarak değiştiriyoruz
-        goster.querySelector("i").className = gorunur ? "bi bi-eye" : "bi bi-eye-slash";
-    });
+    if (gelenEposta) {
+        eposta.value = gelenEposta;
+        sifre.focus();
+    } else if (kayitliEposta) {
+        eposta.value = kayitliEposta;
+        hatirla.checked = true;
+    }
 
-    // Verilen form alanını HTML5 kurallarına göre kontrol eder, Bootstrap is-valid/is-invalid sınıflarını ve hata mesajını ayarlar
+    function uyariGoster(tur, mesaj) {
+        if (!uyariEl) return;
+        uyariEl.className = `alert alert-${tur} mb-4`;
+        uyariEl.textContent = mesaj;
+    }
+
+    function toastGoster(mesaj) {
+        if (!toastEl || !toastText || typeof bootstrap === "undefined") return;
+        toastText.textContent = mesaj;
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 }).show();
+    }
+
+    // Göz butonuna basınca şifreyi göster / gizle
+    if (goster) {
+        goster.addEventListener("click", function () {
+            const gorunur = sifre.type === "text";
+            sifre.type = gorunur ? "password" : "text";
+            goster.setAttribute("aria-pressed", String(!gorunur));
+            goster.setAttribute("aria-label", gorunur ? "Şifreyi göster" : "Şifreyi gizle");
+            goster.querySelector("i").className = gorunur ? "bi bi-eye" : "bi bi-eye-slash";
+        });
+    }
+
     function alaniDenetle(alan) {
-        // Tarayıcının yerleşik checkValidity() metoduyla required, type="email" ve minlength gibi kuralları test ediyoruz
-        let gecerli = alan.checkValidity();
-        // Kontrol edilen alan e-posta kutusuysa, boş mu yoksa formatı mı bozuk diye bakıp uygun hata mesajını yazıyoruz
+        const deger = alan.value.trim();
+        let gecerli = false;
+
         if (alan === eposta) {
             const hata = document.getElementById("epostaHata");
-            hata.textContent = alan.validity.valueMissing
-                ? "E-posta adresini gir."
-                : "Geçerli bir e-posta adresi gir.";
-        }
-        // Kontrol edilen alan şifre kutusuysa boş mu yoksa 6 karakterden kısa mı diye mesajı güncelliyoruz
-        if (alan === sifre) {
+            if (!deger) {
+                hata.textContent = "E-posta adresini veya kullanıcı adını gir.";
+                gecerli = false;
+            } else if (deger.includes("@")) {
+                gecerli = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(deger);
+                hata.textContent = "Geçerli bir e-posta adresi gir.";
+            } else {
+                gecerli = deger.length >= 3;
+                hata.textContent = "Kullanıcı adı en az 3 karakter olmalıdır.";
+            }
+        } else if (alan === sifre) {
             const hata = document.getElementById("sifreHata");
+            gecerli = alan.value.length >= 6;
             hata.textContent = alan.validity.valueMissing
                 ? "Şifreni gir."
                 : "Şifre en az 6 karakter olmalıdır.";
         }
-        // Geçersizse kırmızı (is-invalid), geçerliyse yeşil (is-valid) Bootstrap sınıfını açıp kapatıyoruz
+
         alan.classList.toggle("is-invalid", !gecerli);
         alan.classList.toggle("is-valid", gecerli);
-        // Sonucu form gönderme adımında kullanmak için geri döndürüyoruz
         return gecerli;
     }
 
-    // E-posta veya şifre alanı bir kez denetlenmişse, kullanıcı yazı yazdıkça anlık olarak tekrar kontrol ediyoruz
-    [eposta, sifre].forEach(alan => {
+    [eposta, sifre].forEach((alan) => {
         alan.addEventListener("input", () => {
-            // İlk yazmaya başlarken hemen kırmızı göstermemek için sadece önceden sınıf almış alanları anlık günceller
-            if (alan.classList.contains("is-invalid") || alan.classList.contains("is-valid")) alaniDenetle(alan);
+            if (alan.classList.contains("is-invalid") || alan.classList.contains("is-valid")) {
+                alaniDenetle(alan);
+            }
         });
     });
 
-    // Giriş formu gönderilmeye çalışıldığında çalışır
-    form.addEventListener("submit", function (event) {
-        // Formun sayfayı yenileyip sunucuya göndermesini engelliyoruz
+    // Demo hesap butonlarına tıklanınca giriş bilgilerini form alanlarına doldur
+    demoButonlari.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            eposta.value = btn.getAttribute("data-demo-eposta") || "";
+            sifre.value = btn.getAttribute("data-demo-sifre") || "";
+            alaniDenetle(eposta);
+            alaniDenetle(sifre);
+            uyariGoster("info", "Demo hesap bilgileri dolduruldu. Giriş Yap butonuna basarak devam edebilirsiniz.");
+        });
+    });
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
-        // İki alanı da ayrı ayrı denetliyoruz
+        if (girisTamlandi) return;
         const epostaGecerli = alaniDenetle(eposta);
         const sifreGecerli = alaniDenetle(sifre);
-        // Herhangi biri geçersizse ilk hatalı kutuya odaklanıp işlemi durduruyoruz
+
         if (!epostaGecerli || !sifreGecerli) {
+            uyariGoster("danger", "Lütfen geçerli giriş bilgilerini girin.");
             (epostaGecerli ? sifre : eposta).focus();
             return;
         }
-        // "E-postamı hatırla" işaretliyse e-postayı boşlukları kırparak kaydet, değilse eski kaydı sil
-        if (hatirla.checked) localStorage.setItem("tbd_hatirlanan_eposta", eposta.value.trim());
-        else localStorage.removeItem("tbd_hatirlanan_eposta");
-        // Bildirim metnini yazıp Bootstrap Toast bileşeniyle 5 saniyeliğine ekranda gösteriyoruz
-        toastText.textContent = "Form bilgileri geçerli. Bu ödevde gerçek hesap doğrulaması ve oturum açma yapılmaz.";
-        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 5000 }).show();
+
+        if (!window.VeriYoneticisi) {
+            uyariGoster("danger", "Veri yöneticisi yüklenemedi.");
+            return;
+        }
+
+        await window.VeriYoneticisi.hazirla();
+        const sonuc = window.VeriYoneticisi.girisYap(eposta.value, sifre.value);
+
+        if (!sonuc.basarili) {
+            uyariGoster("danger", sonuc.mesaj);
+            toastGoster(sonuc.mesaj);
+            sifre.classList.remove("is-valid");
+            sifre.classList.add("is-invalid");
+            document.getElementById("sifreHata").textContent = sonuc.mesaj;
+            sifre.focus();
+            return;
+        }
+
+        if (hatirla.checked) {
+            localStorage.setItem("tbd_hatirlanan_eposta", eposta.value.trim());
+        } else {
+            localStorage.removeItem("tbd_hatirlanan_eposta");
+        }
+
+        if (typeof oturumArayuzunuGuncelle === "function") {
+            oturumArayuzunuGuncelle();
+        }
+
+        girisTamlandi = true;
+        if (gonderBtn) {
+            gonderBtn.disabled = true;
+            gonderBtn.textContent = "Yönlendiriliyor...";
+        }
+
+        const rolMetni = sonuc.veri.rol === "admin"
+            ? " (Admin)"
+            : (sonuc.veri.yazarMi ? " (Yazar)" : "");
+        uyariGoster("success", `Hoş geldin ${sonuc.veri.adSoyad}${rolMetni}! Ana sayfaya yönlendiriliyorsun...`);
+        toastGoster(`Giriş başarılı! Hoş geldin ${sonuc.veri.adSoyad}.`);
+
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 1400);
     });
 
-    // Kullanıcı "E-postamı hatırla" kutusunun işaretini kaldırırsa kayıtlı e-postayı hemen tarayıcıdan temizliyoruz
     hatirla.addEventListener("change", function () {
         if (!hatirla.checked) localStorage.removeItem("tbd_hatirlanan_eposta");
     });

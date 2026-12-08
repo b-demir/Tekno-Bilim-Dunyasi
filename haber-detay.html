@@ -1,68 +1,49 @@
 <!DOCTYPE html>
-<!-- Tekil bir haberin tam metnini, yorumlarını ve sağ yan menüyü gösteren haber detay sayfası -->
-<!-- data-bs-theme="light" Bootstrap açık temasını başlatır, main.js sonradan değiştirebilir -->
+<!-- Esnek blok tabanlı haber detay sayfası: JSON + localStorage veri katmanından seçilen haberi, blokları ve yorumları yükler -->
 <html lang="tr" data-bs-theme="light">
 
 <head>
-    <!-- UTF-8 karakter kodlaması -->
     <meta charset="UTF-8">
     <script>
         // Dosya nereden açılırsa açılsın göreceli css/js/resim yollarının proje kökünden okunması için <base> etiketi yazıyoruz
-        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi"; // proje kök klasörünün adı
-
-        const tam_yol = window.location.href; // sayfanın o anki tam adresi
-
-        // Klasör adı adreste yoksa -1 döner
+        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi";
+        const tam_yol = window.location.href;
         const klasor_baslangici = tam_yol.indexOf(PROJE_KLASORU);
-
-        // Klasör adı bulunduysa proje ana dizinini bulup sayfaya <base href="..."> ekliyoruz
         if (klasor_baslangici !== -1) {
             const ana_dizin = tam_yol.substring(0, klasor_baslangici + PROJE_KLASORU.length) + "/";
             document.write('<base href="' + ana_dizin + '">');
         }
     </script>
 
-    <!-- Mobil ekranlarda düzgün görüntüleme için viewport ayarı -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tekno Bilim Dünyası haber detay ve makale sayfası">
 
-    <!-- Bootstrap 5.3.3 CSS ve Bootstrap Icons 1.11.3 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        crossorigin="anonymous">
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Önce ortak site stilleri, sonra bu sayfaya özel .hd-avatar stilini içeren haber-detay.css -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/haber-detay.css">
 
-    <!-- Bootstrap JS ve ortak JS dosyamız (defer HTML okunduktan sonra çalıştırır) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        crossorigin="anonymous" defer></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/main.js" defer></script>
+    <script src="js/haber-detay.js" defer></script>
 
-    <!-- Tarayıcı sekme başlığı -->
     <title>Haber Detay - Tekno Bilim Dünyası</title>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-    <!-- Üst menü alanı (sticky-top sayfa kaydırılınca üstte yapışık kalmasını sağlar) -->
+    <!-- Ortak üst menü -->
     <header class="sticky-top SiteHeader">
 
-        <!-- Masaüstü header: mobilde d-none ile gizli, 992px üstünde d-lg-block ile açık -->
+        <!-- Masaüstü menü -->
         <div class="d-none d-lg-block">
-
-            <!-- Üst çubuk: arama kutusu, tema butonu ve giriş butonu -->
             <div class="UstCubuk py-2">
                 <div class="container d-flex justify-content-end align-items-center gap-2">
-
-                    <!-- Masaüstü arama alanı (js/main.js büyütece basınca AramaKutusu'na .Acik sınıfını ekler) -->
                     <form id="masaustu_arama_formu" class="d-flex align-items-center" role="search">
                         <input type="search" id="masaustu_arama_input"
                             class="form-control form-control-sm rounded-pill AramaKutusu"
                             placeholder="Sitede ara..." aria-label="Sitede ara">
-
                         <button type="button" id="masaustu_arama_butonu"
                             class="btn btn-sm rounded-circle YuvarlakIkonButon ms-1"
                             aria-label="Arama kutusunu aç veya kapat">
@@ -70,21 +51,19 @@
                         </button>
                     </form>
 
-                    <!-- Tema değiştirme butonu -->
                     <button type="button" class="btn btn-sm rounded-circle YuvarlakIkonButon TemaDegistirBtn"
                         aria-label="Temayı değiştir" title="Açık / Koyu Mod">
                         <i class="bi bi-moon-stars-fill TemaIkonu"></i>
                     </button>
 
-                    <!-- Giriş yap butonu -->
-                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">
-                        GİRİŞ YAP
-                    </a>
-
+                    <!-- Oturum durumuna göre main.js tarafından doldurulur -->
+                    <div id="masaustu_oturum_alani" class="d-flex align-items-center gap-2">
+                        <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">GİRİŞ YAP</a>
+                        <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">KAYIT OL</a>
+                    </div>
                 </div>
             </div>
 
-            <!-- Ana menü çubuğu -->
             <nav class="navbar navbar-expand-lg py-3 AnaNavbar" aria-label="Ana Menü">
                 <div class="container">
                     <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo" href="index.html">
@@ -92,83 +71,83 @@
                     </a>
 
                     <ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
-                        <!-- Bu haber Yapay Zeka kategorisinde olduğu için Yapay Zeka bağlantısı active işaretli -->
-                        <li class="nav-item">
-                            <a class="nav-link active fw-semibold" aria-current="page" href="haber-detay.html">Yapay Zeka</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Uzay</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=uzay">Uzay</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Biyoteknoloji</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Donanım</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=donanim">Donanım</a>
                         </li>
 
-                        <!-- Kategorilerle sayfa linkleri arasındaki dikey ayraç -->
-                        <li class="nav-item" aria-hidden="true">
+                        <li class="nav-item MenuAyraciItem" aria-hidden="true">
                             <span class="MenuAyraci">|</span>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="index.html">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="hakkimizda.html">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="iletisim.html">İletişim</a>
+                        <!-- Sayfalar Dropdown Menüsü (Masaüstü) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle fw-semibold" href="#" id="sayfalar_dropdown_masaustu"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sayfalar
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end SayfalarDropdownMenu" aria-labelledby="sayfalar_dropdown_masaustu">
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="index.html"><i class="bi bi-house-door me-2"></i>Ana Sayfa</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kategoriler.html"><i class="bi bi-tags me-2"></i>Kategoriler</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="arama.html"><i class="bi bi-search me-2"></i>Arama</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="hakkimizda.html"><i class="bi bi-info-circle me-2"></i>Hakkımızda</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="iletisim.html"><i class="bi bi-envelope me-2"></i>İletişim</a></li>
+                                <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="giris.html"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kayit.html"><i class="bi bi-person-plus me-2"></i>Kayıt Ol</a></li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
             </nav>
-
         </div>
 
-        <!-- Mobil header: sadece 992px altı ekranlarda görünür -->
+        <!-- Mobil üst çubuk -->
         <div class="d-lg-none MobilHeader py-2">
             <div class="container d-flex justify-content-between align-items-center">
-
                 <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo mb-0" href="index.html">
                     <span class="fs-5">TBD</span>
                 </a>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Arama ikonu mobilde offcanvas menüyü açar -->
                     <button type="button" class="btn rounded-circle YuvarlakIkonButon"
-                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
-                        aria-label="Arama yap">
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas" aria-label="Arama yap">
                         <i class="bi bi-search"></i>
                     </button>
 
-                    <!-- Mobil tema değiştirme butonu -->
-                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn"
-                        aria-label="Temayı değiştir">
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn" aria-label="Temayı değiştir">
                         <i class="bi bi-moon-stars-fill TemaIkonu"></i>
                     </button>
 
-                    <!-- Hamburger menü butonu -->
                     <button type="button" class="btn rounded-circle YuvarlakIkonButon"
                         data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
                         aria-controls="mobil_menu_offcanvas" aria-label="Menüyü aç">
                         <i class="bi bi-list fs-5"></i>
                     </button>
                 </div>
-
             </div>
         </div>
+    </header>
 
-        <!-- Sağdan açılan mobil menü (Bootstrap Offcanvas) -->
-        <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
+    <!-- Mobil Offcanvas Hamburger Menü (transform uygulanan header dışında tutulur) -->
+    <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
             aria-labelledby="mobil_menu_baslik">
 
-            <div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-3 border-bottom OffcanvasKenarlik">
-                <a href="giris.html" class="btn rounded-pill px-4 fw-bold OffcanvasGirisButonu">
-                    GİRİŞ YAP
-                </a>
+            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">GİRİŞ YAP</a>
+                    <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">KAYIT OL</a>
+                </div>
 
-                <button type="button" class="btn rounded-pill px-3 fw-semibold OffcanvasGeriButonu"
+                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
                     data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
                     GERİ DÖN
                 </button>
@@ -177,217 +156,186 @@
             <div class="offcanvas-body d-flex flex-column p-0">
                 <nav aria-label="Mobil Menü Linkleri">
                     <ul class="list-unstyled mb-0">
+                        <!-- Sayfalar Açılır/Kapanır Dropdown (Hamburger Menü Modu) -->
                         <li class="border-bottom OffcanvasKenarlik">
-                            <a href="index.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Ana Sayfa</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="hakkimizda.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Hakkımızda</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="iletisim.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">İletişim</a>
+                            <button class="d-flex justify-content-between align-items-center px-4 py-3 fw-bold MobilDropdownButon"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#mobil_sayfalar_dropdown"
+                                aria-expanded="false" aria-controls="mobil_sayfalar_dropdown">
+                                <span><i class="bi bi-grid me-2"></i>Sayfalar</span>
+                                <i class="bi bi-chevron-down MobilDropdownOk"></i>
+                            </button>
+                            <div class="collapse MobilDropdownAltListe" id="mobil_sayfalar_dropdown">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="index.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Ana Sayfa</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kategoriler.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kategoriler</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="arama.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Arama</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="hakkimizda.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Hakkımızda</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="iletisim.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">İletişim</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="giris.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Giriş Yap</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kayit.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kayıt Ol</a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
 
-                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75">KATEGORİLER</li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
+                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75" data-mobil-kategori-baslik>KATEGORİLER</li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=yapay-zeka" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=uzay" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=biyoteknoloji" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=donanim" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
                         </li>
                     </ul>
                 </nav>
 
-                <!-- Mobil menü altındaki arama formu -->
                 <div class="mt-auto p-3 border-top OffcanvasKenarlik">
-                    <form class="input-group" role="search">
-                        <input type="search" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
+                    <form id="mobil_arama_formu" class="input-group" role="search">
+                        <input type="search" id="mobil_arama_input" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
                         <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
                     </form>
                 </div>
             </div>
         </div>
-    </header>
 
-    <!-- Ana içerik alanı: Bootstrap grid ile solda 8 sütunluk haber makalesi, sağda 4 sütunluk yan menü yer alır -->
-    <main class="container py-4 py-lg-5">
+    <!-- Ana içerik alanı -->
+    <main class="container py-4 py-lg-5 flex-grow-1">
+
+        <!-- Geri dönüş ve konum yolu -->
+        <nav aria-label="Sayfa konumu" class="mb-3 small">
+            <a href="index.html" class="text-decoration-none TabloBaslikLink">
+                <i class="bi bi-house-door-fill me-1"></i>Ana Sayfa
+            </a>
+            <span class="mx-2 opacity-50">/</span>
+            <a id="detay_breadcrumb_kategori" href="index.html" class="text-decoration-none TabloBaslikLink">Haberler</a>
+            <span class="mx-2 opacity-50">/</span>
+            <span id="detay_breadcrumb_baslik" class="fw-semibold">Haber Detayı</span>
+        </nav>
 
         <div class="row g-4">
-            <!-- Sol sütun: haberin kendisi ve altındaki yorumlar bölümü (col-lg-8 büyük ekranda 8/12 genişlik alır) -->
+            <!-- Sol sütun: esnek bloklardan oluşan haber makalesi ve yorumlar -->
             <article class="col-lg-8">
-                <!-- Makale kartı (rounded-4 köşeleri yumuşatır, shadow-sm hafif gölge ekler) -->
                 <div class="card rounded-4 shadow-sm">
                     <div class="card-body p-4 p-md-5">
-                        <!-- Kategori etiketi -->
-                        <span class="badge text-bg-warning mb-3 px-3 py-2">Yapay Zeka</span>
+                        <span id="detay_kategori_rozet" class="badge EditorRozet text-uppercase mb-3 px-3 py-2">Yükleniyor</span>
 
-                        <!-- Haber ana başlığı ve giriş özeti (lead yazı boyutunu büyütür, text-body-secondary ikincil renk verir) -->
-                        <h1 class="fw-bold mb-3">Yeni Nesil Yapay Zeka Modelleri Yazılım Geliştirme Süreçlerini Nasıl Dönüştürüyor?</h1>
-                        <p class="lead text-body-secondary mb-4">Otonom kod asistanları ve akıllı test araçları, geliştiricilerin iş akışlarını hızlandırırken yazılım mimarisinde yeni standartlar belirliyor.</p>
+                        <h1 id="detay_baslik" class="fw-bold mb-3">Haber içeriği yükleniyor...</h1>
+                        <p id="detay_ozet" class="lead text-body-secondary mb-4"></p>
 
-                        <!-- Yazar bilgisi ve sosyal medya paylaşım butonları satırı -->
+                        <!-- Yazar ve meta satırı -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 mb-4 border-top border-bottom">
                             <div class="d-flex align-items-center gap-3">
-                                <!-- .hd-avatar sınıfı haber-detay.css içinden gelir; 44x44px daire ve vurgu rengi arka planı verir -->
-                                <div class="hd-avatar rounded-circle border d-flex align-items-center justify-content-center fw-bold">ÇD</div>
+                                <div id="detay_yazar_avatar" class="hd-avatar rounded-circle border d-flex align-items-center justify-content-center fw-bold">TB</div>
                                 <div>
-                                    <div class="fw-semibold">Çiçek Çizmeci Devge</div>
+                                    <div id="detay_yazar_ad" class="fw-semibold">Tekno Bilim</div>
                                     <div class="small text-body-secondary">
-                                        <i class="bi bi-calendar3 me-1"></i>20 Kasım 2026 &nbsp;•&nbsp;
-                                        <i class="bi bi-clock me-1"></i>4 dk okuma
+                                        <i class="bi bi-calendar3 me-1"></i><span id="detay_tarih">-</span>
+                                        &nbsp;•&nbsp;
+                                        <i class="bi bi-clock me-1"></i><span id="detay_okuma_suresi">-</span>
+                                        &nbsp;•&nbsp;
+                                        <i class="bi bi-eye me-1"></i><span id="detay_goruntulenme">0</span>
                                     </div>
                                 </div>
                             </div>
-                            <!-- Paylaşım butonları -->
+
                             <div class="d-flex gap-2">
-                                <button class="btn btn-outline-secondary btn-sm" title="X'te Paylaş"><i class="bi bi-twitter-x"></i></button>
-                                <button class="btn btn-outline-secondary btn-sm" title="LinkedIn'de Paylaş"><i class="bi bi-linkedin"></i></button>
-                                <button class="btn btn-outline-secondary btn-sm" title="Bağlantıyı Kopyala"><i class="bi bi-link-45deg"></i></button>
+                                <button id="paylas_x_btn" type="button" class="btn btn-outline-secondary btn-sm" title="X'te Paylaş">
+                                    <i class="bi bi-twitter-x"></i>
+                                </button>
+                                <button id="paylas_linkedin_btn" type="button" class="btn btn-outline-secondary btn-sm" title="LinkedIn'de Paylaş">
+                                    <i class="bi bi-linkedin"></i>
+                                </button>
+                                <button id="paylas_kopyala_btn" type="button" class="btn btn-outline-secondary btn-sm" title="Bağlantıyı Kopyala">
+                                    <i class="bi bi-link-45deg"></i>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Haber kapak görseli ve alt yazısı (<figure> ve <figcaption>) -->
-                        <figure class="mb-4">
-                            <img src="https://placehold.co/900x480/161E35/A3C6F7?text=Haber+Kapak+Gorseli" class="img-fluid rounded-3 border w-100" alt="Yapay zeka ve yazılım geliştirme">
-                            <figcaption class="small text-body-secondary text-center mt-2">Yapay zeka destekli araçlar, modern yazılım ekiplerinin temel parçası haline geliyor.</figcaption>
+                        <!-- Kapak görseli -->
+                        <figure id="detay_kapak_figure" class="mb-4">
+                            <img id="detay_kapak_img" src="img/teknoloji_resim1.jpg" class="img-fluid rounded-3 border w-100" alt="Haber kapak görseli">
+                            <figcaption id="detay_kapak_aciklama" class="small text-body-secondary text-center mt-2"></figcaption>
                         </figure>
 
-                        <!-- Makalenin ana gövde metni -->
-                        <p>Teknoloji ekosistemindeki hızlı dönüşüm, yazılım geliştirme alışkanlıklarını kökten değiştiriyor. Eskiden saatler süren hata ayıklama (debugging), dokümantasyon yazımı ve birim test süreçleri artık yapay zeka destekli sistemlerle dakikalar içinde tamamlanabiliyor.</p>
-
-                        <h2 class="h4 fw-bold text-primary-emphasis mt-4 mb-3">Geliştiricilerin Rolü Yeniden Tanımlanıyor</h2>
-                        <p>Uzmanlara göre bu dönüşüm yazılımcıların yerini almak yerine, onların odak noktasını tekrarlayan kod bloklarından sistem tasarımına, problem çözmeye ve ürün mimarisine kaydırıyor.</p>
-
-                        <!-- Öne çıkarılan alıntı kutusu (border-start border-4 border-primary ile sol tarafa kalın mavi çizgi koyar) -->
-                        <blockquote class="blockquote bg-body-tertiary border-start border-4 border-primary rounded-3 p-4 my-4">
-                            <p class="fs-6 fst-italic mb-2">"Geleceğin en başarılı yazılım mühendisleri, en hızlı kod yazanlar değil; doğru soruları sorabilen ve sistem mimarisini en verimli şekilde kurgulayabilenler olacak."</p>
-                            <footer class="blockquote-footer mb-0">Teknoloji Araştırma Raporu, 2026</footer>
-                        </blockquote>
-
-                        <h2 class="h4 fw-bold text-primary-emphasis mt-4 mb-3">Dikkat Edilmesi Gereken Kritik Noktalar</h2>
-                        <p>Yapay zeka araçlarını projelere entegre ederken güvenlik, kod kalitesi ve veri gizliliği gibi konular ön plana çıkıyor. Ekiplerin özellikle şu üç başlığa odaklanması öneriliyor:</p>
-
-                        <!-- Öneriler listesi -->
-                        <ul class="mb-4">
-                            <li class="mb-2">Üretilen kodların mutlaka insan gözüyle denetlenmesi (Code Review).</li>
-                            <li class="mb-2">Hassas verilerin ve API anahtarlarının dış sistemlerle paylaşılmaması.</li>
-                            <li>Otomatik test süreçleriyle performans ve güvenlik kontrollerinin artırılması.</li>
-                        </ul>
-
-                        <p>Önümüzdeki dönemde hem bireysel geliştiriciler hem de büyük teknoloji şirketleri için yapay zeka okuryazarlığı, temel bir yetkinlik olarak öne çıkmaya devam edecek.</p>
+                        <!-- Esnek içerik bloklarının yerleştirileceği alan -->
+                        <div id="detay_icerik_bloklari" class="hd-icerik-alani"></div>
 
                         <!-- Makale sonundaki konu etiketleri -->
-                        <div class="d-flex flex-wrap align-items-center gap-2 mt-4 pt-4 border-top">
-                            <span class="small text-body-secondary me-1"><i class="bi bi-tags me-1"></i>Etiketler:</span>
-                            <a href="#" class="badge rounded-pill text-bg-secondary text-decoration-none px-3 py-2">#YapayZeka</a>
-                            <a href="#" class="badge rounded-pill text-bg-secondary text-decoration-none px-3 py-2">#Yazılım</a>
-                            <a href="#" class="badge rounded-pill text-bg-secondary text-decoration-none px-3 py-2">#Teknoloji</a>
-                            <a href="#" class="badge rounded-pill text-bg-secondary text-decoration-none px-3 py-2">#Gündem</a>
-                        </div>
+                        <div id="detay_etiketler" class="d-flex flex-wrap align-items-center gap-2 mt-4 pt-4 border-top"></div>
                     </div>
                 </div>
 
-                <!-- Makale altındaki yorumlar ve yorum ekleme formu kartı -->
-                <section class="card rounded-4 shadow-sm mt-4">
+                <!-- Yorumlar bölümü -->
+                <section class="card rounded-4 shadow-sm mt-4" aria-labelledby="yorum_baslik">
                     <div class="card-body p-4 p-md-5">
-                        <h3 class="h5 fw-bold mb-4">Yorumlar (2)</h3>
+                        <h3 id="yorum_baslik" class="h5 fw-bold mb-4">Yorumlar (0)</h3>
 
-                        <!-- 1. örnek okuyucu yorumu -->
-                        <div class="bg-body-tertiary border rounded-3 p-3 mb-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="fw-semibold text-primary-emphasis">Ahmet Yılmaz</span>
-                                <span class="small text-body-secondary">2 saat önce</span>
-                            </div>
-                            <p class="small mb-0">Özellikle kod inceleme (code review) maddesi çok önemli. Yapay zeka hız kazandırıyor ama kontrolü elden bırakmamak gerekiyor.</p>
-                        </div>
+                        <div id="yorum_listesi" class="mb-4"></div>
 
-                        <!-- 2. örnek okuyucu yorumu -->
-                        <div class="bg-body-tertiary border rounded-3 p-3 mb-4">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="fw-semibold text-primary-emphasis">Elif Kaya</span>
-                                <span class="small text-body-secondary">5 saat önce</span>
-                            </div>
-                            <p class="small mb-0">Çok akıcı ve anlaşılır bir özet olmuş, emeğinize sağlık!</p>
-                        </div>
-
-                        <!-- Yeni yorum yazma formu -->
                         <h4 class="h6 fw-bold mb-3">Bir Yorum Bırak</h4>
-                        <form class="row g-3">
-                            <div class="col-md-6"><input type="text" class="form-control" placeholder="Adınız Soyadınız" required></div>
-                            <div class="col-md-6"><input type="email" class="form-control" placeholder="E-posta Adresiniz" required></div>
-                            <div class="col-12"><textarea class="form-control" rows="4" placeholder="Yorumunuzu buraya yazın..." required></textarea></div>
-                            <div class="col-12"><button type="submit" class="btn btn-warning fw-semibold px-4">Yorumu Gönder</button></div>
+                        <form id="yorum_formu" class="row g-3" novalidate>
+                            <div class="col-md-6">
+                                <input id="yorum_ad" type="text" class="form-control" placeholder="Adınız Soyadınız" required>
+                            </div>
+                            <div class="col-md-6">
+                                <input id="yorum_eposta" type="email" class="form-control" placeholder="E-posta Adresiniz" required>
+                            </div>
+                            <div class="col-12">
+                                <textarea id="yorum_metin" class="form-control" rows="4" placeholder="Yorumunuzu buraya yazın..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-warning fw-semibold px-4">Yorumu Gönder</button>
+                            </div>
                         </form>
                     </div>
                 </section>
             </article>
 
-            <!-- Sağ sütun: arama, popüler haberler, kategoriler ve bülten kartlarını içeren yan menü (col-lg-4) -->
+            <!-- Sağ sütun: yan menü -->
             <aside class="col-lg-4 d-flex flex-column gap-4">
 
                 <!-- Yan menü haber arama kutusu -->
                 <div class="card rounded-4 shadow-sm">
                     <div class="card-body p-4">
                         <h3 class="h6 fw-bold mb-3">Haber Ara</h3>
-                        <div class="input-group">
-                            <input type="text" class="form-control" placeholder="Kelime yazın...">
-                            <button class="btn btn-primary" type="button"><i class="bi bi-search"></i></button>
-                        </div>
+                        <form id="yan_menu_arama_formu" class="input-group" role="search">
+                            <input id="yan_menu_arama_input" type="search" class="form-control" placeholder="Kelime yazın..." aria-label="Haberlerde ara">
+                            <button class="btn btn-primary" type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
+                        </form>
                     </div>
                 </div>
 
-                <!-- Popüler haberler listesi (flex-shrink-0 küçük kare resimlerin ezilmesini engeller) -->
+                <!-- Son yazılar listesi -->
                 <div class="card rounded-4 shadow-sm">
                     <div class="card-body p-4">
-                        <h3 class="h6 fw-bold mb-3">Popüler Haberler</h3>
-                        <div class="d-flex flex-column gap-3">
-                            <!-- 1. popüler haber -->
-                            <a href="haber-detay.html" class="d-flex gap-3 text-decoration-none text-reset">
-                                <img src="https://placehold.co/80x80/283559/E8EEF7?text=AI" class="rounded-2 flex-shrink-0" alt="Haber 1">
-                                <div><h4 class="h6 mb-1">Siber Güvenlikte 2026 Trendleri Neler?</h4><span class="small text-body-secondary">18 Kasım 2026</span></div>
-                            </a>
-                            <!-- 2. popüler haber -->
-                            <a href="haber-detay.html" class="d-flex gap-3 text-decoration-none text-reset">
-                                <img src="https://placehold.co/80x80/283559/E8EEF7?text=Tech" class="rounded-2 flex-shrink-0" alt="Haber 2">
-                                <div><h4 class="h6 mb-1">Sürdürülebilir Veri Merkezleri Yaygınlaşıyor</h4><span class="small text-body-secondary">15 Kasım 2026</span></div>
-                            </a>
-                            <!-- 3. popüler haber -->
-                            <a href="haber-detay.html" class="d-flex gap-3 text-decoration-none text-reset">
-                                <img src="https://placehold.co/80x80/283559/E8EEF7?text=Web" class="rounded-2 flex-shrink-0" alt="Haber 3">
-                                <div><h4 class="h6 mb-1">Kuantum Bilgisayarlarda Yeni Eşik Aşıldı</h4><span class="small text-body-secondary">12 Kasım 2026</span></div>
-                            </a>
-                        </div>
+                        <h3 class="h6 fw-bold mb-3">Son Yazılar</h3>
+                        <div id="yan_menu_son_yazilar" class="d-flex flex-column gap-3"></div>
                     </div>
                 </div>
 
-                <!-- Kategoriler ve yazı sayılarını gösteren Bootstrap list-group kartı -->
+                <!-- Kategoriler ve yazı sayıları -->
                 <div class="card rounded-4 shadow-sm">
                     <div class="card-body p-4">
                         <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
-                        <!-- list-group-flush dış kenarlığı kaldırır, bg-transparent kart rengini korur -->
-                        <div class="list-group list-group-flush">
-                            <a href="haber-detay.html" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0"><span>Yapay Zeka</span><span class="badge text-bg-secondary rounded-pill">24</span></a>
-                            <a href="haber-detay.html" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0"><span>Teknoloji</span><span class="badge text-bg-secondary rounded-pill">18</span></a>
-                            <a href="haber-detay.html" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0"><span>Sürdürülebilirlik</span><span class="badge text-bg-secondary rounded-pill">11</span></a>
-                            <a href="haber-detay.html" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0"><span>Bilim ve Dünya</span><span class="badge text-bg-secondary rounded-pill">9</span></a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Haftalık e-posta bülteni abonelik kartı -->
-                <div class="card rounded-4 shadow-sm border-primary">
-                    <div class="card-body p-4">
-                        <h3 class="h6 fw-bold text-primary-emphasis mb-2">Haftalık Teknoloji Bülteni</h3>
-                        <p class="small text-body-secondary mb-3">En güncel yapay zeka ve teknoloji gelişmelerini her hafta e-postana gönderelim.</p>
-                        <form>
-                            <input type="email" class="form-control mb-2" placeholder="E-posta adresiniz" required>
-                            <button type="submit" class="btn btn-warning w-100 fw-semibold">Abone Ol</button>
-                        </form>
+                        <div id="yan_menu_kategoriler" class="list-group list-group-flush"></div>
                     </div>
                 </div>
 
@@ -395,12 +343,10 @@
         </div>
     </main>
 
-    <!-- Ortak alt bilgi (footer) bölümü -->
+    <!-- Ortak footer -->
     <footer class="SiteFooter pt-5 pb-4 mt-4">
         <div class="container">
             <div class="row g-4 pb-4 border-bottom FooterKenarlik">
-
-                <!-- 1. sütun: logo ve açıklama -->
                 <div class="col-lg-5">
                     <a href="index.html" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5 mb-3 MarkaLogo">
                         <span>Tekno Bilim Dünyası</span>
@@ -410,31 +356,30 @@
                     </p>
                 </div>
 
-                <!-- 2. sütun: sayfa bağlantıları -->
                 <div class="col-6 col-lg-3">
                     <h3 class="h6 fw-bold mb-3">Sayfalar</h3>
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
                         <li><a href="index.html" class="FooterLink">Ana Sayfa</a></li>
+                        <li><a href="kategoriler.html" class="FooterLink">Kategoriler</a></li>
+                        <li><a href="arama.html" class="FooterLink">Arama</a></li>
                         <li><a href="hakkimizda.html" class="FooterLink">Hakkımızda</a></li>
                         <li><a href="iletisim.html" class="FooterLink">İletişim</a></li>
-                        <li><a href="giris.html" class="FooterLink">Giriş Yap / Kayıt Ol</a></li>
+                        <li><a href="giris.html" class="FooterLink">Giriş Yap</a></li>
+                        <li><a href="kayit.html" class="FooterLink">Kayıt Ol</a></li>
                     </ul>
                 </div>
 
-                <!-- 3. sütun: kategori bağlantıları -->
                 <div class="col-6 col-lg-4">
                     <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
-                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-                        <li><a href="haber-detay.html" class="FooterLink">Yapay Zeka</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Uzay ve Astronomi</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Biyoteknoloji</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Donanım ve Yazılım</a></li>
+                    <ul id="footer_one_cikan_kategoriler" class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="kategoriler.html?kategori=yapay-zeka" class="FooterLink">Yapay Zeka</a></li>
+                        <li><a href="kategoriler.html?kategori=uzay" class="FooterLink">Uzay ve Astronomi</a></li>
+                        <li><a href="kategoriler.html?kategori=biyoteknoloji" class="FooterLink">Biyoteknoloji</a></li>
+                        <li><a href="kategoriler.html?kategori=donanim" class="FooterLink">Donanım ve Yazılım</a></li>
                     </ul>
                 </div>
-
             </div>
 
-            <!-- En alt telif satırı -->
             <div class="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
                 <span>&copy; 2026 Tekno Bilim Dünyası. Tüm hakları saklıdır.</span>
                 <span>Kırklareli Üniversitesi Yazılım Mühendisliği</span>
@@ -442,7 +387,16 @@
         </div>
     </footer>
 
-    <!-- Sayfada aşağı inince js/main.js tarafından gösterilen yukarı çık butonu -->
+    <!-- Sağ alt Bootstrap Toast bildirimi -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090">
+        <div id="detay_bildirim_toast" class="toast DetayToast" role="status" aria-live="polite" aria-atomic="true">
+            <div class="d-flex align-items-center">
+                <div id="detay_toast_metin" class="toast-body fw-semibold small"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
+            </div>
+        </div>
+    </div>
+
     <button type="button" id="yukari_cik_butonu" class="btn rounded-circle shadow YukariCikBtn"
         aria-label="Sayfanın en üstüne çık" title="Yukarı Çık">
         <i class="bi bi-arrow-up fs-5"></i>

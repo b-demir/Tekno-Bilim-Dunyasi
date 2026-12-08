@@ -9,16 +9,17 @@
 /* Açık tema için renk değişkenleri (:root varsayılan olarak seçilir, html'de data-bs-theme="light" olunca da burası çalışır) */
 :root,
 [data-bs-theme="light"] {
-    --arka-plan: #FFDCF7; /* sayfanın genel zemini için açık pembe/lila tonu */
-    --header-ust: #B6FFEA; /* en üstteki ince çubuk ve footer zemini için nane yeşili */
-    --header-alt: #FCE2AE; /* ana menü çubuğu ve kartlar için sıcak krem/sarı tonu */
-    --vurgu-renk: #FFB3B3; /* butonlar, rozetler ve dikkat çeken detaylar için pastel mercan pembe */
-    --vurgu-hover: #F29494; /* vurgu butonlarının üzerine gelince biraz daha koyulaşan pembe ton */
-    --metin-ana: #111418; /* açık zeminde rahat okunan koyu yazı rengi */
-    --kenarlik: rgba(17, 20, 24, 0.16); /* ayırıcı çizgiler ve kenarlıklar için %16 saydam koyu renk */
-    --ikon-buton-bg: rgba(17, 20, 24, 0.08); /* yuvarlak ikon butonlarının normal arka planı (%8 koyuluk) */
-    --offcanvas-bg: #FFDCF7; /* mobil açılır menü arka planını sayfa zeminiyle aynı tuttuk */
-    --offcanvas-metin: #111418; /* mobil menü içindeki yazılar için koyu renk */
+    --arka-plan: #F8FAFC; /* modern, ferah açık arduvaz-beyaz sayfa zemini */
+    --header-ust: #EFF4FA; /* üst çubuk ve footer için modern açık gri-mavi */
+    --header-alt: #FFFFFF; /* ana menü çubuğu ve kartlar için saf beyaz yüzey */
+    --vurgu-renk: #2563EB; /* modern canlı kobalt/teknoloji mavisi */
+    --vurgu-hover: #1D4ED8; /* hover durumunda derinleşen mavi */
+    --vurgu-metin: #FFFFFF; /* vurgu zeminli buton ve rozetlerde yüksek kontrastlı beyaz yazı */
+    --metin-ana: #0F172A; /* açık zeminde yüksek okunaklı koyu arduvaz yazı rengi */
+    --kenarlik: rgba(15, 23, 42, 0.10); /* ince modern kenarlık ve ayırıcı çizgiler */
+    --ikon-buton-bg: rgba(15, 23, 42, 0.06); /* yuvarlak ikon butonları için hafif yüzey dolgusu */
+    --offcanvas-bg: #FFFFFF; /* mobil açılır menü arka planı */
+    --offcanvas-metin: #0F172A; /* mobil menü yazı rengi */
 }
 
 /* Koyu tema aktif olduğunda (main.js html etiketine data-bs-theme="dark" verince) aynı değişkenlerin değerleri değişir */
@@ -28,6 +29,7 @@
     --header-alt: #31363F; /* ana navbar ve kart kutuları için bir ton daha açık koyu gri */
     --vurgu-renk: #76ABAE; /* koyu modda buton ve rozet vurgusu olarak turkuaz rengi kullanıyoruz */
     --vurgu-hover: #5E9396; /* üzerine gelince biraz koyulaşan turkuaz */
+    --vurgu-metin: #111418; /* koyu modda açık turkuaz vurgu üstünde koyu metin */
     --metin-ana: #EEEEEE; /* koyu zeminde net okunan açık gri/beyaz yazı rengi */
     --kenarlik: rgba(238, 238, 238, 0.12); /* koyu zeminde hafif belli olan açık kenarlık */
     --ikon-buton-bg: rgba(238, 238, 238, 0.12); /* koyu zeminde yuvarlak buton arka planı */
@@ -39,20 +41,36 @@
 body {
     background-color: var(--arka-plan); /* arka plan rengini aktif tema değişkeninden alır */
     color: var(--metin-ana); /* varsayılan yazı rengini tema değişkeninden alır */
+    overflow-x: clip; /* sticky konumlandırmayı bozmadan olası yatay taşmaları engeller */
     transition: background-color 0.3s ease, color 0.3s ease; /* tema butonuna basınca renkler aniden değil 0.3sn'de yumuşakça geçer */
 }
 
 /* Masaüstünde en tepede duran arama, tema ve giriş yap çubuğu */
+.SiteHeader {
+    z-index: 1030;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.SiteHeader.HeaderGizli {
+    transform: translateY(-100%);
+}
+
 .UstCubuk {
-    background-color: var(--header-ust); /* açıkta nane yeşili, koyuda koyu antrasit arka plan */
+    background-color: var(--header-ust); /* açıkta açık gri-mavi, koyuda koyu antrasit arka plan */
     border-bottom: 1px solid var(--kenarlik); /* altındaki ana navbar'dan ince bir çizgiyle ayırır */
 }
 
 /* Masaüstü ana menüsü (.AnaNavbar) ve mobildeki üst bar (.MobilHeader) */
 .AnaNavbar,
 .MobilHeader {
-    background-color: var(--header-alt); /* açıkta krem/sarı, koyuda gri arka plan */
+    background-color: var(--header-alt); /* açıkta beyaz, koyuda koyu gri arka plan */
     border-bottom: 1px solid var(--kenarlik); /* sayfa içeriğinden ince bir kenarlıkla ayırır */
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+[data-bs-theme="dark"] .AnaNavbar,
+[data-bs-theme="dark"] .MobilHeader {
+    box-shadow: none;
 }
 
 /* Sitenin yazı logosu ve masaüstü menü bağlantıları */
@@ -83,20 +101,164 @@ body {
 /* Yuvarlak ikon butonunun üzerine gelince vurgu rengiyle parlar */
 .YuvarlakIkonButon:hover {
     background-color: var(--vurgu-renk); /* arka plan vurgu rengi olur */
-    color: #222831; /* ikon rengi koyulaşır */
+    color: var(--vurgu-metin); /* vurgu üstünde yüksek kontrastlı metin/ikon */
 }
 
 /* Masaüstü üst çubuktaki "GİRİŞ YAP" butonu */
 .GirisButonu {
     background-color: var(--vurgu-renk); /* arka plan vurgu rengi */
-    color: #222831; /* koyu yazı rengi */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
     border: none; /* kenarlık yok */
 }
 
 /* Giriş butonunun üzerine gelince koyu vurgu tonuna geçer */
 .GirisButonu:hover {
     background-color: var(--vurgu-hover); /* hafif koyulaşmış vurgu tonu */
-    color: #222831; /* yazı rengini korur */
+    color: var(--vurgu-metin); /* yazı rengini korur */
+}
+
+/* Masaüstü üst çubuktaki "KAYIT OL" çerçeveli butonu */
+.KayitButonu {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1.5px solid var(--vurgu-renk);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.KayitButonu:hover {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Giriş yapmış kullanıcı bilgisi rozeti ve çıkış butonu */
+.KullaniciRozetButon {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+.CikisButonu {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.CikisButonu:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Masaüstü navbar'daki "Sayfalar" açılır menüsü (dropdown) */
+.SayfalarDropdownMenu {
+    background-color: var(--header-alt);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
+    padding: 0.45rem;
+    min-width: 205px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.SayfalarDropdownItem {
+    color: var(--metin-ana);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+}
+
+.SayfalarDropdownItem:hover,
+.SayfalarDropdownItem:focus,
+.SayfalarDropdownItem.active {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    padding-left: 1.05rem;
+}
+
+.SayfalarDropdownAyrac {
+    border-color: var(--kenarlik);
+    margin: 0.35rem 0.25rem;
+}
+
+/* Mobil offcanvas menüsündeki açılır/kapanır "Sayfalar" dropdown bileşeni */
+.MobilDropdownButon {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--offcanvas-metin);
+    text-align: left;
+    transition: background-color 0.2s ease;
+}
+
+.MobilDropdownButon:hover {
+    background-color: var(--ikon-buton-bg);
+    color: var(--offcanvas-metin);
+}
+
+.MobilDropdownOk {
+    transition: transform 0.25s ease;
+}
+
+.MobilDropdownButon[aria-expanded="true"] .MobilDropdownOk {
+    transform: rotate(180deg);
+}
+
+.MobilDropdownAltListe {
+    background-color: var(--ikon-buton-bg);
+}
+
+.MobilDropdownAltLink {
+    color: var(--offcanvas-metin);
+    font-size: 0.94rem;
+    transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+.MobilDropdownAltLink:hover,
+.MobilDropdownAltLink.active {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    padding-left: 2.5rem !important;
+}
+
+/* Ana sayfa Son Yazılar bölümündeki kategori filtre butonları */
+.KategoriFiltreBtn {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.KategoriFiltreBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    transform: translateY(-1px);
+}
+
+.KategoriFiltreBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Ana sayfa Son Yazılar altındaki "Daha Fazla Yükle" butonu */
+.DahaFazlaBtn {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1.5px solid var(--vurgu-renk);
+    font-size: 0.88rem;
+    letter-spacing: 0.4px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.DahaFazlaBtn:hover {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
 }
 
 /* Masaüstü navbar'da kategorilerle sayfa linklerini ayıran "|" işareti */
@@ -145,14 +307,14 @@ body {
 /* Mobil menünün üst kısmındaki "GİRİŞ YAP" butonu */
 .OffcanvasGirisButonu {
     background-color: var(--vurgu-renk); /* vurgu rengi zemin */
-    color: #111418; /* koyu yazı rengi */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
     border: none; /* kenarlıksız */
 }
 
 /* Mobil menüdeki giriş butonunun hover hali */
 .OffcanvasGirisButonu:hover {
     background-color: var(--vurgu-hover); /* koyu vurgu tonu */
-    color: #111418; /* yazı rengini korur */
+    color: var(--vurgu-metin); /* yazı rengini korur */
 }
 
 /* Mobil menüyü kapatan "GERİ DÖN" butonu */
@@ -182,7 +344,7 @@ body {
 /* Mobil menünün en altındaki arama formunun "ARA" butonu */
 .OffcanvasAraButonu {
     background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: #111418; /* koyu yazı */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı */
 }
 
 /* Ana sayfadaki üst manşet carousel kartlarının ortak çerçevesi */
@@ -273,7 +435,7 @@ body {
 /* Ok butonlarının üzerine gelince sitenin vurgu rengine bürünür */
 .MansetOkButonu:hover {
     background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: #222831; /* koyu ok ikonu */
+    color: var(--vurgu-metin); /* yüksek kontrastlı ok ikonu */
 }
 
 /* Sol ok butonunu en sol kenara yaslar */
@@ -371,7 +533,7 @@ body {
     height: 30px; /* yükseklik */
     border-radius: 50%; /* tam yuvarlak daire yapar */
     background-color: var(--vurgu-renk); /* vurgu rengi arka plan */
-    color: #222831; /* koyu harf rengi */
+    color: var(--vurgu-metin); /* yüksek kontrastlı harf rengi */
     font-weight: 700; /* kalın harf */
     font-size: 0.85rem; /* harf boyutu */
     display: inline-flex; /* yan yana akış içinde içindeki harfi ortalayabilsin */
@@ -393,7 +555,7 @@ body {
 /* Devamını oku butonunun üzerine gelince içi vurgu rengiyle dolar */
 .DevaminiOkuBtn:hover {
     background-color: var(--vurgu-renk); /* arka plan vurgu rengi olur */
-    color: #222831; /* yazı koyu renge döner */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
 }
 
 /* 767px ve altı mobil ekranlarda tablonun sol ve sağ hücrelerini yan yana sıkıştırmak yerine alt alta diziyoruz */
@@ -461,7 +623,7 @@ body {
 /* Kartların üstündeki kategori etiketi rozeti */
 .EditorRozet {
     background-color: var(--vurgu-renk); /* vurgu rengi zemin */
-    color: #111418; /* koyu yazı rengi */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
     font-weight: 700; /* kalın yazı */
     font-size: 0.72rem; /* küçük etiket yazısı */
     letter-spacing: 0.5px; /* harfler arası biraz boşluk */
@@ -511,7 +673,7 @@ body {
     align-items: center; /* dikey ortalar */
     justify-content: center; /* yatay ortalar */
     background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: #111418; /* koyu ok ikonu */
+    color: var(--vurgu-metin); /* yüksek kontrastlı ok ikonu */
     border: none; /* kenarlık yok */
 
     /* Sayfa ilk açıldığında en tepede olduğumuz için butonu gizli ve tıklanamaz başlatıyoruz */
@@ -531,6 +693,115 @@ body {
 /* Yukarı çık butonunun üzerine gelince koyulaşır ve hafifçe yükselir */
 .YukariCikBtn:hover {
     background-color: var(--vurgu-hover); /* koyu vurgu tonu */
-    color: #111418; /* ok rengini sabit tutar */
+    color: var(--vurgu-metin); /* ok rengini sabit tutar */
     transform: translateY(-3px); /* 3 piksel yukarı çıkar */
+}
+
+/* Yazar rozeti ve Admin Yazar Yönetimi butonu / modal stilleri */
+.YazarRozet {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.AdminYonetimBtn {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border: 1px solid var(--vurgu-renk);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.AdminYonetimBtn:hover {
+    background-color: var(--vurgu-hover);
+    border-color: var(--vurgu-hover);
+    color: var(--vurgu-metin);
+    transform: translateY(-1px);
+}
+
+.AdminYonetimModal .modal-content {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 16px;
+}
+
+.AdminYonetimModal .modal-header {
+    border-bottom-color: var(--kenarlik);
+}
+
+.AdminAramaIkon,
+.AdminAramaInput {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.AdminAramaInput:focus {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: none;
+}
+
+.AdminOzetCip {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.AdminFiltreBtn {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.AdminFiltreBtn:hover,
+.AdminFiltreBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.AdminKullaniciSatir {
+    background-color: var(--ikon-buton-bg);
+    border: 1px solid var(--kenarlik);
+}
+
+.AdminAvatar {
+    width: 42px;
+    height: 42px;
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    font-size: 0.9rem;
+}
+
+.AdminHaberSayiRozet {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+.YazarAtaBtn {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border: 1px solid var(--vurgu-renk);
+}
+
+.YazarAtaBtn:hover {
+    background-color: var(--vurgu-hover);
+    border-color: var(--vurgu-hover);
+    color: var(--vurgu-metin);
+}
+
+.YazarCikarBtn {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+.YazarCikarBtn:hover {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: #ffffff;
 }
