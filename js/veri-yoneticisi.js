@@ -1,6 +1,6 @@
 // Ön yüz (frontend) veri yönetim katmanı:
-// Başlangıç verilerini data/*.json dosyalarından fetch ile yükler ve tarayıcının localStorage alanında yönetir.
-// Böylece backend olmadan localhost üzerinde haber, kategori, kullanıcı, yorum ve iletişim verileri kalıcı olarak işlenebilir.
+// Merkezi başlangıç verilerini js/varsayilan-veriler.js dosyasından alır ve tarayıcının localStorage alanında yönetir.
+// Böylece hem Live Server (http://) hem de doğrudan çift tıklama (file://) üzerinde birebir aynı şekilde çalışır.
 
 (function (global) {
     "use strict";
@@ -15,14 +15,7 @@
         bultenAboneleri: "tbd_bulten_aboneleri"
     };
 
-    // JSON seed dosya yolları (HTML sayfalarındaki <base> etiketi sayesinde proje kökünden çözülür)
-    const JSON_YOLLARI = {
-        kategoriler: "data/kategoriler.json",
-        haberler: "data/haberler.json",
-        kullanicilar: "data/kullanicilar.json"
-    };
-
-    // Site yanlışlıkla localhost yerine doğrudan dosya sisteminden (file://) açılırsa kullanılacak minimal yedek veriler
+    // js/varsayilan-veriler.js yüklenemediği olağanüstü durumda kullanılacak acil durum minimal yedek verisi
     const YEDEK_VERILER = {
         kategoriler: [
             { id: "yapay-zeka", slug: "yapay-zeka", ad: "Yapay Zeka", aciklama: "Yapay zeka haberleri", ikon: "bi-cpu", oneCikan: true, navbarGoster: true, sira: 1 },
@@ -118,7 +111,7 @@
                 icerikBloklari: [
                     {
                         tip: "paragraf",
-                        metin: "Sayfa dosya sistemi (file://) üzerinden açıldığı için JSON dosyaları tarayıcı güvenliği nedeniyle doğrudan yüklenemedi. Tüm özellikleri görmek için projeyi localhost (örneğin VS Code Live Server) üzerinden açabilirsiniz."
+                        metin: "Ana veri paketi (js/varsayilan-veriler.js) yüklenemediği için acil durum örnek kaydı gösteriliyor."
                     },
                     {
                         tip: "gorsel",
@@ -235,100 +228,100 @@
             return `tbd_seed_idleri_${anahtar}`;
         }
 
-        // Tek bir JSON seed dosyasını fetch edip sürüm veya içerik imzası değiştiyse localStorage'ı günceller
-        async _seedYukle(anahtar, dosyaYolu, yedekListe) {
+        _yedekListeyiAl(paketAnahtari, minimalListe) {
+            const paket = global.TBD_VARSAYILAN_VERILER && global.TBD_VARSAYILAN_VERILER[paketAnahtari];
+            if (paket && Array.isArray(paket.veriler)) {
+                return paket.veriler;
+            }
+            return minimalListe;
+        }
+
+        // Gelen seed verisini sürüm/imza kontrolüyle localStorage'a uygular; çalışma zamanı kayıtlarını korur
+        _seedVerisiniUygula(anahtar, gelenSurum, gelenVeriler, gelenImza) {
             const mevcutHam = localStorage.getItem(anahtar);
             const mevcutSurum = Number(localStorage.getItem(this._surumAnahtari(anahtar)) || 0);
             const mevcutImza = localStorage.getItem(this._imzaAnahtari(anahtar)) || "";
 
-            try {
-                const yanit = await fetch(dosyaYolu, { cache: "no-store" });
-                if (!yanit.ok) {
-                    throw new Error(`HTTP ${yanit.status} - ${dosyaYolu}`);
-                }
-                const hamMetin = await yanit.text();
-                const jsonVeri = JSON.parse(hamMetin);
-                const gelenSurum = Number(jsonVeri.surum || 1);
-                const gelenVeriler = Array.isArray(jsonVeri.veriler) ? jsonVeri.veriler : [];
-                const gelenImza = metinImzasi(hamMetin);
+            if (!mevcutHam || gelenSurum > mevcutSurum || gelenImza !== mevcutImza) {
+                const mevcutListe = mevcutHam ? this._oku(anahtar, []) : [];
+                const eskiSeedIdleri = this._oku(this._seedIdAnahtari(anahtar), []);
+                const eskiSeedSet = new Set(Array.isArray(eskiSeedIdleri) ? eskiSeedIdleri : []);
+                const yeniSeedIdleri = gelenVeriler.map((o) => o && o.id).filter(Boolean);
+                const yeniSeedSet = new Set(yeniSeedIdleri);
 
-                // İlk yüklemede, sürüm artışında veya JSON içeriği elle düzenlendiğinde önbelleği yenile
-                if (!mevcutHam || gelenSurum > mevcutSurum || gelenImza !== mevcutImza) {
-                    const mevcutListe = mevcutHam ? this._oku(anahtar, []) : [];
-                    const eskiSeedIdleri = this._oku(this._seedIdAnahtari(anahtar), []);
-                    const eskiSeedSet = new Set(Array.isArray(eskiSeedIdleri) ? eskiSeedIdleri : []);
-                    const yeniSeedIdleri = gelenVeriler.map((o) => o && o.id).filter(Boolean);
-                    const yeniSeedSet = new Set(yeniSeedIdleri);
+                // Tarayıcı üzerinden sonradan eklenen kayıtları (ör. yeni kayıt olan kullanıcılar veya admin eklemeleri) koru
+                const calismaZamaniKayitlari = Array.isArray(mevcutListe)
+                    ? mevcutListe
+                        .filter((oge) =>
+                            oge && oge.id && !yeniSeedSet.has(oge.id) &&
+                            (eskiSeedSet.size === 0 || !eskiSeedSet.has(oge.id))
+                        )
+                        .map((oge) => (
+                            anahtar === DEPO_ANAHTARLARI.kullanicilar && typeof oge.yazarMi !== "boolean"
+                                ? { ...oge, yazarMi: false }
+                                : oge
+                        ))
+                    : [];
 
-                    // Tarayıcı üzerinden sonradan eklenen kayıtları (ör. yeni kayıt olan kullanıcılar veya admin eklemeleri) koru
-                    const calismaZamaniKayitlari = Array.isArray(mevcutListe)
-                        ? mevcutListe
-                            .filter((oge) =>
-                                oge && oge.id && !yeniSeedSet.has(oge.id) &&
-                                (eskiSeedSet.size === 0 || !eskiSeedSet.has(oge.id))
-                            )
-                            .map((oge) => (
-                                anahtar === DEPO_ANAHTARLARI.kullanicilar && typeof oge.yazarMi !== "boolean"
-                                    ? { ...oge, yazarMi: false }
-                                    : oge
-                            ))
-                        : [];
+                const birlesikListe = [...gelenVeriler, ...calismaZamaniKayitlari];
+                this._yaz(anahtar, birlesikListe);
+                localStorage.setItem(this._surumAnahtari(anahtar), String(gelenSurum));
+                localStorage.setItem(this._imzaAnahtari(anahtar), gelenImza);
+                this._yaz(this._seedIdAnahtari(anahtar), yeniSeedIdleri);
 
-                    const birlesikListe = [...gelenVeriler, ...calismaZamaniKayitlari];
-                    this._yaz(anahtar, birlesikListe);
-                    localStorage.setItem(this._surumAnahtari(anahtar), String(gelenSurum));
-                    localStorage.setItem(this._imzaAnahtari(anahtar), gelenImza);
-                    this._yaz(this._seedIdAnahtari(anahtar), yeniSeedIdleri);
-
-                    // Kullanıcı listesi güncellendiyse açık oturumdaki kullanıcı bilgisini de senkronize et
-                    if (anahtar === DEPO_ANAHTARLARI.kullanicilar) {
-                        const aktif = this.aktifKullaniciyiGetir();
-                        if (aktif && aktif.id) {
-                            const guncelAktif = birlesikListe.find((k) => k && k.id === aktif.id);
-                            if (guncelAktif) {
-                                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(guncelAktif));
-                            } else {
-                                localStorage.removeItem(DEPO_ANAHTARLARI.aktifKullanici);
-                            }
+                // Kullanıcı listesi güncellendiyse açık oturumdaki kullanıcı bilgisini de senkronize et
+                if (anahtar === DEPO_ANAHTARLARI.kullanicilar) {
+                    const aktif = this.aktifKullaniciyiGetir();
+                    if (aktif && aktif.id) {
+                        const guncelAktif = birlesikListe.find((k) => k && k.id === aktif.id);
+                        if (guncelAktif) {
+                            this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(guncelAktif));
+                        } else {
+                            localStorage.removeItem(DEPO_ANAHTARLARI.aktifKullanici);
                         }
                     }
                 }
-            } catch (hata) {
-                // file:// veya ağ hatası durumunda mevcut veri yoksa gömülü yedek veriyi kullan
-                this.yedekModda = true;
-                if (!mevcutHam) {
-                    this._yaz(anahtar, yedekListe);
-                    localStorage.setItem(this._surumAnahtari(anahtar), "1");
-                }
-                console.info(
-                    `[VeriYoneticisi] ${dosyaYolu} okunamadı (${hata.message}). ` +
-                    "Localhost üzerinden çalıştırdığınızda JSON dosyaları doğrudan yüklenecektir."
-                );
             }
         }
 
-        // Tüm JSON veri dosyalarını bir kez yükleyip localStorage ile senkronize eder
+        // Tek kaynaklı başlangıç veri paketini (js/varsayilan-veriler.js) sürüm/imza kontrolüyle localStorage'a senkronize eder
+        _seedYukle(anahtar, yedekListe, paketAnahtari) {
+            const tamPaket = global.TBD_VARSAYILAN_VERILER && global.TBD_VARSAYILAN_VERILER[paketAnahtari];
+            if (tamPaket && Array.isArray(tamPaket.veriler)) {
+                const paketSurum = Number(tamPaket.surum || 1);
+                const paketImza = metinImzasi(JSON.stringify(tamPaket));
+                this._seedVerisiniUygula(anahtar, paketSurum, tamPaket.veriler, paketImza);
+                return;
+            }
+
+            // En son çare: js/varsayilan-veriler.js bulunamazsa acil durum minimal yedek veriyi kullan
+            this.yedekModda = true;
+            if (!localStorage.getItem(anahtar)) {
+                this._yaz(anahtar, yedekListe);
+                localStorage.setItem(this._surumAnahtari(anahtar), "1");
+            }
+        }
+
+        // Tüm başlangıç veri tablolarını (TBD_VARSAYILAN_VERILER) bir kez kontrol edip localStorage ile senkronize eder
         hazirla() {
             if (this._hazirlikPromise) {
                 return this._hazirlikPromise;
             }
 
-            this._hazirlikPromise = Promise.all([
-                this._seedYukle(DEPO_ANAHTARLARI.kategoriler, JSON_YOLLARI.kategoriler, YEDEK_VERILER.kategoriler),
-                this._seedYukle(DEPO_ANAHTARLARI.kullanicilar, JSON_YOLLARI.kullanicilar, YEDEK_VERILER.kullanicilar),
-                this._seedYukle(DEPO_ANAHTARLARI.haberler, JSON_YOLLARI.haberler, YEDEK_VERILER.haberler)
-            ]).then(() => {
-                // İletişim ve bülten dizileri yoksa boş dizi olarak başlat
-                if (!localStorage.getItem(DEPO_ANAHTARLARI.iletisimMesajlari)) {
-                    this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, []);
-                }
-                if (!localStorage.getItem(DEPO_ANAHTARLARI.bultenAboneleri)) {
-                    this._yaz(DEPO_ANAHTARLARI.bultenAboneleri, []);
-                }
-                this.hazirMi = true;
-                return true;
-            });
+            this._seedYukle(DEPO_ANAHTARLARI.kategoriler, YEDEK_VERILER.kategoriler, "kategoriler");
+            this._seedYukle(DEPO_ANAHTARLARI.kullanicilar, YEDEK_VERILER.kullanicilar, "kullanicilar");
+            this._seedYukle(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler, "haberler");
 
+            // İletişim ve bülten dizileri yoksa boş dizi olarak başlat
+            if (!localStorage.getItem(DEPO_ANAHTARLARI.iletisimMesajlari)) {
+                this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, []);
+            }
+            if (!localStorage.getItem(DEPO_ANAHTARLARI.bultenAboneleri)) {
+                this._yaz(DEPO_ANAHTARLARI.bultenAboneleri, []);
+            }
+
+            this.hazirMi = true;
+            this._hazirlikPromise = Promise.resolve(true);
             return this._hazirlikPromise;
         }
 
@@ -403,7 +396,7 @@
         // ==================== KATEGORİ İŞLEMLERİ ====================
 
         kategorileriGetir() {
-            const liste = this._oku(DEPO_ANAHTARLARI.kategoriler, YEDEK_VERILER.kategoriler);
+            const liste = this._oku(DEPO_ANAHTARLARI.kategoriler, this._yedekListeyiAl("kategoriler", YEDEK_VERILER.kategoriler));
             return liste.sort((a, b) => Number(a.sira || 99) - Number(b.sira || 99));
         }
 
@@ -492,7 +485,7 @@
         // ==================== HABER VE ESNEK BLOK İŞLEMLERİ ====================
 
         tumHaberleriGetir(sadeceYayinda = true) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const suzulmus = sadeceYayinda ? liste.filter((h) => h.durum !== "taslak") : liste;
             return suzulmus.sort((a, b) => String(b.yayinTarihi || "").localeCompare(String(a.yayinTarihi || "")));
         }
@@ -579,7 +572,7 @@
         }
 
         haberEkle(haberVerisi) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const baslik = String(haberVerisi.baslik || "").trim();
             if (!baslik) {
                 return { basarili: false, mesaj: "Haber başlığı boş olamaz." };
@@ -658,7 +651,7 @@
         }
 
         haberGuncelle(id, guncelVeri) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === id);
             if (indeks === -1) {
                 return { basarili: false, mesaj: "Güncellenecek haber bulunamadı." };
@@ -689,7 +682,7 @@
         }
 
         haberSil(id) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const yeniListe = liste.filter((h) => h.id !== id);
             if (yeniListe.length === liste.length) {
                 return { basarili: false, mesaj: "Silinecek haber bulunamadı." };
@@ -699,7 +692,7 @@
         }
 
         goruntulenmeArtir(id) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === id);
             if (indeks === -1) return null;
             liste[indeks].goruntulenme = Number(liste[indeks].goruntulenme || 0) + 1;
@@ -710,7 +703,7 @@
         // ==================== YORUM İŞLEMLERİ ====================
 
         yorumEkle(haberId, yorumVerisi) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === haberId);
             if (indeks === -1) {
                 return { basarili: false, mesaj: "Haber bulunamadı." };
@@ -733,7 +726,7 @@
         }
 
         yorumSil(haberId, yorumId) {
-            const liste = this._oku(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler);
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === haberId);
             if (indeks === -1) return { basarili: false, mesaj: "Haber bulunamadı." };
             const oncekiSayi = (liste[indeks].yorumlar || []).length;
@@ -748,7 +741,7 @@
         // ==================== KULLANICI & OTURUM İŞLEMLERİ ====================
 
         kullanicilariGetir() {
-            return this._oku(DEPO_ANAHTARLARI.kullanicilar, YEDEK_VERILER.kullanicilar);
+            return this._oku(DEPO_ANAHTARLARI.kullanicilar, this._yedekListeyiAl("kullanicilar", YEDEK_VERILER.kullanicilar));
         }
 
         kayitOl({ adSoyad, kullaniciAdi, eposta, sifre, ilgiAlani, yazarMi }) {
