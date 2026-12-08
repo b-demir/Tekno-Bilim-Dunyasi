@@ -52,7 +52,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         const sorguMetni = yeniParams.toString();
         const yeniUrl = sorguMetni ? `kategoriler.html?${sorguMetni}` : "kategoriler.html";
         if (window.history && typeof window.history.replaceState === "function") {
-            window.history.replaceState(null, "", yeniUrl);
+            try {
+                window.history.replaceState(null, "", yeniUrl);
+            } catch {
+                // file:// protokolünde replaceState kısıtlı olabileceği için sessizce atla
+            }
         }
     }
 

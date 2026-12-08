@@ -1,4 +1,157 @@
-{
+// Tekno Bilim Dünyası - Merkezi başlangıç veri kaynağı (kategoriler, kullanıcılar ve 176 haber).
+// Hem Live Server (http://) hem de doğrudan çift tıklama (file://) modunda tek kaynak olarak çalışır.
+window.TBD_VARSAYILAN_VERILER = {
+  kategoriler: {
+  "surum": 2,
+  "veriler": [
+    {
+      "id": "yapay-zeka",
+      "slug": "yapay-zeka",
+      "ad": "Yapay Zeka",
+      "aciklama": "Büyük dil modelleri, derin öğrenme, otonom ajanlar ve makine öğrenimi gelişmeleri.",
+      "ikon": "bi-cpu",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 1
+    },
+    {
+      "id": "uzay",
+      "slug": "uzay",
+      "ad": "Uzay",
+      "aciklama": "Derin uzay teleskopları, gezegen keşifleri, uydu ağları ve astronomi araştırmaları.",
+      "ikon": "bi-stars",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 2
+    },
+    {
+      "id": "biyoteknoloji",
+      "slug": "biyoteknoloji",
+      "ad": "Biyoteknoloji",
+      "aciklama": "Gen düzenleme, nörobilim, sentetik biyoloji ve tıbbi yenilikler.",
+      "ikon": "bi-heart-pulse",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 3
+    },
+    {
+      "id": "donanim",
+      "slug": "donanim",
+      "ad": "Donanım",
+      "aciklama": "Fotonik ve nöromorfik çipler, yarı iletkenler ve yeni nesil işlemci mimarileri.",
+      "ikon": "bi-motherboard",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 4
+    },
+    {
+      "id": "guvenlik",
+      "slug": "guvenlik",
+      "ad": "Siber Güvenlik",
+      "aciklama": "Kuantum sonrası kriptografi, veri güvenliği ve ağ savunma teknolojileri.",
+      "ikon": "bi-shield-lock",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 5
+    },
+    {
+      "id": "enerji",
+      "slug": "enerji",
+      "ad": "Enerji",
+      "aciklama": "Yeni nesil güneş hücreleri, mikro reaktörler ve temiz enerji depolama çözümleri.",
+      "ikon": "bi-lightning-charge",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 6
+    },
+    {
+      "id": "robotik",
+      "slug": "robotik",
+      "ad": "Robotik",
+      "aciklama": "İnsansı robotlar, dokunma sensörleri ve endüstriyel otomasyon sistemleri.",
+      "ikon": "bi-robot",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 7
+    },
+    {
+      "id": "yazilim",
+      "slug": "yazilim",
+      "ad": "Yazılım",
+      "aciklama": "Web teknolojileri, programlama dilleri, yazılım mimarisi ve geliştirici araçları.",
+      "ikon": "bi-code-slash",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 8
+    }
+  ]
+},
+  kullanicilar: {
+  "surum": 3,
+  "veriler": [
+    {
+      "id": "kullanici-admin",
+      "adSoyad": "Buğra Demir Cihangir",
+      "kullaniciAdi": "admin",
+      "eposta": "admin@teknobilim.com",
+      "sifre": "admin123",
+      "rol": "admin",
+      "yazarMi": true,
+      "basHarf": "BDC",
+      "ilgiAlani": "yapay-zeka",
+      "kayitTarihi": "2026-10-01"
+    },
+    {
+      "id": "kullanici-uye-1",
+      "adSoyad": "Kaan Öz",
+      "kullaniciAdi": "kaanoz",
+      "eposta": "uye@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "KO",
+      "ilgiAlani": "uzay",
+      "kayitTarihi": "2026-11-10"
+    },
+    {
+      "id": "kullanici-uye-2",
+      "adSoyad": "Muhammed Özbek",
+      "kullaniciAdi": "muhammedozbek",
+      "eposta": "muhammed@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "MÖ",
+      "ilgiAlani": "donanim",
+      "kayitTarihi": "2026-10-15"
+    },
+    {
+      "id": "kullanici-uye-3",
+      "adSoyad": "Furkan Uğurlu",
+      "kullaniciAdi": "furkanugurlu",
+      "eposta": "furkan@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "FU",
+      "ilgiAlani": "yazilim",
+      "kayitTarihi": "2026-10-22"
+    },
+    {
+      "id": "kullanici-uye-4",
+      "adSoyad": "Üzeyir Çavuşoğlu",
+      "kullaniciAdi": "uzeyircavusoglu",
+      "eposta": "uzeyir@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "ÜÇ",
+      "ilgiAlani": "guvenlik",
+      "kayitTarihi": "2026-11-02"
+    }
+  ]
+},
+  haberler: {
     "surum":  3,
     "veriler":  [
                     {
@@ -12565,3 +12718,4 @@
                     }
                 ]
 }
+};
