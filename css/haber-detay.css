@@ -1,9 +1,107 @@
 /* Haber detay sayfasına özel stiller, renkleri style.css içindeki tema değişkenlerinden alıyoruz */
 
-/* haber-detay.html sayfasında yazarın baş harflerini gösteren yuvarlak avatar kutusu */
+/* Yazarın baş harflerini gösteren yuvarlak avatar kutusu */
 .hd-avatar {
-  width: 44px; /* kutunun genişliğini sabit 44 piksel yapıyoruz */
-  height: 44px; /* yüksekliği de 44px veriyoruz ki HTML'deki rounded-circle sınıfıyla tam daire olsun */
-  background-color: var(--vurgu-renk); /* arka plan rengini temaya göre değişen vurgu renginden alır */
-  color: var(--metin-ana); /* baş harflerin rengini ana metin rengi yapar, açık ve koyu modda rahat okunur */
+  width: 44px;
+  height: 44px;
+  background-color: var(--vurgu-renk);
+  color: var(--vurgu-metin);
+}
+
+/* Sola veya sağa yaslı görsel bloklarından sonra akışın bozulmaması için clearfix */
+.hd-icerik-alani::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* Esnek görsel blokları için hizalama sınıfları */
+.hd-blok-gorsel {
+  margin-bottom: 1.5rem;
+}
+
+.hd-blok-gorsel img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+}
+
+.hd-blok-gorsel.hiza-orta {
+  max-width: 78%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 768px) {
+  .hd-blok-gorsel.hiza-sol {
+    float: left;
+    max-width: 46%;
+    margin-right: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .hd-blok-gorsel.hiza-sag {
+    float: right;
+    max-width: 46%;
+    margin-left: 1.5rem;
+    margin-bottom: 1rem;
+  }
+}
+
+/* Bilgi kutusu bloğu (info, warning, success) */
+.hd-bilgi-kutusu {
+  clear: both;
+  border-left: 4px solid var(--vurgu-renk);
+  background-color: var(--ikon-buton-bg);
+}
+
+.hd-bilgi-kutusu.stil-info {
+  border-left-color: #0d6efd;
+}
+
+.hd-bilgi-kutusu.stil-warning {
+  border-left-color: #f59f00;
+}
+
+.hd-bilgi-kutusu.stil-success {
+  border-left-color: #198754;
+}
+
+/* Kod örneği bloğu */
+.hd-kod-blok {
+  clear: both;
+  background-color: var(--arka-plan);
+  border: 1px solid var(--kenarlik);
+}
+
+.hd-kod-blok pre {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* Çoklu görsel galeri bloğu */
+.hd-galeri-gorsel {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+
+/* Yan menüdeki popüler haberler küçük görseli */
+.hd-populer-gorsel {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+
+/* Toast bildirimi tema uyumu */
+.DetayToast {
+  background-color: var(--header-alt);
+  color: var(--metin-ana);
+  border: 1px solid var(--kenarlik);
+}
+
+[data-bs-theme="dark"] .DetayToast .btn-close {
+  filter: invert(1);
 }

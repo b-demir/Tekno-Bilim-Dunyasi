@@ -1,0 +1,85 @@
+{
+  "surum": 2,
+  "veriler": [
+    {
+      "id": "yapay-zeka",
+      "slug": "yapay-zeka",
+      "ad": "Yapay Zeka",
+      "aciklama": "Büyük dil modelleri, derin öğrenme, otonom ajanlar ve makine öğrenimi gelişmeleri.",
+      "ikon": "bi-cpu",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 1
+    },
+    {
+      "id": "uzay",
+      "slug": "uzay",
+      "ad": "Uzay",
+      "aciklama": "Derin uzay teleskopları, gezegen keşifleri, uydu ağları ve astronomi araştırmaları.",
+      "ikon": "bi-stars",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 2
+    },
+    {
+      "id": "biyoteknoloji",
+      "slug": "biyoteknoloji",
+      "ad": "Biyoteknoloji",
+      "aciklama": "Gen düzenleme, nörobilim, sentetik biyoloji ve tıbbi yenilikler.",
+      "ikon": "bi-heart-pulse",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 3
+    },
+    {
+      "id": "donanim",
+      "slug": "donanim",
+      "ad": "Donanım",
+      "aciklama": "Fotonik ve nöromorfik çipler, yarı iletkenler ve yeni nesil işlemci mimarileri.",
+      "ikon": "bi-motherboard",
+      "oneCikan": true,
+      "navbarGoster": true,
+      "sira": 4
+    },
+    {
+      "id": "guvenlik",
+      "slug": "guvenlik",
+      "ad": "Siber Güvenlik",
+      "aciklama": "Kuantum sonrası kriptografi, veri güvenliği ve ağ savunma teknolojileri.",
+      "ikon": "bi-shield-lock",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 5
+    },
+    {
+      "id": "enerji",
+      "slug": "enerji",
+      "ad": "Enerji",
+      "aciklama": "Yeni nesil güneş hücreleri, mikro reaktörler ve temiz enerji depolama çözümleri.",
+      "ikon": "bi-lightning-charge",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 6
+    },
+    {
+      "id": "robotik",
+      "slug": "robotik",
+      "ad": "Robotik",
+      "aciklama": "İnsansı robotlar, dokunma sensörleri ve endüstriyel otomasyon sistemleri.",
+      "ikon": "bi-robot",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 7
+    },
+    {
+      "id": "yazilim",
+      "slug": "yazilim",
+      "ad": "Yazılım",
+      "aciklama": "Web teknolojileri, programlama dilleri, yazılım mimarisi ve geliştirici araçları.",
+      "ikon": "bi-code-slash",
+      "oneCikan": false,
+      "navbarGoster": false,
+      "sira": 8
+    }
+  ]
+}

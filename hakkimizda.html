@@ -40,6 +40,7 @@
         crossorigin="anonymous" defer></script>
 
     <!-- Tema değiştirme, arama kutusu ve yukarı çık butonunu yöneten ortak JS dosyamız -->
+    <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/main.js" defer></script>
 
     <!-- Tarayıcı sekmesinde görünen sayfa başlığı -->
@@ -78,15 +79,20 @@
                         <i class="bi bi-moon-stars-fill TemaIkonu"></i>
                     </button>
 
-                    <!-- Giriş sayfasına yönlendiren buton -->
-                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">
-                        GİRİŞ YAP
-                    </a>
+                    <!-- Oturum durumuna göre main.js tarafından doldurulur -->
+                    <div id="masaustu_oturum_alani" class="d-flex align-items-center gap-2">
+                        <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">
+                            GİRİŞ YAP
+                        </a>
+                        <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">
+                            KAYIT OL
+                        </a>
+                    </div>
 
                 </div>
             </div>
 
-            <!-- Ana navigasyon çubuğu: solda site adı, sağda kategoriler ve sayfa bağlantıları -->
+            <!-- Ana navigasyon çubuğu: solda site adı, sağda kategoriler ve Sayfalar dropdown bağlantısı -->
             <nav class="navbar navbar-expand-lg py-3 AnaNavbar" aria-label="Ana Menü">
                 <div class="container">
                     <!-- Ana sayfaya giden site başlığı -->
@@ -96,33 +102,40 @@
 
                     <!-- Sağdaki menü listesi -->
                     <ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Yapay Zeka</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Uzay</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=uzay">Uzay</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Biyoteknoloji</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Donanım</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=donanim">Donanım</a>
                         </li>
 
                         <!-- Kategorilerle sayfa linklerini ayıran "|" işareti -->
-                        <li class="nav-item" aria-hidden="true">
+                        <li class="nav-item MenuAyraciItem" aria-hidden="true">
                             <span class="MenuAyraci">|</span>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="index.html">Ana Sayfa</a>
-                        </li>
-                        <!-- Hakkımızda sayfasında olduğumuz için active sınıfı ve aria-current="page" burada -->
-                        <li class="nav-item">
-                            <a class="nav-link active fw-semibold" aria-current="page" href="hakkimizda.html">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="iletisim.html">İletişim</a>
+                        <!-- Sayfalar Dropdown Menüsü (Masaüstü) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle active fw-semibold" href="#" id="sayfalar_dropdown_masaustu"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sayfalar
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end SayfalarDropdownMenu" aria-labelledby="sayfalar_dropdown_masaustu">
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="index.html"><i class="bi bi-house-door me-2"></i>Ana Sayfa</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kategoriler.html"><i class="bi bi-tags me-2"></i>Kategoriler</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="arama.html"><i class="bi bi-search me-2"></i>Arama</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem active" aria-current="page" href="hakkimizda.html"><i class="bi bi-info-circle me-2"></i>Hakkımızda</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="iletisim.html"><i class="bi bi-envelope me-2"></i>İletişim</a></li>
+                                <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="giris.html"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kayit.html"><i class="bi bi-person-plus me-2"></i>Kayıt Ol</a></li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
@@ -162,18 +175,24 @@
 
             </div>
         </div>
+    </header>
 
-        <!-- Mobilde sağdan kayarak açılan Bootstrap Offcanvas menüsü -->
-        <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
+    <!-- Mobilde sağdan kayarak açılan Bootstrap Offcanvas menüsü (transform uygulanan header dışında tutulur) -->
+    <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
             aria-labelledby="mobil_menu_baslik">
 
-            <!-- Üst kısım: giriş yap ve menüyü kapatan geri dön butonu -->
-            <div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-3 border-bottom OffcanvasKenarlik">
-                <a href="giris.html" class="btn rounded-pill px-4 fw-bold OffcanvasGirisButonu">
-                    GİRİŞ YAP
-                </a>
+            <!-- Üst kısım: oturum butonları ve menüyü kapatan geri dön butonu -->
+            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">
+                        GİRİŞ YAP
+                    </a>
+                    <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">
+                        KAYIT OL
+                    </a>
+                </div>
 
-                <button type="button" class="btn rounded-pill px-3 fw-semibold OffcanvasGeriButonu"
+                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
                     data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
                     GERİ DÖN
                 </button>
@@ -183,42 +202,66 @@
             <div class="offcanvas-body d-flex flex-column p-0">
                 <nav aria-label="Mobil Menü Linkleri">
                     <ul class="list-unstyled mb-0">
+                        <!-- Sayfalar Açılır/Kapanır Dropdown (Hamburger Menü Modu) -->
                         <li class="border-bottom OffcanvasKenarlik">
-                            <a href="index.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Ana Sayfa</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="hakkimizda.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Hakkımızda</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="iletisim.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">İletişim</a>
+                            <button class="d-flex justify-content-between align-items-center px-4 py-3 fw-bold MobilDropdownButon"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#mobil_sayfalar_dropdown"
+                                aria-expanded="true" aria-controls="mobil_sayfalar_dropdown">
+                                <span><i class="bi bi-grid me-2"></i>Sayfalar</span>
+                                <i class="bi bi-chevron-down MobilDropdownOk"></i>
+                            </button>
+                            <div class="collapse show MobilDropdownAltListe" id="mobil_sayfalar_dropdown">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="index.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Ana Sayfa</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kategoriler.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kategoriler</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="arama.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Arama</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="hakkimizda.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink active" aria-current="page">Hakkımızda</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="iletisim.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">İletişim</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="giris.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Giriş Yap</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kayit.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kayıt Ol</a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
 
-                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75">KATEGORİLER</li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
+                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75" data-mobil-kategori-baslik>KATEGORİLER</li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=yapay-zeka" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=uzay" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=biyoteknoloji" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
                         </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=donanim" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
                         </li>
                     </ul>
                 </nav>
 
                 <!-- Mobil menü içi arama formu -->
                 <div class="mt-auto p-3 border-top OffcanvasKenarlik">
-                    <form class="input-group" role="search">
-                        <input type="search" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
+                    <form id="mobil_arama_formu" class="input-group" role="search">
+                        <input type="search" id="mobil_arama_input" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
                         <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
                     </form>
                 </div>
             </div>
         </div>
-    </header>
 
     <!-- Sayfa ana içeriği: flex-grow-1 boşluğu doldurur, Bootstrap bg-body-tertiary ve text-body sınıfları açık/koyu moda kendiliğinden uyar -->
     <main class="flex-grow-1 py-5">
@@ -334,20 +377,23 @@
                     <h3 class="h6 fw-bold mb-3">Sayfalar</h3>
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
                         <li><a href="index.html" class="FooterLink">Ana Sayfa</a></li>
+                        <li><a href="kategoriler.html" class="FooterLink">Kategoriler</a></li>
+                        <li><a href="arama.html" class="FooterLink">Arama</a></li>
                         <li><a href="hakkimizda.html" class="FooterLink">Hakkımızda</a></li>
                         <li><a href="iletisim.html" class="FooterLink">İletişim</a></li>
-                        <li><a href="giris.html" class="FooterLink">Giriş Yap / Kayıt Ol</a></li>
+                        <li><a href="giris.html" class="FooterLink">Giriş Yap</a></li>
+                        <li><a href="kayit.html" class="FooterLink">Kayıt Ol</a></li>
                     </ul>
                 </div>
 
                 <!-- 3. sütun: kategori linkleri -->
                 <div class="col-6 col-lg-4">
                     <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
-                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-                        <li><a href="haber-detay.html" class="FooterLink">Yapay Zeka</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Uzay ve Astronomi</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Biyoteknoloji</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Donanım ve Yazılım</a></li>
+                    <ul id="footer_one_cikan_kategoriler" class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="kategoriler.html?kategori=yapay-zeka" class="FooterLink">Yapay Zeka</a></li>
+                        <li><a href="kategoriler.html?kategori=uzay" class="FooterLink">Uzay ve Astronomi</a></li>
+                        <li><a href="kategoriler.html?kategori=biyoteknoloji" class="FooterLink">Biyoteknoloji</a></li>
+                        <li><a href="kategoriler.html?kategori=donanim" class="FooterLink">Donanım ve Yazılım</a></li>
                     </ul>
                 </div>
 

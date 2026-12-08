@@ -1,72 +1,47 @@
 <!DOCTYPE html>
-<!-- Sitenin ana sayfası: üst manşet carousel, son yazılar tablosu ve editörün seçimi bölümlerini içerir -->
-<!-- data-bs-theme="light": Bootstrap tema sistemi için varsayılan olarak açık temayı başlatır, main.js sonradan değiştirebilir -->
+<!-- Sitenin ana sayfası: JSON + localStorage veri katmanıyla dinamik manşet carousel, filtrelenebilir son yazılar ve editörün seçimi bölümlerini içerir -->
 <html lang="tr" data-bs-theme="light">
 
 <head>
-    <!-- Türkçe karakterlerin doğru gösterilmesi için UTF-8 tanımlıyoruz -->
     <meta charset="UTF-8">
     <script>
-        // Sayfa alt klasörlerden açılsa bile göreceli css, js ve sayfa linklerinin proje kökünden çözülmesi için <base> etiketi yazıyoruz
-        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi"; // proje klasörümüzün adı
-
-        const tam_yol = window.location.href; // tarayıcıdaki tam sayfa adresi
-
-        // Proje klasörü URL içinde yoksa indexOf -1 döndürür
+        // Sayfa alt klasörden açılsa bile göreceli css, js ve sayfa linklerinin proje kökünden çözülmesi için <base> etiketi yazıyoruz
+        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi";
+        const tam_yol = window.location.href;
         const klasor_baslangici = tam_yol.indexOf(PROJE_KLASORU);
-
-        // Proje klasörü URL içindeyse ana dizin yolunu bulup sayfaya <base href="..."> yazdırıyoruz
         if (klasor_baslangici !== -1) {
             const ana_dizin = tam_yol.substring(0, klasor_baslangici + PROJE_KLASORU.length) + "/";
             document.write('<base href="' + ana_dizin + '">');
         }
     </script>
 
-    <!-- Mobil ve tabletlerde sayfanın ekran genişliğine göre ölçeklenmesi için viewport ayarı -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tekno Bilim Dünyası: Bilim, teknoloji, yapay zeka, uzay ve mühendislik haberleri">
+    <title>Tekno Bilim Dünyası</title>
 
-    <!-- Bootstrap 5.3.3 CSS kütüphanesi -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        crossorigin="anonymous">
-
-    <!-- İkonlar için Bootstrap Icons 1.11.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Tüm sitede ortak tema ve düzen kurallarını içeren ana CSS dosyamız -->
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Carousel, offcanvas gibi bileşenleri çalıştıran Bootstrap JS paketi -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        crossorigin="anonymous" defer></script>
-
-    <!-- Arama kutusu, açık/koyu tema geçişi ve yukarı çık butonunu yöneten ortak JS dosyamız -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/main.js" defer></script>
-
-    <!-- Tarayıcı sekmesinde görünen ana başlık -->
-    <title>Tekno Bilim Dünyası</title>
+    <script src="js/anasayfa.js" defer></script>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-    <!-- Tüm sayfalarda ortak olan üst menü alanı; sticky-top sayesinde sayfa aşağı kaydırılsa bile üstte sabit kalır -->
+    <!-- Ortak üst menü alanı -->
     <header class="sticky-top SiteHeader">
 
-        <!-- Masaüstü menü bloğu: d-none mobilde gizler, d-lg-block 992px ve üzeri ekranlarda gösterir -->
+        <!-- Masaüstü menü bloğu -->
         <div class="d-none d-lg-block">
-
-            <!-- En üstteki arama, tema ve giriş yap çubuğu (.UstCubuk arka plan rengini style.css'den alır) -->
             <div class="UstCubuk py-2">
-                <!-- justify-content-end içindeki form ve butonları sağ tarafa yaslar, gap-2 aralarına boşluk bırakır -->
                 <div class="container d-flex justify-content-end align-items-center gap-2">
-
-                    <!-- Arama formu: büyütece tıklanınca js/main.js input kutusunu sola doğru açar -->
                     <form id="masaustu_arama_formu" class="d-flex align-items-center" role="search">
-                        <!-- AramaKutusu normalde width:0 ile gizlidir, JS .Acik sınıfını ekleyince genişler -->
                         <input type="search" id="masaustu_arama_input"
                             class="form-control form-control-sm rounded-pill AramaKutusu"
                             placeholder="Sitede ara..." aria-label="Sitede ara">
-
-                        <!-- Büyüteç ikonu butonu (.YuvarlakIkonButon 38x38 yuvarlak stili verir) -->
                         <button type="button" id="masaustu_arama_butonu"
                             class="btn btn-sm rounded-circle YuvarlakIkonButon ms-1"
                             aria-label="Arama kutusunu aç veya kapat">
@@ -74,407 +49,185 @@
                         </button>
                     </form>
 
-                    <!-- Açık / koyu mod geçiş butonu (TemaDegistirBtn ve TemaIkonu sınıflarını js/main.js kontrol eder) -->
                     <button type="button" class="btn btn-sm rounded-circle YuvarlakIkonButon TemaDegistirBtn"
                         aria-label="Temayı değiştir" title="Açık / Koyu Mod">
                         <i class="bi bi-moon-stars-fill TemaIkonu"></i>
                     </button>
 
-                    <!-- Giriş yap sayfasına giden hap şekilli buton -->
-                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">
-                        GİRİŞ YAP
-                    </a>
-
+                    <!-- Oturum durumuna göre main.js tarafından doldurulur -->
+                    <div id="masaustu_oturum_alani" class="d-flex align-items-center gap-2">
+                        <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">GİRİŞ YAP</a>
+                        <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">KAYIT OL</a>
+                    </div>
                 </div>
             </div>
 
-            <!-- Ana menü çubuğu: solda site logosu, sağda kategoriler ve sayfa bağlantıları (.AnaNavbar style.css'den gelir) -->
             <nav class="navbar navbar-expand-lg py-3 AnaNavbar" aria-label="Ana Menü">
                 <div class="container">
-                    <!-- Marka / site logosu -->
                     <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo" href="index.html">
                         <span>Tekno Bilim Dünyası</span>
                     </a>
 
-                    <!-- ms-auto menüyü sağa yaslar, gap-2 ve geniş ekranda gap-xl-3 linkler arası boşluğu ayarlar -->
                     <ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
-                        <!-- Kategori bağlantıları -->
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Yapay Zeka</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Uzay</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=uzay">Uzay</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Biyoteknoloji</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="haber-detay.html">Donanım</a>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=donanim">Donanım</a>
                         </li>
 
-                        <!-- Kategorilerle sayfa linklerini ayıran "|" çizgisi, aria-hidden="true" ekran okuyucudan gizler -->
-                        <li class="nav-item" aria-hidden="true">
+                        <li class="nav-item MenuAyraciItem" aria-hidden="true">
                             <span class="MenuAyraci">|</span>
                         </li>
 
-                        <!-- Ana sayfa ve bilgi sayfaları; Ana Sayfa aktif olduğu için active ve aria-current="page" burada -->
-                        <li class="nav-item">
-                            <a class="nav-link active fw-semibold" aria-current="page" href="index.html">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="hakkimizda.html">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="iletisim.html">İletişim</a>
+                        <!-- Sayfalar Dropdown Menüsü (Masaüstü) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle active fw-semibold" href="#" id="sayfalar_dropdown_masaustu"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sayfalar
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end SayfalarDropdownMenu" aria-labelledby="sayfalar_dropdown_masaustu">
+                                <li><a class="dropdown-item SayfalarDropdownItem active" aria-current="page" href="index.html"><i class="bi bi-house-door me-2"></i>Ana Sayfa</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kategoriler.html"><i class="bi bi-tags me-2"></i>Kategoriler</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="arama.html"><i class="bi bi-search me-2"></i>Arama</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="hakkimizda.html"><i class="bi bi-info-circle me-2"></i>Hakkımızda</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="iletisim.html"><i class="bi bi-envelope me-2"></i>İletişim</a></li>
+                                <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="giris.html"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kayit.html"><i class="bi bi-person-plus me-2"></i>Kayıt Ol</a></li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
             </nav>
-
         </div>
 
-        <!-- Mobil üst çubuk: d-lg-none sayesinde sadece 992px altında (tablet ve telefonlarda) görünür -->
+        <!-- Mobil üst çubuk -->
         <div class="d-lg-none MobilHeader py-2">
             <div class="container d-flex justify-content-between align-items-center">
-
-                <!-- Mobilde sığması için kısa TBD logosu -->
                 <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo mb-0" href="index.html">
                     <span class="fs-5">TBD</span>
                 </a>
 
-                <!-- Sağ taraftaki 3 yuvarlak buton: arama, tema ve hamburger menü -->
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Arama ikonu mobilde offcanvas menüyü açar -->
                     <button type="button" class="btn rounded-circle YuvarlakIkonButon"
-                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
-                        aria-label="Arama yap">
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas" aria-label="Arama yap">
                         <i class="bi bi-search"></i>
                     </button>
 
-                    <!-- Mobil tema değiştirme butonu -->
-                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn"
-                        aria-label="Temayı değiştir">
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn" aria-label="Temayı değiştir">
                         <i class="bi bi-moon-stars-fill TemaIkonu"></i>
                     </button>
 
-                    <!-- Hamburger ikonu: data-bs-target ile #mobil_menu_offcanvas menüsünü açar -->
                     <button type="button" class="btn rounded-circle YuvarlakIkonButon"
                         data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
                         aria-controls="mobil_menu_offcanvas" aria-label="Menüyü aç">
                         <i class="bi bi-list fs-5"></i>
                     </button>
                 </div>
-
-            </div>
-        </div>
-
-        <!-- Mobilde sağdan kayarak açılan Bootstrap Offcanvas menüsü (MobilOffcanvas sınıfı style.css içindedir) -->
-        <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
-            aria-labelledby="mobil_menu_baslik">
-    
-            <!-- Menü üst satırı: solda giriş yap, sağda data-bs-dismiss="offcanvas" ile menüyü kapatan geri dön butonu -->
-            <div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-3 border-bottom OffcanvasKenarlik">
-                <a href="giris.html" class="btn rounded-pill px-4 fw-bold OffcanvasGirisButonu">
-                    GİRİŞ YAP
-                </a>
-    
-                <button type="button" class="btn rounded-pill px-3 fw-semibold OffcanvasGeriButonu"
-                    data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
-                    GERİ DÖN
-                </button>
-            </div>
-    
-            <!-- d-flex flex-column sayesinde link listesi üstte kalır, arama kutusu mt-auto ile en alta yerleşir -->
-            <div class="offcanvas-body d-flex flex-column p-0">
-    
-                <!-- Mobil menü bağlantıları -->
-                <nav aria-label="Mobil Menü Linkleri">
-                    <ul class="list-unstyled mb-0">
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="index.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Ana Sayfa</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="hakkimizda.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Hakkımızda</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="iletisim.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">İletişim</a>
-                        </li>
-
-                        <!-- Kategoriler alt başlığı -->
-                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75">KATEGORİLER</li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
-                        </li>
-                        <li class="border-bottom OffcanvasKenarlik">
-                            <a href="haber-detay.html" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
-                        </li>
-                    </ul>
-                </nav>
-    
-                <!-- Mobil menü en altındaki arama kutusu -->
-                <div class="mt-auto p-3 border-top OffcanvasKenarlik">
-                    <form class="input-group" role="search">
-                        <input type="search" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
-                        <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
-                    </form>
-                </div>
-    
             </div>
         </div>
     </header>
 
-    <main>
-        <!-- Üst manşet bölümü: her slaytta 1 büyük kart solda, 4 küçük kart sağda duran Bootstrap Carousel yapısı -->
+    <!-- Mobil Offcanvas Hamburger Menü (transform uygulanan header dışında tutulur) -->
+    <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
+            aria-labelledby="mobil_menu_baslik">
+
+            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">GİRİŞ YAP</a>
+                    <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">KAYIT OL</a>
+                </div>
+
+                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
+                    data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
+                    GERİ DÖN
+                </button>
+            </div>
+
+            <div class="offcanvas-body d-flex flex-column p-0">
+                <nav aria-label="Mobil Menü Linkleri">
+                    <ul class="list-unstyled mb-0">
+                        <!-- Sayfalar Açılır/Kapanır Dropdown (Hamburger Menü Modu) -->
+                        <li class="border-bottom OffcanvasKenarlik">
+                            <button class="d-flex justify-content-between align-items-center px-4 py-3 fw-bold MobilDropdownButon"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#mobil_sayfalar_dropdown"
+                                aria-expanded="true" aria-controls="mobil_sayfalar_dropdown">
+                                <span><i class="bi bi-grid me-2"></i>Sayfalar</span>
+                                <i class="bi bi-chevron-down MobilDropdownOk"></i>
+                            </button>
+                            <div class="collapse show MobilDropdownAltListe" id="mobil_sayfalar_dropdown">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="index.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink active" aria-current="page">Ana Sayfa</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kategoriler.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kategoriler</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="arama.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Arama</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="hakkimizda.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Hakkımızda</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="iletisim.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">İletişim</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="giris.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Giriş Yap</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kayit.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kayıt Ol</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75" data-mobil-kategori-baslik>KATEGORİLER</li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=yapay-zeka" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=uzay" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=biyoteknoloji" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=donanim" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="mt-auto p-3 border-top OffcanvasKenarlik">
+                    <form id="mobil_arama_formu" class="input-group" role="search">
+                        <input type="search" id="mobil_arama_input" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
+                        <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    <main class="flex-grow-1">
+        <!-- Üst manşet bölümü: js/anasayfa.js tarafından JSON verilerinden doldurulur -->
         <section id="manset_bolumu" class="py-4">
             <div class="container">
-
-                <!-- data-bs-ride="carousel" sayfa açılınca otomatik kaydırmayı başlatır, position-relative ise ok butonlarını kenarlara hizalamak için gerekir -->
                 <div id="manset_grid_carousel" class="carousel slide position-relative" data-bs-ride="carousel">
-
-                    <div class="carousel-inner">
-
-                        <!-- 1. slayt (active sınıfı başlangıçta bu slaytın görünmesini sağlar, data-bs-interval="6000" ile 6 saniyede bir değişir) -->
-                        <div class="carousel-item active" data-bs-interval="6000">
-                            <!-- g-2 satır ve sütunlar arasında 8px boşluk bırakır (style.css'deki 448px ve 220px yükseklik hesabı buna göre yapılmıştır) -->
-                            <div class="row g-2">
-
-                                <!-- Sol sütun (mobilde tam genişlik col-12, masaüstünde yarım genişlik col-lg-6): büyük manşet kartı -->
-                                <div class="col-12 col-lg-6">
-                                    <!-- MansetKart köşeleri yuvarlatır ve taşmayı gizler, MansetBuyuk 448px yükseklik verir -->
-                                    <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetBuyuk">
-                                        <!-- MansetGorsel resmi kutuyu dolduracak şekilde kırpar ve hover büyümesini sağlar -->
-                                        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1000&q=80"
-                                            class="card-img MansetGorsel" alt="Yapay zeka sinir ağları">
-
-                                        <!-- MansetOverlay fotoğrafın altını karartır; d-flex flex-column justify-content-end yazıları alta yaslar -->
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlay">
-                                            <div class="mb-2">
-                                                <!-- Kategori rozeti (EditorRozet vurgu rengini verir) -->
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Yapay Zeka</span>
-                                            </div>
-                                            <h2 class="card-title fw-bold mb-2 MansetBaslikBuyuk">
-                                                <!-- stretched-link sayesinde sadece başlığa değil tüm kartın üstüne basınca da link açılır -->
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor
-                                                </a>
-                                            </h2>
-                                            <!-- Büyük kartta alan geniş olduğu için d-none d-sm-block ile çok küçük ekranlar hariç kısa özet ve yazar rozetini de gösteriyoruz -->
-                                            <p class="card-text EditorOzet d-none d-sm-block mb-2">
-                                                Yeni hibrit mimari sayesinde aylarca süren moleküler simülasyonlar artık dakikalar içinde tamamlanabiliyor.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <!-- Yuvarlak T yazar rozeti (YazarYuvarlakLogo style.css'dedir) -->
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- Sağ sütun: 2x2 düzende yerleştirilmiş 4 küçük manşet kartı -->
-                                <div class="col-12 col-lg-6">
-                                    <div class="row g-2">
-
-                                        <!-- 1. küçük kart: Uzay haberi (col-6 ile yan yana iki kart durur, MansetKucuk 220px yükseklik verir) -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Uzaydan Dünya görünümü">
-                                                <!-- MansetOverlayKucuk küçük kartlara uygun daha dar iç boşluklu karartma ekler -->
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Uzay</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            Derin Uzay Teleskopları Yaşanabilir Bölgede Yeni Gezegen Buldu
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- 2. küçük kart: Donanım haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Mikroçip ve devre kartı">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Donanım</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            Işıkla Çalışan Fotonik İşlemciler Silikon Çağının Sınırlarını Zorluyor
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- 3. küçük kart: Biyoteknoloji haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Biyoteknoloji laboratuvarı">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Biyoteknoloji</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            CRISPR Gen Düzenlemesinde Hata Payı Sıfıra Yaklaştı
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- 4. küçük kart: Robotik haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="İnsansı robot prototipi">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Robotik</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            Dokunma Sensörlü Yeni Nesil Otonom Robot Eller Tanıtıldı
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                    </div>
-                                </div>
-
+                    <div id="manset_carousel_icerik" class="carousel-inner">
+                        <div class="carousel-item active">
+                            <div class="p-5 text-center rounded-3 border">
+                                <div class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
+                                <span>Manşet haberleri yükleniyor...</span>
                             </div>
                         </div>
-
-                        <!-- 2. slayt: yine aynı 1 büyük + 4 küçük kart düzeni -->
-                        <div class="carousel-item" data-bs-interval="6000">
-                            <div class="row g-2">
-
-                                <!-- 2. slayt büyük kart: Enerji haberi -->
-                                <div class="col-12 col-lg-6">
-                                    <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetBuyuk">
-                                        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1000&q=80"
-                                            class="card-img MansetGorsel" alt="Güneş panelleri">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Enerji</span>
-                                            </div>
-                                            <h2 class="card-title fw-bold mb-2 MansetBaslikBuyuk">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Perovskit Güneş Hücrelerinde Verimlilik Rekoru %34'ü Aştı
-                                                </a>
-                                            </h2>
-                                            <p class="card-text EditorOzet d-none d-sm-block mb-2">
-                                                Esnek ve düşük maliyetli yeni nesil paneller kapalı havalarda bile yüksek enerji üretimi sağlıyor.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- 2. slayttaki 4 küçük kart -->
-                                <div class="col-12 col-lg-6">
-                                    <div class="row g-2">
-
-                                        <!-- Küçük kart 1: Güvenlik haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Siber güvenlik kodları">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Güvenlik</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            Kuantum Sonrası Şifreleme Standartları Yaygınlaşıyor
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- Küçük kart 2: Uzay haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Mars yüzeyi">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Uzay</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            Ay'ın Güney Kutbunda Araştırma Üssü Testleri Başladı
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- Küçük kart 3: Yazılım haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Yazılım geliştirme ekranı">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">Yazılım</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            WebAssembly 3.0 ile Tarayıcı Tabanlı Simülasyonlar Hızlanıyor
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                        <!-- Küçük kart 4: İletişim haberi -->
-                                        <div class="col-6">
-                                            <article class="card text-bg-dark border-0 shadow-sm MansetKart MansetKucuk">
-                                                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80"
-                                                    class="card-img MansetGorsel" alt="Uydu iletişim ağları">
-                                                <div class="card-img-overlay d-flex flex-column justify-content-end MansetOverlayKucuk">
-                                                    <div class="mb-1">
-                                                        <span class="badge EditorRozet text-uppercase px-2 py-1">İletişim</span>
-                                                    </div>
-                                                    <h3 class="card-title fw-bold mb-0 MansetBaslikKucuk">
-                                                        <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                            6G Protokolleri ve Uydu Ağları Tek Çatı Altında Birleşiyor
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                            </article>
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
                     </div>
 
-                    <!-- Sol ve sağ kaydırma okları (MansetOkButonu yarı saydam stilini verir; data-bs-slide prev/next slaytı çevirir) -->
                     <button class="MansetOkButonu MansetOkSol" type="button"
                         data-bs-target="#manset_grid_carousel" data-bs-slide="prev" aria-label="Önceki slayt">
                         <i class="bi bi-arrow-left"></i>
@@ -484,162 +237,45 @@
                         data-bs-target="#manset_grid_carousel" data-bs-slide="next" aria-label="Sonraki slayt">
                         <i class="bi bi-arrow-right"></i>
                     </button>
-
                 </div>
-
             </div>
         </section>
 
-        <!-- Son Yazılar bölümü: her haberin bir tablo satırı (<tr>) içinde gösterildiği liste -->
+        <!-- Son Yazılar bölümü: sayfalama (Daha Fazla Yükle) tablo listesi -->
         <section id="son_yazilar_bolumu" class="py-5">
             <div class="container">
 
-                <!-- Bölüm başlığı (BolumBaslikKutusu alt çizgisini style.css'den alır) -->
-                <div class="BolumBaslikKutusu mb-4">
-                    <h2 class="h5 fw-bold text-uppercase mb-2">Son Yazılar</h2>
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 BolumBaslikKutusu mb-4 pb-2">
+                    <h2 class="h5 fw-bold text-uppercase mb-0">Son Yazılar</h2>
+                    <span id="sonuc_sayisi_rozeti" class="badge rounded-pill EditorRozet px-3 py-2">Yükleniyor...</span>
                 </div>
 
-                <!-- Tablo yapısı: sol hücrede görsel, sağ hücrede haber özeti; 767px altında CSS hücreleri alt alta çevirir -->
+                <!-- Haber listesi tablosu -->
                 <table class="table align-middle SonYazilarTablo">
-                    <tbody>
-
-                        <!-- 1. haber satırı: Siber saldırı haberi -->
+                    <tbody id="son_yazilar_tbody">
                         <tr>
-                            <!-- Sol hücre: haberin görseli (TabloGorselHucre genişliği %38 yapar) -->
-                            <td class="TabloGorselHucre">
-                                <a href="haber-detay.html">
-                                    <!-- TabloGorsel 220px yükseklik ve hover yakınlaştırması verir -->
-                                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80"
-                                        class="rounded-3 TabloGorsel" alt="Siber güvenlik görseli">
-                                </a>
-                            </td>
-
-                            <!-- Sağ hücre: tarih, görüntülenme, başlık, özet, yazar ve Devamını Oku butonu -->
-                            <td class="TabloIcerikHucre">
-                                <!-- Yayın zamanı ve okunma sayısı satırı (TabloMeta) -->
-                                <div class="d-flex align-items-center gap-3 small TabloMeta mb-2">
-                                    <span><i class="bi bi-clock me-1"></i>1 gün önce</span>
-                                    <span><i class="bi bi-eye me-1"></i>119</span>
-                                </div>
-
-                                <!-- Haber başlığı (TabloBaslikLink temaya uygun yazı rengini korur) -->
-                                <h3 class="h5 fw-bold mb-2">
-                                    <a href="haber-detay.html" class="text-decoration-none TabloBaslikLink">
-                                        Büyük Finans Kuruluşuna Siber Saldırı: 16.000'den Fazla Verinin Risk Altında Olduğu Açıklandı
-                                    </a>
-                                </h3>
-
-                                <!-- Haberin kısa özeti (TabloOzet satır yüksekliğini artırır) -->
-                                <p class="small TabloOzet mb-3">
-                                    Siber güvenlik ekipleri, dış hizmet sağlayıcıları üzerinden sızıldığı düşünülen veri ihlalini soruşturuyor. Olay, kurumların üçüncü parti yazılımlara olan bağımlılığını yeniden gündeme getirdi...
-                                </p>
-
-                                <!-- Alt satır: solda T harfli yazar rozeti, sağda çerçeveli Devamını Oku butonu (DevaminiOkuBtn) -->
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="YazarYuvarlakLogo">T</span>
-                                        <span class="fw-semibold small">Tekno Bilim</span>
-                                    </div>
-
-                                    <a href="haber-detay.html" class="btn btn-sm px-3 py-2 fw-semibold DevaminiOkuBtn">
-                                        DEVAMINI OKU
-                                    </a>
-                                </div>
-                            </td>
+                            <td colspan="2" class="text-center py-4">Haberler yükleniyor...</td>
                         </tr>
-
-                        <!-- 2. haber satırı: Mikro nükleer reaktörler haberi -->
-                        <tr>
-                            <td class="TabloGorselHucre">
-                                <a href="haber-detay.html">
-                                    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80"
-                                        class="rounded-3 TabloGorsel" alt="Taşınabilir enerji reaktörü görseli">
-                                </a>
-                            </td>
-
-                            <td class="TabloIcerikHucre">
-                                <div class="d-flex align-items-center gap-3 small TabloMeta mb-2">
-                                    <span><i class="bi bi-clock me-1"></i>1 gün önce</span>
-                                    <span><i class="bi bi-eye me-1"></i>98</span>
-                                </div>
-
-                                <h3 class="h5 fw-bold mb-2">
-                                    <a href="haber-detay.html" class="text-decoration-none TabloBaslikLink">
-                                        Taşınabilir Mikro Nükleer Reaktörler Seri Üretime Hazırlanıyor
-                                    </a>
-                                </h3>
-
-                                <p class="small TabloOzet mb-3">
-                                    Yeni nesil kompakt reaktörler, enerji altyapısının ulaşamadığı bölgelerde ve afet alanlarında kesintisiz elektrik sağlamak için tırlarla taşınabilecek boyuta indirildi...
-                                </p>
-
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="YazarYuvarlakLogo">T</span>
-                                        <span class="fw-semibold small">Tekno Bilim</span>
-                                    </div>
-
-                                    <a href="haber-detay.html" class="btn btn-sm px-3 py-2 fw-semibold DevaminiOkuBtn">
-                                        DEVAMINI OKU
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <!-- 3. haber satırı: Otonom yapay zeka ajanları haberi -->
-                        <tr>
-                            <td class="TabloGorselHucre">
-                                <a href="haber-detay.html">
-                                    <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80"
-                                        class="rounded-3 TabloGorsel" alt="Yapay zeka asistan görseli">
-                                </a>
-                            </td>
-
-                            <td class="TabloIcerikHucre">
-                                <div class="d-flex align-items-center gap-3 small TabloMeta mb-2">
-                                    <span><i class="bi bi-clock me-1"></i>2 gün önce</span>
-                                    <span><i class="bi bi-eye me-1"></i>145</span>
-                                </div>
-
-                                <h3 class="h5 fw-bold mb-2">
-                                    <a href="haber-detay.html" class="text-decoration-none TabloBaslikLink">
-                                        Otonom Yapay Zeka Ajanları Tarayıcı Üzerinde Görev Almaya Başladı
-                                    </a>
-                                </h3>
-
-                                <p class="small TabloOzet mb-3">
-                                    Kullanıcı müdahalesi olmadan araştırma yapabilen, form doldurabilen ve günlük iş akışlarını planlayabilen yeni nesil asistanların ilk kapalı testleri başladı...
-                                </p>
-
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="YazarYuvarlakLogo">T</span>
-                                        <span class="fw-semibold small">Tekno Bilim</span>
-                                    </div>
-
-                                    <a href="haber-detay.html" class="btn btn-sm px-3 py-2 fw-semibold DevaminiOkuBtn">
-                                        DEVAMINI OKU
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-
                     </tbody>
                 </table>
+
+                <!-- Daha Fazla Yükle butonu kapsayıcısı -->
+                <div id="daha_fazla_alani" class="text-center pt-3 d-none">
+                    <button type="button" id="daha_fazla_yukle_btn" class="btn rounded-pill px-4 py-2 fw-semibold DahaFazlaBtn">
+                        DAHA FAZLA YÜKLE
+                    </button>
+                </div>
 
             </div>
         </section>
 
-        <!-- Editörün Seçimi bölümü: her grupta 3 haber kartı gösteren Bootstrap Carousel -->
+        <!-- Editörün Seçimi bölümü: js/anasayfa.js tarafından JSON verilerinden doldurulur -->
         <section id="editorun_secimi_bolumu" class="py-5">
             <div class="container">
-
-                <!-- Bölüm başlığı ve sağdaki yuvarlak ileri/geri kaydırma butonları -->
                 <div class="d-flex justify-content-between align-items-end BolumBaslikKutusu mb-4 pb-2">
                     <h2 class="h5 fw-bold text-uppercase mb-0">Editörün Seçimi</h2>
 
                     <div class="d-flex gap-2">
-                        <!-- data-bs-target ile #editor_secimi_carousel bileşenini önceki veya sonraki gruba kaydırır -->
                         <button type="button" class="btn rounded-circle YuvarlakIkonButon"
                             data-bs-target="#editor_secimi_carousel" data-bs-slide="prev"
                             aria-label="Önceki seçkiler">
@@ -653,199 +289,21 @@
                     </div>
                 </div>
 
-                <!-- data-bs-ride="false" otomatik kaymayı kapatır, sadece kullanıcı ok butonlarına basınca döner -->
                 <div id="editor_secimi_carousel" class="carousel slide" data-bs-ride="false">
-                    <div class="carousel-inner">
-
-                        <!-- 1. grup: ilk 3 editör seçimi kartı (active başlangıçta görünmesini sağlar) -->
+                    <div id="editor_secimi_icerik" class="carousel-inner">
                         <div class="carousel-item active">
-                            <!-- row-cols-1 mobilde tek sütun, row-cols-md-3 tablet ve masaüstünde yan yana 3 eşit sütun oluşturur -->
-                            <div class="row row-cols-1 row-cols-md-3 g-3">
-
-                                <!-- Kart 1: Nörobilim haberi (EditorKart 380px yükseklik verir) -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <!-- EditorGorsel tam kaplama ve hover yakınlaştırma sağlar -->
-                                        <img src="https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="Laboratuvarda mikroskop incelemesi">
-
-                                        <!-- EditorOverlay görselin altını koyulaştırır ki beyaz yazılar okunsun -->
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Nörobilim</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <!-- stretched-link kartın tamamını tıklanabilir yapar -->
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Beyin-Bilgisayar Arayüzleri Konuşma Engelli Bireylere Umut Oluyor
-                                                </a>
-                                            </h3>
-                                            <!-- EditorOzet metni CSS ile en fazla 2 satır gösterir, taşanı üç nokta ile keser -->
-                                            <p class="card-text EditorOzet mb-2">
-                                                Düşünce sinyallerini milisaniyeler içinde metne ve sese çeviren yeni nesil başlıklar klinik testlerde.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- Kart 2: Malzeme Bilimi haberi -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="Mühendislik laboratuvarı">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Malzeme Bilimi</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Kendi Kendini Onaran Akıllı Polimerler Havacılıkta Kullanılacak
-                                                </a>
-                                            </h3>
-                                            <p class="card-text EditorOzet mb-2">
-                                                Mikro çatlakları ısı tepkimesiyle kendiliğinden kapatan kompozit yüzeylerin dayanıklılık testleri bitti.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- Kart 3: İletişim haberi -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="Uydu iletişim ağları">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">İletişim</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    6G Protokolleri ve Alçak Yörünge Uydu Ağlarının Birleşimi
-                                                </a>
-                                            </h3>
-                                            <p class="card-text EditorOzet mb-2">
-                                                Okyanus ortasından kutuplara kadar kesintisiz terabit hızında veri aktarımı nasıl mümkün olacak?
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                            </div>
+                            <div class="p-4 text-center rounded-3 border">Editör seçimleri yükleniyor...</div>
                         </div>
-
-                        <!-- 2. grup: sonraki 3 editör seçimi kartı -->
-                        <div class="carousel-item">
-                            <div class="row row-cols-1 row-cols-md-3 g-3">
-
-                                <!-- Kart 4: Veri Depolama haberi -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="DNA sarmalı ve moleküler model">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Veri Depolama</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Sentetik DNA İçinde Yüzlerce Yıl Saklanabilen Dijital Arşivler
-                                                </a>
-                                            </h3>
-                                            <p class="card-text EditorOzet mb-2">
-                                                Bir gram DNA molekülüne yüzlerce petabayt veriyi hatasız yazabilen yeni mikroakışkan çipler geliştirildi.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- Kart 5: Donanım haberi -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="Elektronik test cihazı">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Donanım</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Nöromorfik Çipler İnsan Beyninin Enerji Verimliliğini Taklit Ediyor
-                                                </a>
-                                            </h3>
-                                            <p class="card-text EditorOzet mb-2">
-                                                Sadece uyaran geldiğinde enerji harcayan olay tabanlı işlemciler akıllı cihazların pil ömrünü katlıyor.
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                                <!-- Kart 6: Astrofizik haberi -->
-                                <div class="col">
-                                    <article class="card text-bg-dark border-0 shadow-sm EditorKart">
-                                        <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=700&q=80"
-                                            class="card-img EditorGorsel" alt="Galaksi bulutsusu">
-
-                                        <div class="card-img-overlay d-flex flex-column justify-content-end EditorOverlay">
-                                            <div class="mb-2">
-                                                <span class="badge EditorRozet text-uppercase px-2 py-1">Astrofizik</span>
-                                            </div>
-                                            <h3 class="card-title h5 fw-bold mb-2">
-                                                <a href="haber-detay.html" class="text-white text-decoration-none stretched-link">
-                                                    Karanlık Maddenin Evrendeki Dağılımını Gösteren En Detaylı Harita
-                                                </a>
-                                            </h3>
-                                            <p class="card-text EditorOzet mb-2">
-                                                Kütleçekimsel mercekleme verileriyle oluşturulan 3 boyutlu kozmik ağ modeli neleri ortaya çıkardı?
-                                            </p>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <span class="YazarYuvarlakLogo">T</span>
-                                                <span class="small fw-semibold text-white">Tekno Bilim</span>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-
-                            </div>
-                        </div>
-
                     </div>
                 </div>
-
             </div>
         </section>
     </main>
 
-    <!-- Tüm sayfalarda ortak olan footer (alt bilgi) alanı (.SiteFooter style.css içindedir) -->
+    <!-- Ortak footer alanı -->
     <footer class="SiteFooter pt-5 pb-4 mt-4">
         <div class="container">
-            <!-- Üst sütunlar; FooterKenarlik alttaki telif satırından ayıran çizgiyi temaya uydurur -->
             <div class="row g-4 pb-4 border-bottom FooterKenarlik">
-
-                <!-- 1. sütun: marka logosu ve kısa platform açıklaması -->
                 <div class="col-lg-5">
                     <a href="index.html" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5 mb-3 MarkaLogo">
                         <span>Tekno Bilim Dünyası</span>
@@ -855,31 +313,30 @@
                     </p>
                 </div>
 
-                <!-- 2. sütun: sayfa bağlantıları (list-unstyled madde işaretlerini kaldırır, FooterLink hover efekti verir) -->
                 <div class="col-6 col-lg-3">
                     <h3 class="h6 fw-bold mb-3">Sayfalar</h3>
                     <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
                         <li><a href="index.html" class="FooterLink">Ana Sayfa</a></li>
+                        <li><a href="kategoriler.html" class="FooterLink">Kategoriler</a></li>
+                        <li><a href="arama.html" class="FooterLink">Arama</a></li>
                         <li><a href="hakkimizda.html" class="FooterLink">Hakkımızda</a></li>
                         <li><a href="iletisim.html" class="FooterLink">İletişim</a></li>
-                        <li><a href="giris.html" class="FooterLink">Giriş Yap / Kayıt Ol</a></li>
+                        <li><a href="giris.html" class="FooterLink">Giriş Yap</a></li>
+                        <li><a href="kayit.html" class="FooterLink">Kayıt Ol</a></li>
                     </ul>
                 </div>
 
-                <!-- 3. sütun: kategori bağlantıları -->
                 <div class="col-6 col-lg-4">
                     <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
-                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-                        <li><a href="haber-detay.html" class="FooterLink">Yapay Zeka</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Uzay ve Astronomi</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Biyoteknoloji</a></li>
-                        <li><a href="haber-detay.html" class="FooterLink">Donanım ve Yazılım</a></li>
+                    <ul id="footer_one_cikan_kategoriler" class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="kategoriler.html?kategori=yapay-zeka" class="FooterLink">Yapay Zeka</a></li>
+                        <li><a href="kategoriler.html?kategori=uzay" class="FooterLink">Uzay ve Astronomi</a></li>
+                        <li><a href="kategoriler.html?kategori=biyoteknoloji" class="FooterLink">Biyoteknoloji</a></li>
+                        <li><a href="kategoriler.html?kategori=donanim" class="FooterLink">Donanım ve Yazılım</a></li>
                     </ul>
                 </div>
-
             </div>
 
-            <!-- En alt telif ve bölüm bilgisi satırı -->
             <div class="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
                 <span>&copy; 2026 Tekno Bilim Dünyası. Tüm hakları saklıdır.</span>
                 <span>Kırklareli Üniversitesi Yazılım Mühendisliği</span>
@@ -887,7 +344,6 @@
         </div>
     </footer>
 
-    <!-- Sayfa 300px aşağı kaydırılınca js/main.js tarafından .Gorunur sınıfı eklenip gösterilen yukarı çık butonu -->
     <button type="button" id="yukari_cik_butonu" class="btn rounded-circle shadow YukariCikBtn"
         aria-label="Sayfanın en üstüne çık" title="Yukarı Çık">
         <i class="bi bi-arrow-up fs-5"></i>

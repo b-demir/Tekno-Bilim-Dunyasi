@@ -1,290 +1,368 @@
-<!doctype html>
-<!-- Kullanıcı giriş sayfası. Ortak header/footer yapısını kullanır, forma özel stiller css/giris.css ve doğrulama mantığı js/giris.js içindedir -->
-<!-- data-bs-theme="light": Bootstrap 5 tema sistemi için başlangıçta açık modu seçer, main.js bunu değiştirebilir -->
+<!DOCTYPE html>
+<!-- Kullanıcı giriş sayfası: JSON + localStorage veri katmanı üzerinden oturum açma ve demo hesap desteği -->
 <html lang="tr" data-bs-theme="light">
+
 <head>
-  <!-- Türkçe karakterlerin bozulmaması için UTF-8 karakter setini tanımlıyoruz -->
-  <meta charset="UTF-8">
-  <!-- Telefon ve tablet ekranlarında sayfanın cihaz genişliğine göre ölçeklenmesini sağlar -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Arama motorları için sayfa açıklaması -->
-  <meta name="description" content="Tekno Bilim Dünyası giriş yap sayfası">
-  <!-- Tarayıcı sekmesinde görünen sayfa başlığı -->
-  <title>Giriş Yap | Tekno Bilim Dünyası</title>
-  <!-- Bootstrap 5.3.3 CSS ve Bootstrap Icons 1.11.3 CDN bağlantıları -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Önce tüm sitede ortak olan style.css, sonra bu sayfaya özel giris.css yüklenir -->
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/giris.css">
-  <!-- Bootstrap JS ve kendi scriptlerimizi defer ile yüklüyoruz ki HTML ayrıştırıldıktan sonra çalışsınlar -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-  <!-- main.js tema değiştirme, arama kutusu ve yukarı çık butonunu yönetir; giris.js form doğrulamasını yapar -->
-  <script src="js/main.js" defer></script>
-  <script src="js/giris.js" defer></script>
+    <meta charset="UTF-8">
+    <script>
+        // Sayfa alt klasörden açılsa bile göreceli css, js ve sayfa linklerinin proje kökünden çözülmesi için <base> etiketi yazıyoruz
+        const PROJE_KLASORU = "Tekno-Bilim-Dunyasi";
+        const tam_yol = window.location.href;
+        const klasor_baslangici = tam_yol.indexOf(PROJE_KLASORU);
+        if (klasor_baslangici !== -1) {
+            const ana_dizin = tam_yol.substring(0, klasor_baslangici + PROJE_KLASORU.length) + "/";
+            document.write('<base href="' + ana_dizin + '">');
+        }
+    </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tekno Bilim Dünyası giriş yap sayfası">
+    <title>Giriş Yap | Tekno Bilim Dünyası</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/giris.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="js/veri-yoneticisi.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/giris.js" defer></script>
 </head>
-<!-- d-flex flex-column min-vh-100: sayfayı en az ekran yüksekliği kadar dikey esnek kutu yapar, böylece içerik kısa kalsa bile footer en altta durur -->
+
 <body class="d-flex flex-column min-vh-100">
-  <!-- Ortak üst menü alanı. sticky-top sayesinde sayfa aşağı kaydırıldığında bile üstte sabit kalır -->
-<header class="sticky-top SiteHeader">
-<!-- Masaüstü görünümü: d-none ile mobilde gizlenir, d-lg-block ile 992px ve üzeri ekranlarda görünür -->
-<div class="d-none d-lg-block">
-<!-- En üstteki nane yeşili/antrasit yardımcı çubuk (.UstCubuk rengi style.css'den gelir, py-2 dikey iç boşluk verir) -->
-<div class="UstCubuk py-2">
-<!-- container içeriği ortalayıp sınırlar; d-flex justify-content-end gap-2 ise öğeleri sağa yaslayıp aralarına boşluk koyar -->
-<div class="container d-flex justify-content-end align-items-center gap-2">
-<!-- Masaüstü arama formu: js/main.js büyütece tıklanınca inputu sola doğru açar -->
-<form class="d-flex align-items-center" id="masaustu_arama_formu" role="search">
-<!-- Arama kutusu: AramaKutusu sınıfı başlangıçta width:0 ile gizlidir, JS .Acik sınıfını ekleyince genişler -->
-<input aria-label="Sitede ara" class="form-control form-control-sm rounded-pill AramaKutusu" id="masaustu_arama_input" placeholder="Sitede ara..." type="search"/>
-<!-- Arama kutusunu açıp kapatan yuvarlak büyüteç butonu (YuvarlakIkonButon 38x38 daire stilini verir) -->
-<button aria-label="Arama kutusunu aç veya kapat" class="btn btn-sm rounded-circle YuvarlakIkonButon ms-1" id="masaustu_arama_butonu" type="button">
-<i class="bi bi-search"></i>
-</button>
-</form>
-<!-- Açık / koyu mod geçiş butonu (TemaDegistirBtn ve TemaIkonu sınıflarını js/main.js içindeki TemaYoneticisi dinler) -->
-<button aria-label="Temayı değiştir" class="btn btn-sm rounded-circle YuvarlakIkonButon TemaDegistirBtn" title="Açık / Koyu Mod" type="button">
-<i class="bi bi-moon-stars-fill TemaIkonu"></i>
-</button>
-<!-- Giriş sayfasına yönlendiren hap şekilli (rounded-pill) buton, rengi GirisButonu sınıfından gelir -->
-<a class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu" href="giris.html">
-                        GİRİŞ YAP
+
+    <!-- Ortak üst menü -->
+    <header class="sticky-top SiteHeader">
+
+        <!-- Masaüstü menü -->
+        <div class="d-none d-lg-block">
+            <div class="UstCubuk py-2">
+                <div class="container d-flex justify-content-end align-items-center gap-2">
+                    <form id="masaustu_arama_formu" class="d-flex align-items-center" role="search">
+                        <input type="search" id="masaustu_arama_input"
+                            class="form-control form-control-sm rounded-pill AramaKutusu"
+                            placeholder="Sitede ara..." aria-label="Sitede ara">
+                        <button type="button" id="masaustu_arama_butonu"
+                            class="btn btn-sm rounded-circle YuvarlakIkonButon ms-1"
+                            aria-label="Arama kutusunu aç veya kapat">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+
+                    <button type="button" class="btn btn-sm rounded-circle YuvarlakIkonButon TemaDegistirBtn"
+                        aria-label="Temayı değiştir" title="Açık / Koyu Mod">
+                        <i class="bi bi-moon-stars-fill TemaIkonu"></i>
+                    </button>
+
+                    <!-- Oturum durumuna göre main.js tarafından doldurulur -->
+                    <div id="masaustu_oturum_alani" class="d-flex align-items-center gap-2">
+                        <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-semibold GirisButonu">GİRİŞ YAP</a>
+                        <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">KAYIT OL</a>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="navbar navbar-expand-lg py-3 AnaNavbar" aria-label="Ana Menü">
+                <div class="container">
+                    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo" href="index.html">
+                        <span>Tekno Bilim Dünyası</span>
                     </a>
-</div>
-</div>
-<!-- Ana menü çubuğu: solda site adı, sağda kategoriler ve sayfa linkleri (AnaNavbar arka plan rengini style.css'den alır) -->
-<nav aria-label="Ana Menü" class="navbar navbar-expand-lg py-3 AnaNavbar">
-<div class="container">
-<!-- Ana sayfaya dönen marka/logo yazısı -->
-<a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo" href="index.html">
-<span>Tekno Bilim Dünyası</span>
-</a>
-<!-- ms-auto menüyü sağa iter, gap-2 ve geniş ekranda gap-xl-3 linkler arasına boşluk verir -->
-<ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
-<!-- Kategori bağlantıları -->
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="haber-detay.html">Yapay Zeka</a>
-</li>
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="haber-detay.html">Uzay</a>
-</li>
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="haber-detay.html">Biyoteknoloji</a>
-</li>
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="haber-detay.html">Donanım</a>
-</li>
-<!-- Kategorilerle sayfa linklerini ayıran dikey çizgi, aria-hidden="true" ile ekran okuyucuların okumasını engelliyoruz -->
-<li aria-hidden="true" class="nav-item">
-<span class="MenuAyraci">|</span>
-</li>
-<!-- Ana sayfa ve bilgi sayfalarının linkleri -->
-<li class="nav-item">
-<a aria-current="page" class="nav-link active fw-semibold" href="index.html">Ana Sayfa</a>
-</li>
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="hakkimizda.html">Hakkımızda</a>
-</li>
-<li class="nav-item">
-<a class="nav-link fw-semibold" href="iletisim.html">İletişim</a>
-</li>
-</ul>
-</div>
-</nav>
-</div>
-<!-- Mobil görünüm üst çubuğu: d-lg-none ile 992px üstü masaüstünde gizlenir, sadece tablet ve telefonda görünür -->
-<div class="d-lg-none MobilHeader py-2">
-<div class="container d-flex justify-content-between align-items-center">
-<!-- Mobilde yer kaplamasın diye kısa "TBD" logosunu gösteriyoruz -->
-<a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo mb-0" href="index.html">
-<span class="fs-5">TBD</span>
-</a>
-<!-- Sağdaki 3 yuvarlak ikon butonu: arama, tema ve menü -->
-<div class="d-flex align-items-center gap-2">
-<!-- Büyüteç butonu: mobilde tıklandığında arama kutusunun da içinde olduğu offcanvas menüyü açar -->
-<button aria-label="Arama yap" class="btn rounded-circle YuvarlakIkonButon" data-bs-target="#mobil_menu_offcanvas" data-bs-toggle="offcanvas" type="button">
-<i class="bi bi-search"></i>
-</button>
-<!-- Mobil tema değiştirme butonu (masaüstündekiyle aynı TemaDegistirBtn sınıfını kullanır) -->
-<button aria-label="Temayı değiştir" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn" type="button">
-<i class="bi bi-moon-stars-fill TemaIkonu"></i>
-</button>
-<!-- Hamburger menü ikonu: data-bs-toggle="offcanvas" ve data-bs-target ile #mobil_menu_offcanvas panelini açar -->
-<button aria-controls="mobil_menu_offcanvas" aria-label="Menüyü aç" class="btn rounded-circle YuvarlakIkonButon" data-bs-target="#mobil_menu_offcanvas" data-bs-toggle="offcanvas" type="button">
-<i class="bi bi-list fs-5"></i>
-</button>
-</div>
-</div>
-</div>
-<!-- Mobilde sağdan kayarak açılan Bootstrap Offcanvas menüsü (MobilOffcanvas stili style.css'dedir) -->
-<div aria-labelledby="mobil_menu_baslik" class="offcanvas offcanvas-end MobilOffcanvas" id="mobil_menu_offcanvas" tabindex="-1">
-<!-- Menü üst başlığı: solda giriş yap, sağda kapatma butonu -->
-<div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-3 border-bottom OffcanvasKenarlik">
-<a class="btn rounded-pill px-4 fw-bold OffcanvasGirisButonu" href="giris.html">
-                    GİRİŞ YAP
+
+                    <ul class="navbar-nav ms-auto align-items-center gap-2 gap-xl-3">
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=uzay">Uzay</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a>
+                        </li>
+                        <li class="nav-item MasaustuOneCikanKategori">
+                            <a class="nav-link fw-semibold" href="kategoriler.html?kategori=donanim">Donanım</a>
+                        </li>
+
+                        <li class="nav-item MenuAyraciItem" aria-hidden="true">
+                            <span class="MenuAyraci">|</span>
+                        </li>
+
+                        <!-- Sayfalar Dropdown Menüsü (Masaüstü) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle active fw-semibold" href="#" id="sayfalar_dropdown_masaustu"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Sayfalar
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end SayfalarDropdownMenu" aria-labelledby="sayfalar_dropdown_masaustu">
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="index.html"><i class="bi bi-house-door me-2"></i>Ana Sayfa</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kategoriler.html"><i class="bi bi-tags me-2"></i>Kategoriler</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="arama.html"><i class="bi bi-search me-2"></i>Arama</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="hakkimizda.html"><i class="bi bi-info-circle me-2"></i>Hakkımızda</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="iletisim.html"><i class="bi bi-envelope me-2"></i>İletişim</a></li>
+                                <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem active" aria-current="page" href="giris.html"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a></li>
+                                <li><a class="dropdown-item SayfalarDropdownItem" href="kayit.html"><i class="bi bi-person-plus me-2"></i>Kayıt Ol</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Mobil üst çubuk -->
+        <div class="d-lg-none MobilHeader py-2">
+            <div class="container d-flex justify-content-between align-items-center">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2 MarkaLogo mb-0" href="index.html">
+                    <span class="fs-5">TBD</span>
                 </a>
-<!-- data-bs-dismiss="offcanvas" özelliği tıklandığında Bootstrap'in açılır menüyü kapatmasını sağlar -->
-<button aria-label="Menüyü Kapat" class="btn rounded-pill px-3 fw-semibold OffcanvasGeriButonu" data-bs-dismiss="offcanvas" type="button">
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas" aria-label="Arama yap">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon TemaDegistirBtn" aria-label="Temayı değiştir">
+                        <i class="bi bi-moon-stars-fill TemaIkonu"></i>
+                    </button>
+
+                    <button type="button" class="btn rounded-circle YuvarlakIkonButon"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobil_menu_offcanvas"
+                        aria-controls="mobil_menu_offcanvas" aria-label="Menüyü aç">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobil Offcanvas Hamburger Menü (transform uygulanan header dışında tutulur) -->
+    <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
+            aria-labelledby="mobil_menu_baslik">
+
+            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">GİRİŞ YAP</a>
+                    <a href="kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">KAYIT OL</a>
+                </div>
+
+                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
+                    data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
                     GERİ DÖN
                 </button>
-</div>
-<!-- offcanvas-body d-flex flex-column: menü linklerini üstte tutup alttaki arama kutusunu mt-auto ile en dibe iter -->
-<div class="offcanvas-body d-flex flex-column p-0">
-<!-- Mobil menüdeki sayfa ve kategori listesi -->
-<nav aria-label="Mobil Menü Linkleri">
-<ul class="list-unstyled mb-0">
-<!-- Ana sayfalar -->
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="index.html">Ana Sayfa</a>
-</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="hakkimizda.html">Hakkımızda</a>
-</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="iletisim.html">İletişim</a>
-</li>
-<!-- Kategoriler alt başlığı ve bağlantıları -->
-<li class="px-4 pt-3 pb-1 small fw-bold opacity-75">KATEGORİLER</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="haber-detay.html">Yapay Zeka</a>
-</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="haber-detay.html">Uzay</a>
-</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="haber-detay.html">Biyoteknoloji</a>
-</li>
-<li class="border-bottom OffcanvasKenarlik">
-<a class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink" href="haber-detay.html">Donanım</a>
-</li>
-</ul>
-</nav>
-<!-- Mobil menünün en altındaki arama kutusu (mt-auto kalan tüm dikey boşluğu üstüne alır) -->
-<div class="mt-auto p-3 border-top OffcanvasKenarlik">
-<form class="input-group" role="search">
-<input aria-label="Ara" class="form-control border-0 py-2" placeholder="Ara ..." type="search"/>
-<button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
-</form>
-</div>
-</div>
-</div>
-</header>
-  <!-- Ana içerik alanı: flex-grow-1 header ile footer arasındaki tüm boşluğu kaplar, d-flex ile giriş kartını hem yatayda hem dikeyde ortalar -->
-  <main id="ana-icerik" class="GirisAnaAlan flex-grow-1 d-flex align-items-center justify-content-center py-5">
-    <div class="container">
-      <!-- Satırı yatayda ortalayıp farklı ekran boyutlarında kart genişliğini col-* sınıflarıyla daraltıyoruz -->
-      <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
-          <!-- Giriş kartı (GirisKarti stili giris.css'den gelir, aria-labelledby başlıkla kartı erişilebilirlik için bağlar) -->
-          <section class="GirisKarti p-4 p-sm-5" aria-labelledby="giris-baslik">
-            <!-- Kartın üst kısmı: kilit amblemi, site adı, ana başlık ve kısa açıklama -->
-            <div class="text-center mb-4">
-              <span class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3" aria-hidden="true"><i class="bi bi-person-lock fs-3"></i></span>
-              <div class="small text-uppercase fw-bold GirisUstBaslik mb-2">Tekno Bilim Dünyası</div>
-              <h1 id="giris-baslik" class="h2 fw-bold mb-2">Hesabına giriş yap</h1>
-              <p class="GirisAciklama mb-0">Devam etmek için e-posta adresini ve şifreni gir.</p>
             </div>
-            <!-- Giriş formu: novalidate tarayıcının varsayılan baloncuklarını kapatır, doğrulamayı js/giris.js kendisi Bootstrap sınıflarıyla yapar -->
-            <form id="girisFormu" novalidate>
-              <!-- E-posta alanı -->
-              <div class="mb-3">
-                <label for="girisEposta" class="form-label fw-semibold">E-posta adresi</label>
-                <!-- input-group has-validation: sol ikon, input ve altındaki invalid-feedback hata mesajının düzenli görünmesini sağlar -->
-                <div class="input-group has-validation">
-                  <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-                  <!-- autocomplete="username" ve inputmode="email" tarayıcı şifre yöneticisi ve mobil klavye için kolaylık sağlar -->
-                  <input id="girisEposta" name="eposta" type="email" class="form-control GirisInput" placeholder="ornek@eposta.com" autocomplete="username" inputmode="email" required aria-describedby="epostaHata">
-                  <!-- giris.js hata bulunca bu metni günceller ve inputa is-invalid ekleyince burası görünür olur -->
-                  <div id="epostaHata" class="invalid-feedback">Geçerli bir e-posta adresi gir.</div>
+
+            <div class="offcanvas-body d-flex flex-column p-0">
+                <nav aria-label="Mobil Menü Linkleri">
+                    <ul class="list-unstyled mb-0">
+                        <!-- Sayfalar Açılır/Kapanır Dropdown (Hamburger Menü Modu) -->
+                        <li class="border-bottom OffcanvasKenarlik">
+                            <button class="d-flex justify-content-between align-items-center px-4 py-3 fw-bold MobilDropdownButon"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#mobil_sayfalar_dropdown"
+                                aria-expanded="true" aria-controls="mobil_sayfalar_dropdown">
+                                <span><i class="bi bi-grid me-2"></i>Sayfalar</span>
+                                <i class="bi bi-chevron-down MobilDropdownOk"></i>
+                            </button>
+                            <div class="collapse show MobilDropdownAltListe" id="mobil_sayfalar_dropdown">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="index.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Ana Sayfa</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kategoriler.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kategoriler</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="arama.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Arama</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="hakkimizda.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Hakkımızda</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="iletisim.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">İletişim</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="giris.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink active" aria-current="page">Giriş Yap</a>
+                                    </li>
+                                    <li class="border-top OffcanvasKenarlik">
+                                        <a href="kayit.html" class="d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink">Kayıt Ol</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="px-4 pt-3 pb-1 small fw-bold opacity-75" data-mobil-kategori-baslik>KATEGORİLER</li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=yapay-zeka" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Yapay Zeka</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=uzay" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Uzay</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=biyoteknoloji" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Biyoteknoloji</a>
+                        </li>
+                        <li class="border-bottom OffcanvasKenarlik MobilOneCikanKategori">
+                            <a href="kategoriler.html?kategori=donanim" class="d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink">Donanım</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="mt-auto p-3 border-top OffcanvasKenarlik">
+                    <form id="mobil_arama_formu" class="input-group" role="search">
+                        <input type="search" id="mobil_arama_input" class="form-control border-0 py-2" placeholder="Ara ..." aria-label="Ara">
+                        <button class="btn px-4 fw-bold OffcanvasAraButonu" type="submit">ARA</button>
+                    </form>
                 </div>
-              </div>
-              <!-- Şifre alanı -->
-              <div class="mb-3">
-                <label for="girisSifre" class="form-label fw-semibold">Şifre</label>
-                <div class="input-group has-validation">
-                  <span class="input-group-text GirisInputIkon"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                  <!-- minlength="6" ve required HTML5 özelliklerini giris.js içindeki checkValidity() kontrol eder -->
-                  <input id="girisSifre" name="sifre" type="password" class="form-control GirisInput" placeholder="Şifreni gir" autocomplete="current-password" minlength="6" required aria-describedby="sifreHata">
-                  <!-- Şifreyi göster/gizle butonu: js/giris.js tıklama olayını dinler, aria-pressed açık/kapalı durumunu tutar -->
-                  <button id="sifreGosterButon" class="btn GirisSifreButon" type="button" aria-label="Şifreyi göster" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
-                  <div id="sifreHata" class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
-                </div>
-              </div>
-              <!-- "E-postamı hatırla" onay kutusu ve sağdaki küçük güvenlik notu -->
-              <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
-                <div class="form-check">
-                  <!-- İşaretlenirse js/giris.js sadece e-posta adresini localStorage'a kaydeder -->
-                  <input class="form-check-input" type="checkbox" id="beniHatirla">
-                  <label for="beniHatirla" class="form-check-label small">E-postamı hatırla</label>
-                </div>
-                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Güvenli arayüz</span>
-              </div>
-              <!-- Form gönderme butonu -->
-              <button class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3" type="submit">Giriş Yap <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-            </form>
-            <!-- Kartın altındaki ana sayfaya geri dönüş bağlantısı -->
-            <div class="GirisAltBolum text-center mt-4 pt-3">
-              <a href="index.html" class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none"><i class="bi bi-arrow-left" aria-hidden="true"></i> Ana Sayfaya Dön</a>
             </div>
-          </section>
         </div>
-      </div>
-    </div>
-  </main>
-  <!-- Tüm sayfalarda ortak olan alt bilgi (footer) bölümü (.SiteFooter rengi style.css'den gelir) -->
-<footer class="SiteFooter pt-5 pb-4 mt-4">
-<div class="container">
-<!-- Üstteki 3 sütunlu kısım: FooterKenarlik alttaki telif satırından çizgiyle ayırır -->
-<div class="row g-4 pb-4 border-bottom FooterKenarlik">
-<!-- 1. sütun: site logosu ve kısa tanıtım yazısı -->
-<div class="col-lg-5">
-<a class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5 mb-3 MarkaLogo" href="index.html">
-<span>Tekno Bilim Dünyası</span>
-</a>
-<p class="small mb-0">
+
+    <!-- Ana içerik alanı -->
+    <main id="ana-icerik" class="GirisAnaAlan flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+                    <section class="GirisKarti p-4 p-sm-5" aria-labelledby="giris-baslik">
+                        <div class="text-center mb-4">
+                            <span class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3" aria-hidden="true">
+                                <i class="bi bi-person-lock fs-3"></i>
+                            </span>
+                            <div class="small text-uppercase fw-bold GirisUstBaslik mb-2">Tekno Bilim Dünyası</div>
+                            <h1 id="giris-baslik" class="h2 fw-bold mb-2">Hesabına giriş yap</h1>
+                            <p class="GirisAciklama mb-0">Devam etmek için e-posta adresini (veya kullanıcı adını) ve şifreni gir.</p>
+                        </div>
+
+                        <!-- Giriş sonuç uyarı alanı -->
+                        <div id="girisUyari" class="alert d-none mb-4" role="alert"></div>
+
+                        <form id="girisFormu" novalidate>
+                            <div class="mb-3">
+                                <label for="girisEposta" class="form-label fw-semibold">E-posta adresi veya kullanıcı adı</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                                    <input id="girisEposta" name="eposta" type="text" class="form-control GirisInput"
+                                        placeholder="ornek@eposta.com" autocomplete="username" required aria-describedby="epostaHata">
+                                    <div id="epostaHata" class="invalid-feedback">E-posta adresini veya kullanıcı adını gir.</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="girisSifre" class="form-label fw-semibold">Şifre</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                                    <input id="girisSifre" name="sifre" type="password" class="form-control GirisInput"
+                                        placeholder="Şifreni gir" autocomplete="current-password" minlength="6" required aria-describedby="sifreHata">
+                                    <button id="sifreGosterButon" class="btn GirisSifreButon" type="button" aria-label="Şifreyi göster" aria-pressed="false">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                    <div id="sifreHata" class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="beniHatirla">
+                                    <label for="beniHatirla" class="form-check-label small">E-postamı hatırla</label>
+                                </div>
+                                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> JSON Demo Oturum</span>
+                            </div>
+
+                            <button class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3" type="submit">
+                                Giriş Yap <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </form>
+
+                        <!-- Demo hesaplar tek-tık doldurma kutusu -->
+                        <div class="DemoHesapKutusu p-3 mt-4">
+                            <div class="small fw-bold mb-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-key-fill"></i>
+                                <span>Hazır Demo Hesaplar (Tek Tıkla Doldur)</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm rounded-pill fw-semibold DemoHesapBtn"
+                                    data-demo-eposta="admin@teknobilim.com" data-demo-sifre="admin123">
+                                    <i class="bi bi-shield-lock me-1"></i>Admin (admin@teknobilim.com)
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill fw-semibold DemoHesapBtn"
+                                    data-demo-eposta="uye@teknobilim.com" data-demo-sifre="123456">
+                                    <i class="bi bi-person me-1"></i>Üye (uye@teknobilim.com)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="GirisAltBolum text-center mt-4 pt-3 d-flex flex-column gap-2">
+                            <p class="small mb-1">
+                                Hesabın yok mu?
+                                <a href="kayit.html" class="fw-bold AuthGecisLink ms-1">Hemen Kayıt Ol</a>
+                            </p>
+                            <div>
+                                <a href="index.html" class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none">
+                                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Ana Sayfaya Dön
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Ortak footer -->
+    <footer class="SiteFooter pt-5 pb-4 mt-4">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom FooterKenarlik">
+                <div class="col-lg-5">
+                    <a href="index.html" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold fs-5 mb-3 MarkaLogo">
+                        <span>Tekno Bilim Dünyası</span>
+                    </a>
+                    <p class="small mb-0">
                         Bilim, teknoloji, uzay ve mühendislik dünyasından en güncel gelişmeleri sade ve anlaşılır bir dille aktaran dijital yayın platformu.
                     </p>
-</div>
-<!-- 2. sütun: site içi sayfa linkleri -->
-<div class="col-6 col-lg-3">
-<h3 class="h6 fw-bold mb-3">Sayfalar</h3>
-<!-- list-unstyled madde işaretlerini kaldırır, FooterLink hover animasyonunu verir -->
-<ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-<li><a class="FooterLink" href="index.html">Ana Sayfa</a></li>
-<li><a class="FooterLink" href="hakkimizda.html">Hakkımızda</a></li>
-<li><a class="FooterLink" href="iletisim.html">İletişim</a></li>
-<li><a class="FooterLink" href="giris.html">Giriş Yap</a></li>
-</ul>
-</div>
-<!-- 3. sütun: haber kategorileri -->
-<div class="col-6 col-lg-4">
-<h3 class="h6 fw-bold mb-3">Kategoriler</h3>
-<ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
-<li><a class="FooterLink" href="haber-detay.html">Yapay Zeka</a></li>
-<li><a class="FooterLink" href="haber-detay.html">Uzay ve Astronomi</a></li>
-<li><a class="FooterLink" href="haber-detay.html">Biyoteknoloji</a></li>
-<li><a class="FooterLink" href="haber-detay.html">Donanım ve Yazılım</a></li>
-</ul>
-</div>
-</div>
-<!-- En alttaki telif hakkı ve bölüm bilgisi satırı -->
-<div class="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
-<span>© 2026 Tekno Bilim Dünyası. Tüm hakları saklıdır.</span>
-<span>Kırklareli Üniversitesi Yazılım Mühendisliği</span>
-</div>
-</div>
-</footer>
-  <!-- Form geçerli gönderilince js/giris.js tarafından sağ altta gösterilen Bootstrap Toast bildirim kutusu -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090">
-    <!-- GirisToast temaya göre arka planı ayarlar; role="status" ve aria-live="polite" ekran okuyucuya bildirimi duyurur -->
-    <div id="girisBildirim" class="toast GirisToast" role="status" aria-live="polite" aria-atomic="true">
-      <div class="d-flex align-items-center">
-        <div id="girisBildirimMetni" class="toast-body"></div>
-        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
-      </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 fw-bold mb-3">Sayfalar</h3>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a class="FooterLink" href="index.html">Ana Sayfa</a></li>
+                        <li><a class="FooterLink" href="kategoriler.html">Kategoriler</a></li>
+                        <li><a class="FooterLink" href="arama.html">Arama</a></li>
+                        <li><a class="FooterLink" href="hakkimizda.html">Hakkımızda</a></li>
+                        <li><a class="FooterLink" href="iletisim.html">İletişim</a></li>
+                        <li><a class="FooterLink" href="giris.html">Giriş Yap</a></li>
+                        <li><a class="FooterLink" href="kayit.html">Kayıt Ol</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-4">
+                    <h3 class="h6 fw-bold mb-3">Kategoriler</h3>
+                    <ul id="footer_one_cikan_kategoriler" class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a class="FooterLink" href="kategoriler.html?kategori=yapay-zeka">Yapay Zeka</a></li>
+                        <li><a class="FooterLink" href="kategoriler.html?kategori=uzay">Uzay ve Astronomi</a></li>
+                        <li><a class="FooterLink" href="kategoriler.html?kategori=biyoteknoloji">Biyoteknoloji</a></li>
+                        <li><a class="FooterLink" href="kategoriler.html?kategori=donanim">Donanım ve Yazılım</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+                <span>&copy; 2026 Tekno Bilim Dünyası. Tüm hakları saklıdır.</span>
+                <span>Kırklareli Üniversitesi Yazılım Mühendisliği</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Sağ alt bildirim Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090">
+        <div id="girisBildirim" class="toast GirisToast" role="status" aria-live="polite" aria-atomic="true">
+            <div class="d-flex align-items-center">
+                <div id="girisBildirimMetni" class="toast-body fw-semibold small"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
+            </div>
+        </div>
     </div>
-  </div>
-  <!-- Sayfa aşağı kaydırılınca js/main.js tarafından .Gorunur sınıfı eklenip ortaya çıkarılan yukarı çık butonu -->
-  <button type="button" id="yukari_cik_butonu" class="btn rounded-circle shadow YukariCikBtn" aria-label="Sayfanın en üstüne çık" title="Yukarı Çık"><i class="bi bi-arrow-up fs-5"></i></button>
+
+    <button type="button" id="yukari_cik_butonu" class="btn rounded-circle shadow YukariCikBtn"
+        aria-label="Sayfanın en üstüne çık" title="Yukarı Çık">
+        <i class="bi bi-arrow-up fs-5"></i>
+    </button>
 </body>
+
 </html>

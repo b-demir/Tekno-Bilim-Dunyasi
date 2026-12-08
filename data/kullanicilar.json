@@ -1,0 +1,65 @@
+{
+  "surum": 3,
+  "veriler": [
+    {
+      "id": "kullanici-admin",
+      "adSoyad": "Buğra Demir Cihangir",
+      "kullaniciAdi": "admin",
+      "eposta": "admin@teknobilim.com",
+      "sifre": "admin123",
+      "rol": "admin",
+      "yazarMi": true,
+      "basHarf": "BDC",
+      "ilgiAlani": "yapay-zeka",
+      "kayitTarihi": "2026-10-01"
+    },
+    {
+      "id": "kullanici-uye-1",
+      "adSoyad": "Kaan Öz",
+      "kullaniciAdi": "kaanoz",
+      "eposta": "uye@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "KO",
+      "ilgiAlani": "uzay",
+      "kayitTarihi": "2026-11-10"
+    },
+    {
+      "id": "kullanici-uye-2",
+      "adSoyad": "Muhammed Özbek",
+      "kullaniciAdi": "muhammedozbek",
+      "eposta": "muhammed@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "MÖ",
+      "ilgiAlani": "donanim",
+      "kayitTarihi": "2026-10-15"
+    },
+    {
+      "id": "kullanici-uye-3",
+      "adSoyad": "Furkan Uğurlu",
+      "kullaniciAdi": "furkanugurlu",
+      "eposta": "furkan@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "FU",
+      "ilgiAlani": "yazilim",
+      "kayitTarihi": "2026-10-22"
+    },
+    {
+      "id": "kullanici-uye-4",
+      "adSoyad": "Üzeyir Çavuşoğlu",
+      "kullaniciAdi": "uzeyircavusoglu",
+      "eposta": "uzeyir@teknobilim.com",
+      "sifre": "123456",
+      "rol": "uye",
+      "yazarMi": true,
+      "basHarf": "ÜÇ",
+      "ilgiAlani": "guvenlik",
+      "kayitTarihi": "2026-11-02"
+    }
+  ]
+}

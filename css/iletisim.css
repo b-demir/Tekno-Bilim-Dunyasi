@@ -31,7 +31,7 @@
 /* "Mesaj Gönder" başlığının sağındaki "Ortalama yanıt: 24 saat" rozeti */
 .IletisimRozet {
     background-color: var(--vurgu-renk); /* rozet zeminini sitenin vurgu rengi yapar */
-    color: #111418; /* yazı rengini koyu tutar, açık pembe ve turkuaz üstünde rahat okunur */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
     font-weight: 700; /* yazıyı kalınlaştırır */
     font-size: 0.75rem; /* rozet içindeki yazıyı biraz küçültür */
 }
@@ -68,7 +68,7 @@
 /* Göz butonunun üzerine fareyle gelince rengini vurguluyoruz */
 .IletisimGozBtn:hover {
     background-color: var(--vurgu-renk); /* arka plan vurgu rengi olur */
-    color: #111418; /* ikon koyu renge döner */
+    color: var(--vurgu-metin); /* ikon yüksek kontrastlı renge döner */
     border-color: var(--vurgu-renk); /* kenarlık da arka planla birleşir */
 }
 
@@ -87,7 +87,7 @@
 /* Formun ana gönderme butonu ("Mesajı Gönder") */
 .IletisimGonderBtn {
     background-color: var(--vurgu-renk); /* dikkat çekmesi için vurgu rengi */
-    color: #111418; /* koyu yazı rengi */
+    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
     border: none; /* kenarlığı kaldırır */
     border-radius: 10px; /* köşeleri 10px yuvarlatır */
     transition: background-color 0.2s ease, transform 0.2s ease; /* renk ve yukarı kalkma animasyonu için geçiş */
@@ -96,7 +96,7 @@
 /* Gönder butonunun üzerine gelince koyulaşıp hafifçe yukarı çıkar */
 .IletisimGonderBtn:hover {
     background-color: var(--vurgu-hover); /* vurgunun koyu tonuna geçer */
-    color: #111418; /* yazı rengini sabit tutar */
+    color: var(--vurgu-metin); /* yazı rengini sabit tutar */
     transform: translateY(-2px); /* butonu 2 piksel yukarı oynatır */
 }
 
@@ -123,7 +123,7 @@
     align-items: center; /* ikonu dikey ortalar */
     justify-content: center; /* ikonu yatay ortalar */
     background-color: var(--vurgu-renk); /* dairenin zemin rengi */
-    color: #111418; /* içindeki ikonun koyu rengi */
+    color: var(--vurgu-metin); /* içindeki ikonun yüksek kontrastlı rengi */
 }
 
 /* Sıkça Sorulan Sorular (Bootstrap Accordion) bölümünü kendi temamıza uyarlıyoruz */
