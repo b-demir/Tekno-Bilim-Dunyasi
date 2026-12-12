@@ -52,8 +52,29 @@ document.addEventListener("DOMContentLoaded", async function () {
         bcBaslik.textContent = haber.baslik.length > 48 ? haber.baslik.slice(0, 48) + "..." : haber.baslik;
     }
 
-    // Üst makale bilgileri
-    document.getElementById("detay_kategori_rozet").textContent = haber.kategoriAdi || "Genel";
+    // Üst makale bilgileri (çoklu kategori desteği)
+    const katRozetlerKapsayici = document.getElementById("detay_kategori_rozetler");
+    const katIdler = Array.isArray(haber.kategoriIdler) && haber.kategoriIdler.length > 0
+        ? haber.kategoriIdler
+        : (haber.kategoriId ? [haber.kategoriId] : []);
+    const katAdlar = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+        ? haber.kategoriAdlari
+        : [haber.kategoriAdi || "Genel"];
+
+    if (katRozetlerKapsayici) {
+        katRozetlerKapsayici.replaceChildren();
+        katAdlar.forEach((katAd, i) => {
+            const katId = katIdler[i] || haber.kategoriId;
+            const a = document.createElement("a");
+            a.href = katId ? `pages/kategoriler.html?kategori=${encodeURIComponent(katId)}` : "pages/kategoriler.html";
+            a.className = "badge EditorRozet text-uppercase text-decoration-none px-3 py-2";
+            a.textContent = katAd;
+            katRozetlerKapsayici.appendChild(a);
+        });
+    } else {
+        const tekRozet = document.getElementById("detay_kategori_rozet");
+        if (tekRozet) tekRozet.textContent = katAdlar.join(" • ");
+    }
     document.getElementById("detay_baslik").textContent = haber.baslik;
     document.getElementById("detay_ozet").textContent = haber.ozet || "";
     document.getElementById("detay_yazar_avatar").textContent = (haber.yazar && haber.yazar.basHarf) ? haber.yazar.basHarf : "TB";
@@ -454,7 +475,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         yanKategoriler.replaceChildren();
         kategoriler.forEach((kat) => {
-            const sayi = tumHaberler.filter((h) => h.kategoriId === kat.id).length;
+            const sayi = tumHaberler.filter((h) => {
+                const idler = Array.isArray(h.kategoriIdler) && h.kategoriIdler.length > 0
+                    ? h.kategoriIdler
+                    : (h.kategoriId ? [h.kategoriId] : []);
+                return idler.includes(kat.id);
+            }).length;
             if (sayi === 0) return;
 
             const a = document.createElement("a");

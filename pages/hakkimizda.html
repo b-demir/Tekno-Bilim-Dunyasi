@@ -29,6 +29,7 @@
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/main.js" defer></script>
+    <script src="js/yazar-menu.js" defer></script>
 
     <!-- Tarayıcı sekmesinde görünen sayfa başlığı -->
     <title>Hakkımızda – Tekno Bilim Dünyası</title>
@@ -166,24 +167,19 @@
 
     <!-- Mobilde sağdan kayarak açılan Bootstrap Offcanvas menüsü (transform uygulanan header dışında tutulur) -->
     <div class="offcanvas offcanvas-end MobilOffcanvas" tabindex="-1" id="mobil_menu_offcanvas"
-            aria-labelledby="mobil_menu_baslik">
+            aria-label="Mobil Menü">
 
-            <!-- Üst kısım: oturum butonları ve menüyü kapatan geri dön butonu -->
-            <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
-                <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2">
-                    <a href="pages/giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">
+        <div class="offcanvas-header d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-bottom OffcanvasKenarlik">
+            <div id="mobil_oturum_alani" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1 min-w-0">
+                <a href="pages/giris.html" class="btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu">
                         GİRİŞ YAP
                     </a>
                     <a href="pages/kayit.html" class="btn btn-sm rounded-pill px-3 fw-bold KayitButonu">
                         KAYIT OL
                     </a>
-                </div>
-
-                <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold OffcanvasGeriButonu flex-shrink-0"
-                    data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat">
-                    GERİ DÖN
-                </button>
             </div>
+            <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="offcanvas" aria-label="Menüyü Kapat"></button>
+        </div>
 
             <!-- Menü linkleri ve altta sabitlenen arama kutusu -->
             <div class="offcanvas-body d-flex flex-column p-0">
@@ -268,58 +264,6 @@
                     <h1 class="display-6 fw-bold text-body mb-2">Hakkımızda</h1>
                 </div>
 
-                <!-- Sosyal medya paylaşım butonları: 6 adet col-2 sütunu yan yana durur, d-none d-lg-flex ile sadece geniş ekranlarda gösterilir -->
-                <div class="row g-2 mb-5 d-none d-lg-flex">
-                    <!-- Facebook paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://www.facebook.com/sharer/sharer.php" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none"
-                            style="background-color: #1877F2;" title="Facebook'ta Paylaş">
-                            <i class="bi bi-facebook"></i>
-                        </a>
-                    </div>
-                    <!-- X (Twitter) paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://twitter.com/intent/tweet" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none bg-dark"
-                            title="X'te Paylaş">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-                    </div>
-                    <!-- WhatsApp paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://api.whatsapp.com/send" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none"
-                            style="background-color: #25D366;" title="WhatsApp'ta Paylaş">
-                            <i class="bi bi-whatsapp"></i>
-                        </a>
-                    </div>
-                    <!-- Pinterest paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://pinterest.com/pin/create/button/" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none"
-                            style="background-color: #BD081C;" title="Pinterest'te Paylaş">
-                            <i class="bi bi-pinterest"></i>
-                        </a>
-                    </div>
-                    <!-- LinkedIn paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://www.linkedin.com/sharing/share-offsite/" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none"
-                            style="background-color: #0A66C2;" title="LinkedIn'de Paylaş">
-                            <i class="bi bi-linkedin"></i>
-                        </a>
-                    </div>
-                    <!-- Telegram paylaşım butonu -->
-                    <div class="col-2">
-                        <a href="https://t.me/share/url" target="_blank"
-                            class="d-block text-center text-white py-2 rounded-2 text-decoration-none"
-                            style="background-color: #0088CC;" title="Telegram'da Paylaş">
-                            <i class="bi bi-telegram"></i>
-                        </a>
-                    </div>
-                </div>
-
                 <!-- Tanıtım alt başlığı ve açıklama paragrafları (lh-lg satır aralarını rahat okuma için açar) -->
                 <h2 class="h4 fw-bold text-body mb-3">Teknoloji ve Bilimi Anlamanın En Kolay Yolu</h2>
 
@@ -336,9 +280,24 @@
                 </p>
 
                 <!-- Son paragrafta TabloBaslikLink sınıfıyla tema renginde altı çizili ana sayfa bağlantısı verdik -->
-                <p class="text-body-secondary lh-lg mb-0">
+                <p class="text-body-secondary lh-lg mb-4">
                     <a href="index.html" class="fw-semibold text-decoration-underline TabloBaslikLink">Tekno Bilim Dünyası</a>, teknolojiye ve bilime ilgi duyan herkesin bilgiye hızlı, güvenilir ve keyifli bir şekilde ulaşabileceği bir merkez olmayı hedefler.
                 </p>
+
+                <!-- İletişim sayfasına doğrudan yönlendirme kutusu -->
+                <div class="border rounded-3 p-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mt-4">
+                    <div>
+                        <h3 class="h6 fw-bold text-body mb-1">
+                            <i class="bi bi-envelope-paper me-2"></i>Bizimle İletişime Geçin
+                        </h3>
+                        <p class="small text-body-secondary mb-0">
+                            Görüş, öneri, haber ihbarı veya iş birliği talepleriniz için iletişim sayfamızdan bize ulaşabilirsiniz.
+                        </p>
+                    </div>
+                    <a href="pages/iletisim.html" class="btn rounded-pill px-4 py-2 fw-semibold GirisButonu flex-shrink-0">
+                        <i class="bi bi-send me-2"></i>İletişim Sayfasına Git
+                    </a>
+                </div>
 
             </article>
         </div>
