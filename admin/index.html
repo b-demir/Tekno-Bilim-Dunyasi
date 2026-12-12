@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!-- Admin Paneli Ana Sayfası: 1) Kullanıcılar, 2) Onay Bekleyen Haberler, 3) Kategoriler, 4) Etiketler bölümlerini sırayla barındırır -->
+<html lang="tr" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+
+    <base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tekno Bilim Dünyası Admin Paneli: Kullanıcılar, onay bekleyen haberler, kategoriler ve etiketler yönetim merkezi">
+    <title>Admin Paneli - Tekno Bilim Dünyası</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="js/varsayilan-veriler.js" defer></script>
+    <script src="js/veri-yoneticisi.js" defer></script>
+    <script src="js/admin/ortak.js" defer></script>
+    <script src="js/admin/kullanicilar.js" defer></script>
+    <script src="js/admin/onay-haberler.js" defer></script>
+    <script src="js/admin/kategoriler.js" defer></script>
+    <script src="js/admin/etiketler.js" defer></script>
+    <script src="js/admin/anasayfa.js" defer></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100 AdminBody" data-admin-sayfa="anasayfa">
+
+    <!-- Özel Admin Navbar (Normal siteden farklı yönetim menüsü) -->
+    <header id="admin_navbar_alani"></header>
+
+    <main class="flex-grow-1 py-4 py-lg-5">
+        <div class="container">
+
+            <!-- Üst başlık -->
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 AdminSayfaBaslikAlan pb-3 mb-4">
+                <div>
+                    <span class="badge rounded-pill AdminOzetCip mb-2">
+                        <i class="bi bi-speedometer2 me-1"></i>Yönetim Merkezi
+                    </span>
+                    <h1 class="h3 fw-bold mb-1">Admin Paneli Ana Sayfa</h1>
+                    <p class="small opacity-75 mb-0">
+                        Kullanıcılar, onay bekleyen haberler, kategoriler ve etiketleri buradan topluca yönetebilir veya ilgili ayrı sayfalara geçebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4 KPI Özet Kartı (Her biri kendi ayrı sayfasına linkli) -->
+            <section class="row g-3 mb-5" aria-label="Özet İstatistikler">
+                <div class="col-sm-6 col-xl-3">
+                    <a href="admin/kullanicilar.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Toplam Kullanıcı</div>
+                                <div id="kpi_kullanici_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Kullanıcıları yönet <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a href="admin/onay-haberler.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Onay Bekleyen Haber</div>
+                                <div id="kpi_onay_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Onay kuyruğuna git <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a href="admin/kategoriler.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Kategoriler</div>
+                                <div id="kpi_kategori_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Kategorileri düzenle <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-tags-fill"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a href="admin/etiketler.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Etiketler</div>
+                                <div id="kpi_etiket_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Etiketleri düzenle <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-hash"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 1. Bölüm: Kullanıcıları Düzenleme -->
+            <section class="mb-5" aria-labelledby="bolum_baslik_kullanicilar">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_kullanicilar" class="h5 fw-bold mb-0">
+                            <i class="bi bi-people-fill me-2"></i>1. Kullanıcıları Düzenleme
+                        </h2>
+                        <p class="small opacity-75 mb-0">Kullanıcıları admin veya yazar olarak atayın ya da engelleyin.</p>
+                    </div>
+                    <a href="admin/kullanicilar.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_kullanicilar"></div>
+            </section>
+
+            <!-- 2. Bölüm: Onay Bekleyen Haberler -->
+            <section class="mb-5" aria-labelledby="bolum_baslik_onay">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_onay" class="h5 fw-bold mb-0">
+                            <i class="bi bi-hourglass-split me-2"></i>2. Onay Bekleyen Haberler
+                        </h2>
+                        <p class="small opacity-75 mb-0">Onay bekleyen haberleri önizleyin, düzenleyin, onaylayın veya reddedin.</p>
+                    </div>
+                    <a href="admin/onay-haberler.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_onay_haberler"></div>
+            </section>
+
+            <!-- 3. Bölüm: Kategorileri Düzenleme -->
+            <section class="mb-5" aria-labelledby="bolum_baslik_kategoriler">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_kategoriler" class="h5 fw-bold mb-0">
+                            <i class="bi bi-tags-fill me-2"></i>3. Kategorileri Düzenleme
+                        </h2>
+                        <p class="small opacity-75 mb-0">Kategori ekleyin, düzenleyin, öne çıkarın veya silin.</p>
+                    </div>
+                    <a href="admin/kategoriler.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_kategoriler"></div>
+            </section>
+
+            <!-- 4. Bölüm: Etiketleri Düzenleme -->
+            <section class="mb-4" aria-labelledby="bolum_baslik_etiketler">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_etiketler" class="h5 fw-bold mb-0">
+                            <i class="bi bi-hash me-2"></i>4. Etiketleri Düzenleme
+                        </h2>
+                        <p class="small opacity-75 mb-0">Etiket sözlüğünü ve haberlerdeki etiketleri yönetin.</p>
+                    </div>
+                    <a href="admin/etiketler.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_etiketler"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="AdminFooter py-3 mt-4 small">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>Tekno Bilim Dünyası — Admin Paneli</span>
+            <span class="opacity-75">Genel Bakış</span>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     let gorunenSayi = SAYFA_BOYUTU;
 
     function haberDetayLinki(haber) {
-        return `haber-detay.html?id=${encodeURIComponent(haber.id)}`;
+        return `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`;
     }
 
     function kapakUrlGetir(haber) {

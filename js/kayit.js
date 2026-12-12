@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         toastGoster("Üyelik kaydınız başarıyla tamamlandı!");
 
         setTimeout(() => {
-            window.location.href = `giris.html?eposta=${encodeURIComponent(kayitliEposta)}`;
+            window.location.href = new URL(`pages/giris.html?eposta=${encodeURIComponent(kayitliEposta)}`, document.baseURI).href;
         }, 1800);
     });
 });
