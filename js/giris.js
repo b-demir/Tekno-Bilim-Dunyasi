@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         toastGoster(`Giriş başarılı! Hoş geldin ${sonuc.veri.adSoyad}.`);
 
         setTimeout(() => {
-            window.location.href = "index.html";
+            window.location.href = new URL("index.html", document.baseURI).href;
         }, 1400);
     });
 

@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const bcBaslik = document.getElementById("detay_breadcrumb_baslik");
     if (bcKat) {
         bcKat.textContent = haber.kategoriAdi || "Haberler";
-        bcKat.href = `kategoriler.html?kategori=${encodeURIComponent(haber.kategoriId)}`;
+        bcKat.href = `pages/kategoriler.html?kategori=${encodeURIComponent(haber.kategoriId)}`;
     }
     if (bcBaslik) {
         bcBaslik.textContent = haber.baslik.length > 48 ? haber.baslik.slice(0, 48) + "..." : haber.baslik;
@@ -275,7 +275,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             etiketListesi.forEach((etiket) => {
                 const temiz = String(etiket).replace(/^#/, "");
                 const a = document.createElement("a");
-                a.href = `kategoriler.html?ara=${encodeURIComponent(temiz)}`;
+                a.href = `pages/kategoriler.html?ara=${encodeURIComponent(temiz)}`;
                 a.className = "badge rounded-pill text-bg-secondary text-decoration-none px-3 py-2";
                 a.textContent = `#${temiz}`;
                 etiketKapsayici.appendChild(a);
@@ -403,9 +403,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         yanAramaForm.addEventListener("submit", function (olay) {
             olay.preventDefault();
             const sorgu = yanAramaInput.value.trim();
-            window.location.href = sorgu
-                ? `arama.html?q=${encodeURIComponent(sorgu)}`
-                : "arama.html";
+            const hedef = sorgu
+                ? `pages/arama.html?q=${encodeURIComponent(sorgu)}`
+                : "pages/arama.html";
+            window.location.href = new URL(hedef, document.baseURI).href;
         });
     }
 
@@ -419,7 +420,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         yanSonYazilarListe.replaceChildren();
         sonYazilar.forEach((h) => {
             const a = document.createElement("a");
-            a.href = `haber-detay.html?id=${encodeURIComponent(h.id)}`;
+            a.href = `pages/haber-detay.html?id=${encodeURIComponent(h.id)}`;
             a.className = "d-flex gap-3 text-decoration-none text-reset align-items-center";
 
             const img = document.createElement("img");
@@ -457,7 +458,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (sayi === 0) return;
 
             const a = document.createElement("a");
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.className = "list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0";
 
             const adSpan = document.createElement("span");

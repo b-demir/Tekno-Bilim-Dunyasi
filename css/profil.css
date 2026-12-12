@@ -1,0 +1,125 @@
+/* Profil sayfasına özel stiller — açık/koyu tema değişkenlerini css/style.css'ten alır */
+
+.ProfilAnaAlan {
+    background-color: var(--arka-plan);
+}
+
+.ProfilKarti {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+[data-bs-theme="dark"] .ProfilKarti {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.ProfilAvatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.ProfilAyirac {
+    border-color: var(--kenarlik) !important;
+    opacity: 1;
+}
+
+.ProfilInput,
+.ProfilInputIkon {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.ProfilInput {
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+.ProfilInput::placeholder {
+    color: var(--metin-ana);
+    opacity: 0.5;
+}
+
+.ProfilInput:focus {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 24%, transparent);
+}
+
+.ProfilDegisiklikBand {
+    background-color: color-mix(in srgb, #f59e0b 14%, var(--header-alt));
+    border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--kenarlik));
+    color: var(--metin-ana);
+    border-radius: 12px;
+}
+
+.ProfilDurumGuncel {
+    background-color: color-mix(in srgb, #10b981 18%, var(--header-alt));
+    color: var(--metin-ana);
+    border: 1px solid color-mix(in srgb, #10b981 45%, var(--kenarlik));
+}
+
+.ProfilDurumBekliyor {
+    background-color: color-mix(in srgb, #f59e0b 22%, var(--header-alt));
+    color: var(--metin-ana);
+    border: 1px solid color-mix(in srgb, #f59e0b 55%, var(--kenarlik));
+}
+
+.ProfilKaydetBtn {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border: 1px solid var(--vurgu-renk);
+    transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.ProfilKaydetBtn:hover:not(:disabled) {
+    background-color: var(--vurgu-hover);
+    border-color: var(--vurgu-hover);
+    color: var(--vurgu-metin);
+    transform: translateY(-1px);
+}
+
+.ProfilKaydetBtn:disabled,
+.ProfilIptalBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ProfilIptalBtn {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ProfilIptalBtn:hover:not(:disabled) {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+}
+
+.ProfilHizliLinkBtn {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ProfilHizliLinkBtn:hover {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border-color: var(--vurgu-renk);
+}

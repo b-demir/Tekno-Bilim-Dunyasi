@@ -30,7 +30,7 @@ function aramaKutusunuHazirla() {
     });
 }
 
-// Arama metnini kullanıcı arama.html üzerindeyse canlı filtreye gönderir, diğer sayfalarda arama.html?q=... adresine yönlendirir
+// Arama metnini kullanıcı arama.html üzerindeyse canlı filtreye gönderir, diğer sayfalarda pages/arama.html?q=... adresine yönlendirir
 function aramaYonlendirVeyaFiltrele(sorgu) {
     const temizSorgu = String(sorgu || "").trim();
     const aramaSayfasiInput = document.getElementById("arama_ana_input");
@@ -53,9 +53,9 @@ function aramaYonlendirVeyaFiltrele(sorgu) {
     }
 
     const hedef = temizSorgu
-        ? `arama.html?q=${encodeURIComponent(temizSorgu)}`
-        : "arama.html";
-    window.location.href = hedef;
+        ? `pages/arama.html?q=${encodeURIComponent(temizSorgu)}`
+        : "pages/arama.html";
+    window.location.href = new URL(hedef, document.baseURI).href;
 }
 
 // Masaüstü ve mobil arama formlarının submit olaylarını yönetir
@@ -158,7 +158,7 @@ function yukariCikButonunuHazirla() {
     });
 }
 
-// Kullanıcı rozetini (Admin / Yazar rozetleri ve admin için Yazar Yönetimi butonu dahil) oluşturur
+// Kullanıcı rozetini (Admin / Yazar rozetleri) oluşturur
 function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const elemanlar = [];
 
@@ -189,30 +189,6 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
 
     elemanlar.push(rozet);
 
-    if (aktifKullanici.rol === "admin") {
-        const yonetimBtn = document.createElement("button");
-        yonetimBtn.type = "button";
-        yonetimBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold AdminYonetimBtn d-inline-flex align-items-center gap-1";
-        yonetimBtn.title = "Kullanıcıları yazar olarak ata veya çıkar";
-
-        const btnIkon = document.createElement("i");
-        btnIkon.className = "bi bi-people-fill";
-        const btnMetin = document.createElement("span");
-        btnMetin.textContent = "Yazar Yönetimi";
-        yonetimBtn.appendChild(btnIkon);
-        yonetimBtn.appendChild(btnMetin);
-
-        yonetimBtn.addEventListener("click", () => {
-            if (mobilMi && typeof bootstrap !== "undefined") {
-                const offcanvasEl = document.getElementById("mobil_menu_offcanvas");
-                const inst = offcanvasEl ? bootstrap.Offcanvas.getInstance(offcanvasEl) : null;
-                if (inst) inst.hide();
-            }
-            adminYazarYonetimModaliniAc();
-        });
-        elemanlar.push(yonetimBtn);
-    }
-
     const cikisBtn = document.createElement("button");
     cikisBtn.type = "button";
     cikisBtn.className = mobilMi
@@ -242,12 +218,12 @@ function oturumArayuzunuGuncelle() {
             });
         } else {
             const girisLink = document.createElement("a");
-            girisLink.href = "giris.html";
+            girisLink.href = "pages/giris.html";
             girisLink.className = "btn btn-sm rounded-pill px-3 fw-semibold GirisButonu";
             girisLink.textContent = "GİRİŞ YAP";
 
             const kayitLink = document.createElement("a");
-            kayitLink.href = "kayit.html";
+            kayitLink.href = "pages/kayit.html";
             kayitLink.className = "btn btn-sm rounded-pill px-3 fw-semibold KayitButonu";
             kayitLink.textContent = "KAYIT OL";
 
@@ -267,12 +243,12 @@ function oturumArayuzunuGuncelle() {
             });
         } else {
             const girisLink = document.createElement("a");
-            girisLink.href = "giris.html";
+            girisLink.href = "pages/giris.html";
             girisLink.className = "btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu";
             girisLink.textContent = "GİRİŞ YAP";
 
             const kayitLink = document.createElement("a");
-            kayitLink.href = "kayit.html";
+            kayitLink.href = "pages/kayit.html";
             kayitLink.className = "btn btn-sm rounded-pill px-3 fw-bold KayitButonu";
             kayitLink.textContent = "KAYIT OL";
 
@@ -280,242 +256,6 @@ function oturumArayuzunuGuncelle() {
             kapsayici.appendChild(kayitLink);
         }
         mobilAlan.appendChild(kapsayici);
-    }
-}
-
-// ==================== ADMİN YAZAR YÖNETİMİ MODALI ====================
-let yazarYonetimFiltre = "tumu";
-
-function adminYazarYonetimModaliniOlustur() {
-    let modalEl = document.getElementById("admin_yazar_yonetim_modali");
-    if (modalEl) return modalEl;
-
-    modalEl = document.createElement("div");
-    modalEl.className = "modal fade AdminYonetimModal";
-    modalEl.id = "admin_yazar_yonetim_modali";
-    modalEl.tabIndex = -1;
-    modalEl.setAttribute("aria-labelledby", "admin_yazar_yonetim_baslik");
-    modalEl.setAttribute("aria-hidden", "true");
-
-    modalEl.innerHTML = `
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div>
-                        <h2 class="modal-title h5 fw-bold d-flex align-items-center gap-2 mb-1" id="admin_yazar_yonetim_baslik">
-                            <i class="bi bi-people-fill"></i>
-                            <span>Kullanıcı ve Yazar Yönetimi</span>
-                        </h2>
-                        <p class="small opacity-75 mb-0">Kayıtlı kullanıcıları yazar olarak atayabilir veya yazarlıktan çıkarabilirsiniz.</p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="yazar_yonetim_uyari" class="alert d-none mb-3" role="alert"></div>
-
-                    <div id="yazar_yonetim_ozet" class="d-flex flex-wrap gap-2 mb-3"></div>
-
-                    <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-stretch align-items-md-center mb-3">
-                        <div class="input-group input-group-sm flex-grow-1">
-                            <span class="input-group-text AdminAramaIkon"><i class="bi bi-search" aria-hidden="true"></i></span>
-                            <input type="search" id="yazar_yonetim_arama" class="form-control AdminAramaInput"
-                                placeholder="Ad soyad, kullanıcı adı veya e-posta ara..." aria-label="Kullanıcı ara">
-                        </div>
-                        <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="Kullanıcı filtresi">
-                            <button type="button" class="btn AdminFiltreBtn Aktif" data-yazar-filtre="tumu">Tümü</button>
-                            <button type="button" class="btn AdminFiltreBtn" data-yazar-filtre="yazarlar">Yazarlar</button>
-                            <button type="button" class="btn AdminFiltreBtn" data-yazar-filtre="uyeler">Yazar Olmayanlar</button>
-                        </div>
-                    </div>
-
-                    <div id="yazar_yonetim_listesi" class="d-flex flex-column gap-2"></div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // Yatay kaydırma/stacking context sorununu önlemek için modal doğrudan body sonuna eklenir
-    document.body.appendChild(modalEl);
-
-    const aramaInput = modalEl.querySelector("#yazar_yonetim_arama");
-    if (aramaInput) {
-        aramaInput.addEventListener("input", adminYazarYonetimListesiniCiz);
-    }
-
-    modalEl.querySelectorAll("[data-yazar-filtre]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            yazarYonetimFiltre = btn.getAttribute("data-yazar-filtre") || "tumu";
-            modalEl.querySelectorAll("[data-yazar-filtre]").forEach((b) => {
-                b.classList.toggle("Aktif", b === btn);
-            });
-            adminYazarYonetimListesiniCiz();
-        });
-    });
-
-    return modalEl;
-}
-
-function adminYazarYonetimUyarisiGoster(tur, mesaj) {
-    const uyariEl = document.getElementById("yazar_yonetim_uyari");
-    if (!uyariEl) return;
-    uyariEl.className = `alert alert-${tur} py-2 px-3 small mb-3`;
-    uyariEl.textContent = mesaj;
-}
-
-function adminYazarYonetimListesiniCiz() {
-    const modalEl = document.getElementById("admin_yazar_yonetim_modali");
-    if (!modalEl || !window.VeriYoneticisi) return;
-
-    const ozetEl = modalEl.querySelector("#yazar_yonetim_ozet");
-    const listeEl = modalEl.querySelector("#yazar_yonetim_listesi");
-    const aramaInput = modalEl.querySelector("#yazar_yonetim_arama");
-    if (!ozetEl || !listeEl) return;
-
-    const kullanicilar = window.VeriYoneticisi.kullanicilariGetir();
-    const tumHaberler = window.VeriYoneticisi.tumHaberleriGetir(false);
-
-    const toplamSayi = kullanicilar.length;
-    const yazarSayisi = kullanicilar.filter((k) => Boolean(k.yazarMi)).length;
-    const uyeSayisi = toplamSayi - yazarSayisi;
-
-    ozetEl.replaceChildren();
-    [
-        { etiket: "Toplam Kullanıcı", sayi: toplamSayi },
-        { etiket: "Yazar", sayi: yazarSayisi },
-        { etiket: "Yazar Değil", sayi: uyeSayisi }
-    ].forEach((oz) => {
-        const cip = document.createElement("span");
-        cip.className = "badge rounded-pill px-3 py-2 AdminOzetCip";
-        cip.textContent = `${oz.etiket}: ${oz.sayi}`;
-        ozetEl.appendChild(cip);
-    });
-
-    const sorgu = String(aramaInput ? aramaInput.value : "").trim().toLocaleLowerCase("tr-TR");
-    const filtrelenmis = kullanicilar.filter((k) => {
-        if (yazarYonetimFiltre === "yazarlar" && !k.yazarMi) return false;
-        if (yazarYonetimFiltre === "uyeler" && k.yazarMi) return false;
-        if (!sorgu) return true;
-        const metin = [k.adSoyad, k.kullaniciAdi, k.eposta].join(" ").toLocaleLowerCase("tr-TR");
-        return metin.includes(sorgu);
-    });
-
-    listeEl.replaceChildren();
-    if (filtrelenmis.length === 0) {
-        const bos = document.createElement("div");
-        bos.className = "text-center py-4 small opacity-75";
-        bos.textContent = "Filtreye uygun kullanıcı bulunamadı.";
-        listeEl.appendChild(bos);
-        return;
-    }
-
-    filtrelenmis.forEach((kullanici) => {
-        const haberSayisi = tumHaberler.filter((h) =>
-            (h.yazar && h.yazar.id === kullanici.id) ||
-            (h.yazar && h.yazar.ad === kullanici.adSoyad)
-        ).length;
-
-        const satir = document.createElement("div");
-        satir.className = "AdminKullaniciSatir d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 p-3 rounded-3";
-
-        const sol = document.createElement("div");
-        sol.className = "d-flex align-items-center gap-3";
-
-        const avatar = document.createElement("span");
-        avatar.className = "AdminAvatar d-inline-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0";
-        avatar.textContent = kullanici.basHarf || "TB";
-
-        const bilgi = document.createElement("div");
-        const ustSatir = document.createElement("div");
-        ustSatir.className = "d-flex flex-wrap align-items-center gap-2";
-
-        const ad = document.createElement("span");
-        ad.className = "fw-bold";
-        ad.textContent = kullanici.adSoyad;
-        ustSatir.appendChild(ad);
-
-        if (kullanici.rol === "admin") {
-            const adminBadge = document.createElement("span");
-            adminBadge.className = "badge text-bg-warning text-dark";
-            adminBadge.textContent = "Admin";
-            ustSatir.appendChild(adminBadge);
-        }
-
-        const durumBadge = document.createElement("span");
-        durumBadge.className = kullanici.yazarMi ? "badge YazarRozet" : "badge text-bg-secondary";
-        durumBadge.textContent = kullanici.yazarMi ? "Yazar" : "Üye";
-        ustSatir.appendChild(durumBadge);
-
-        if (haberSayisi > 0) {
-            const haberBadge = document.createElement("span");
-            haberBadge.className = "badge AdminHaberSayiRozet";
-            haberBadge.textContent = `${haberSayisi} haber`;
-            ustSatir.appendChild(haberBadge);
-        }
-
-        const altSatir = document.createElement("div");
-        altSatir.className = "small opacity-75";
-        altSatir.textContent = `@${kullanici.kullaniciAdi} • ${kullanici.eposta}`;
-
-        bilgi.appendChild(ustSatir);
-        bilgi.appendChild(altSatir);
-        sol.appendChild(avatar);
-        sol.appendChild(bilgi);
-
-        const sag = document.createElement("div");
-        sag.className = "ms-sm-auto flex-shrink-0";
-
-        const islemBtn = document.createElement("button");
-        islemBtn.type = "button";
-        if (kullanici.yazarMi) {
-            islemBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold YazarCikarBtn d-inline-flex align-items-center gap-1";
-            const btnIkon = document.createElement("i");
-            btnIkon.className = "bi bi-person-dash";
-            const btnYazi = document.createElement("span");
-            btnYazi.textContent = "Yazarlıktan Çıkar";
-            islemBtn.appendChild(btnIkon);
-            islemBtn.appendChild(btnYazi);
-            islemBtn.addEventListener("click", () => {
-                const sonuc = window.VeriYoneticisi.yazarliktanCikar(kullanici.id);
-                adminYazarYonetimUyarisiGoster(sonuc.basarili ? "info" : "danger", sonuc.mesaj);
-                adminYazarYonetimListesiniCiz();
-                oturumArayuzunuGuncelle();
-            });
-        } else {
-            islemBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold YazarAtaBtn d-inline-flex align-items-center gap-1";
-            const btnIkon = document.createElement("i");
-            btnIkon.className = "bi bi-person-check";
-            const btnYazi = document.createElement("span");
-            btnYazi.textContent = "Yazar Ata";
-            islemBtn.appendChild(btnIkon);
-            islemBtn.appendChild(btnYazi);
-            islemBtn.addEventListener("click", () => {
-                const sonuc = window.VeriYoneticisi.yazarOlarakAta(kullanici.id);
-                adminYazarYonetimUyarisiGoster(sonuc.basarili ? "success" : "danger", sonuc.mesaj);
-                adminYazarYonetimListesiniCiz();
-                oturumArayuzunuGuncelle();
-            });
-        }
-
-        sag.appendChild(islemBtn);
-        satir.appendChild(sol);
-        satir.appendChild(sag);
-        listeEl.appendChild(satir);
-    });
-}
-
-async function adminYazarYonetimModaliniAc() {
-    if (!window.VeriYoneticisi) return;
-    await window.VeriYoneticisi.hazirla();
-    if (!window.VeriYoneticisi.aktifKullaniciAdminMi()) return;
-
-    const modalEl = adminYazarYonetimModaliniOlustur();
-    const uyariEl = modalEl.querySelector("#yazar_yonetim_uyari");
-    if (uyariEl) uyariEl.className = "alert d-none mb-3";
-
-    adminYazarYonetimListesiniCiz();
-
-    if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
-        bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
 }
 
@@ -573,7 +313,7 @@ function oneCikanKategorileriDoldur() {
                 a.classList.add("active");
             }
             a.setAttribute("data-nav-kategori", kat.id);
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.textContent = kat.ad;
 
             li.appendChild(a);
@@ -597,7 +337,7 @@ function oneCikanKategorileriDoldur() {
             li.className = "border-bottom OffcanvasKenarlik MobilOneCikanKategori";
 
             const a = document.createElement("a");
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.className = "d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink";
             a.textContent = kat.ad;
 
@@ -613,7 +353,7 @@ function oneCikanKategorileriDoldur() {
         oneCikanlar.forEach((kat) => {
             const li = document.createElement("li");
             const a = document.createElement("a");
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.className = "FooterLink";
             a.textContent = kat.ad;
             li.appendChild(a);
@@ -689,13 +429,7 @@ document.addEventListener("DOMContentLoaded", function () {
     oturumArayuzunuGuncelle();
 
     window.addEventListener("tbd:kategorilerDegisti", oneCikanKategorileriDoldur);
-    window.addEventListener("tbd:kullanicilarDegisti", () => {
-        oturumArayuzunuGuncelle();
-        const modalEl = document.getElementById("admin_yazar_yonetim_modali");
-        if (modalEl && modalEl.classList.contains("show")) {
-            adminYazarYonetimListesiniCiz();
-        }
-    });
+    window.addEventListener("tbd:kullanicilarDegisti", oturumArayuzunuGuncelle);
 
     if (window.VeriYoneticisi) {
         window.VeriYoneticisi.hazirla().then(() => {

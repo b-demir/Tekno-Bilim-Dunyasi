@@ -1,0 +1,446 @@
+/* Admin paneli ortak stilleri — Normal siteden farklı yönetim arayüzü ve tema uyumu */
+
+.AdminBody {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+}
+
+/* Normal siteden tamamen farklı, iki katmanlı Admin Navbar */
+.AdminNavbarWrap {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.AdminUstSerit {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .AdminUstSerit {
+    background: linear-gradient(90deg, #0d1117 0%, #161b22 100%);
+}
+
+.AdminUstEtiket {
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+}
+
+.AdminUstLinkBtn {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.78rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.AdminUstLinkBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.AdminBildirimSayac {
+    background-color: #ef4444;
+    color: #ffffff;
+    font-size: 0.68rem;
+    margin-left: 0.25rem;
+}
+
+.AdminTemaBtn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.AdminTemaBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.AdminCikisBtn {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #fecaca;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    font-size: 0.78rem;
+}
+
+.AdminCikisBtn:hover {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.AdminAnaNavbar {
+    background-color: var(--header-alt);
+    border-bottom: 2px solid var(--vurgu-renk);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+[data-bs-theme="dark"] .AdminAnaNavbar {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.AdminMarka {
+    color: var(--metin-ana) !important;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.AdminMarkaRozet {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+}
+
+.AdminTogglerBtn {
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    background-color: var(--ikon-buton-bg);
+    padding: 0.25rem 0.55rem;
+    border-radius: 10px;
+}
+
+.AdminTogglerBtn:focus {
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 25%, transparent);
+}
+
+.AdminNavLink {
+    color: var(--metin-ana) !important;
+    border-radius: 10px;
+    padding: 0.48rem 0.85rem !important;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.AdminNavLink:hover {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana) !important;
+}
+
+.AdminNavLink.Aktif {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin) !important;
+}
+
+.AdminNavSayac {
+    font-size: 0.7rem;
+    padding: 0.18em 0.52em;
+    border-radius: 999px;
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+.AdminNavLink.Aktif .AdminNavSayac {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-color: transparent;
+    color: var(--vurgu-metin);
+}
+
+.AdminNavSayac.BekleyenVar {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #111827;
+    font-weight: 700;
+}
+
+@media (max-width: 991px) {
+    .AdminNavLink {
+        width: 100%;
+    }
+}
+
+/* Sayfa başlığı ve KPI özet kartları */
+.AdminSayfaBaslikAlan {
+    border-bottom: 1px solid var(--kenarlik);
+}
+
+.AdminKpiKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 16px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AdminKpiKart:hover {
+    transform: translateY(-3px);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+.AdminKpiIkon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--vurgu-renk) 16%, transparent);
+    color: var(--vurgu-renk);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Bölüm kartları */
+.AdminPanelKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+[data-bs-theme="dark"] .AdminPanelKart {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.AdminPanelBaslik {
+    border-bottom: 1px solid var(--kenarlik);
+}
+
+.AdminAyrıSayfaLink {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.AdminAyrıSayfaLink:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Ortak form, arama, filtre ve özet çipleri */
+.AdminInput,
+.AdminInputIkon {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.AdminInput::placeholder {
+    color: var(--metin-ana);
+    opacity: 0.5;
+}
+
+.AdminInput:focus {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 22%, transparent);
+}
+
+.AdminOzetCip {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.AdminFiltreBtn {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.AdminFiltreBtn:hover,
+.AdminFiltreBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Tablolar */
+.AdminTablo {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--metin-ana);
+    --bs-table-border-color: var(--kenarlik);
+    --bs-table-hover-bg: color-mix(in srgb, var(--vurgu-renk) 5%, transparent);
+    margin-bottom: 0;
+}
+
+.AdminTablo thead th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.75;
+    border-bottom: 2px solid var(--kenarlik);
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.AdminTablo tbody td {
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    vertical-align: middle;
+}
+
+.AdminAvatarMini {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.AdminHaberThumb {
+    width: 68px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--kenarlik);
+    flex-shrink: 0;
+}
+
+/* Aksiyon butonları */
+.AdminBtnBirincil {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border: 1px solid var(--vurgu-renk);
+}
+
+.AdminBtnBirincil:hover {
+    background-color: var(--vurgu-hover);
+    border-color: var(--vurgu-hover);
+    color: var(--vurgu-metin);
+}
+
+.AdminBtnIkincil {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+.AdminBtnIkincil:hover {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+}
+
+.AdminBtnOnay {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.AdminBtnOnay:hover {
+    background-color: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.AdminBtnUyari {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+[data-bs-theme="dark"] .AdminBtnUyari {
+    color: #fbbf24;
+}
+
+.AdminBtnUyari:hover {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #111827;
+}
+
+.AdminBtnTehlike {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.AdminBtnTehlike:hover {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+/* Etiket rozeti */
+.AdminEtiketCip {
+    background-color: color-mix(in srgb, var(--vurgu-renk) 15%, var(--arka-plan));
+    color: var(--metin-ana);
+    border: 1px solid color-mix(in srgb, var(--vurgu-renk) 35%, var(--kenarlik));
+}
+
+/* Modal stilleri */
+.AdminModal .modal-content {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 18px;
+}
+
+.AdminModal .modal-header,
+.AdminModal .modal-footer {
+    border-color: var(--kenarlik);
+}
+
+[data-bs-theme="dark"] .AdminModal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Toast bildirim kapsayıcısı */
+.AdminToastKapsayici {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+}
+
+.AdminToastKutu {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-left: 4px solid var(--vurgu-renk);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+    font-size: 0.86rem;
+}
+
+.AdminToastKutu.Basari {
+    border-left-color: #10b981;
+}
+
+.AdminToastKutu.Hata {
+    border-left-color: #ef4444;
+}
+
+.AdminToastKutu.Uyari {
+    border-left-color: #f59e0b;
+}
+
+/* Footer */
+.AdminFooter {
+    background-color: var(--header-ust);
+    border-top: 1px solid var(--kenarlik);
+    color: var(--metin-ana);
+}

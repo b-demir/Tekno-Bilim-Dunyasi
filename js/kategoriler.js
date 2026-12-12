@@ -50,10 +50,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (aktifArama.trim()) yeniParams.set("ara", aktifArama.trim());
 
         const sorguMetni = yeniParams.toString();
-        const yeniUrl = sorguMetni ? `kategoriler.html?${sorguMetni}` : "kategoriler.html";
+        const yeniUrl = sorguMetni ? `pages/kategoriler.html?${sorguMetni}` : "pages/kategoriler.html";
         if (window.history && typeof window.history.replaceState === "function") {
             try {
-                window.history.replaceState(null, "", yeniUrl);
+                window.history.replaceState(null, "", new URL(yeniUrl, document.baseURI).href);
             } catch {
                 // file:// protokolünde replaceState kısıtlı olabileceği için sessizce atla
             }
@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const col = document.createElement("div");
         col.className = "col";
 
-        const detayUrl = `haber-detay.html?id=${encodeURIComponent(haber.id)}`;
+        const detayUrl = `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`;
 
         const card = document.createElement("article");
         card.className = "card text-bg-dark border-0 shadow-sm EditorKart KategoriOverlayKart";

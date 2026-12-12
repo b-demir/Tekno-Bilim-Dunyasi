@@ -1,0 +1,161 @@
+/* Bildirimler sayfasına özel stiller — Ana sayfadaki SonYazilarTablo yapısını genişletir */
+
+.BildirimBosKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 20px;
+}
+
+.BildirimBosIkon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Filtre buton grubu */
+.BildirimFiltreBtn {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.BildirimFiltreBtn:hover,
+.BildirimFiltreBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.BildirimTopluBtn {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.BildirimTopluBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+/* Okunmamış ve okunmuş bildirim satırları */
+.BildirimlerTablo tr.BildirimOkunmamisSatir td {
+    background-color: color-mix(in srgb, var(--vurgu-renk) 6%, transparent);
+}
+
+.BildirimlerTablo tr.BildirimOkunmamisSatir td:first-child {
+    border-left: 4px solid var(--vurgu-renk);
+    padding-left: 16px !important;
+}
+
+.BildirimlerTablo tr.BildirimOkunduSatir {
+    opacity: 0.72;
+}
+
+.BildirimlerTablo tr.BildirimOkunduSatir:hover {
+    opacity: 0.95;
+}
+
+/* Yazar olarak atandınız bildirimlerinde TabloGorsel ile aynı yükseklikte görsel kutu */
+.BildirimYazarGorselKutu {
+    width: 100%;
+    height: 220px;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, var(--vurgu-renk), color-mix(in srgb, var(--vurgu-renk) 55%, #0f172a));
+    color: var(--vurgu-metin);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid var(--kenarlik);
+}
+
+.BildirimYazarGorselIkon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+/* Bildirim türü ve okunma durumu rozetleri */
+.BildirimTurRozetHaber {
+    background-color: color-mix(in srgb, #2563eb 18%, var(--header-alt));
+    color: var(--metin-ana);
+    border: 1px solid color-mix(in srgb, #2563eb 45%, var(--kenarlik));
+}
+
+.BildirimTurRozetYazar {
+    background-color: color-mix(in srgb, #10b981 20%, var(--header-alt));
+    color: var(--metin-ana);
+    border: 1px solid color-mix(in srgb, #10b981 45%, var(--kenarlik));
+}
+
+.BildirimDurumRozetYeni {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.BildirimDurumRozetOkundu {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+}
+
+/* Satır içi aksiyon butonları */
+.BildirimOkunduBtn {
+    background-color: transparent;
+    color: var(--metin-ana);
+    border: 1.5px solid var(--vurgu-renk);
+    border-radius: 4px;
+    font-size: 0.78rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.BildirimOkunduBtn:hover {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.BildirimSilBtn {
+    background-color: transparent;
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 4px;
+    font-size: 0.78rem;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.BildirimSilBtn:hover {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+@media (max-width: 767px) {
+    .BildirimlerTablo tr.BildirimOkunmamisSatir td:first-child {
+        border-left: none;
+        border-top: 4px solid var(--vurgu-renk);
+        padding-left: 0 !important;
+        padding-top: 16px !important;
+    }
+
+    .BildirimYazarGorselKutu {
+        height: 170px;
+    }
+}
