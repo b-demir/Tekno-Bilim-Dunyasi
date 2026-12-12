@@ -11,6 +11,8 @@
         haberler: "tbd_haberler",
         kullanicilar: "tbd_kullanicilar",
         aktifKullanici: "tbd_aktif_kullanici",
+        bildirimler: "tbd_bildirimler",
+        etiketler: "tbd_etiketler",
         iletisimMesajlari: "tbd_iletisim_mesajlari",
         bultenAboneleri: "tbd_bulten_aboneleri"
     };
@@ -32,6 +34,7 @@
                 sifre: "admin123",
                 rol: "admin",
                 yazarMi: true,
+                engelliMi: false,
                 basHarf: "BDC",
                 ilgiAlani: "yapay-zeka",
                 kayitTarihi: "2026-10-01"
@@ -44,6 +47,7 @@
                 sifre: "123456",
                 rol: "uye",
                 yazarMi: true,
+                engelliMi: false,
                 basHarf: "KO",
                 ilgiAlani: "uzay",
                 kayitTarihi: "2026-11-10"
@@ -56,6 +60,7 @@
                 sifre: "123456",
                 rol: "uye",
                 yazarMi: true,
+                engelliMi: false,
                 basHarf: "MÖ",
                 ilgiAlani: "donanim",
                 kayitTarihi: "2026-10-15"
@@ -68,6 +73,7 @@
                 sifre: "123456",
                 rol: "uye",
                 yazarMi: true,
+                engelliMi: false,
                 basHarf: "FU",
                 ilgiAlani: "yazilim",
                 kayitTarihi: "2026-10-22"
@@ -80,6 +86,7 @@
                 sifre: "123456",
                 rol: "uye",
                 yazarMi: true,
+                engelliMi: false,
                 basHarf: "ÜÇ",
                 ilgiAlani: "guvenlik",
                 kayitTarihi: "2026-11-02"
@@ -125,7 +132,78 @@
                     }
                 ],
                 yorumlar: []
+            },
+            {
+                id: "haber-onay-001",
+                slug: "acik-kaynak-yapay-zeka-ajanlarinda-guvenlik-denetimi",
+                baslik: "Açık Kaynak Yapay Zeka Ajanlarında Güvenlik Denetimi Standartları",
+                ozet: "Araştırmacılar, otonom araç çağıran açık kaynaklı dil modellerinin izin sınırlarını doğrulayan yeni bir test paketi yayınladı.",
+                kategoriId: "yapay-zeka",
+                kategoriAdi: "Yapay Zeka",
+                yazar: { id: "kullanici-uye-4", ad: "Üzeyir Çavuşoğlu", basHarf: "ÜÇ" },
+                yayinTarihi: "2026-12-12",
+                yayinTarihiMetin: "12 Aralık 2026",
+                goreceliTarih: "Onay bekliyor",
+                okumaSuresi: "4 dk okuma",
+                goruntulenme: 0,
+                durum: "onay_bekliyor",
+                revizeMesaji: "",
+                yerlesim: { manset: false, mansetOncelik: 99, editorSecimi: false, sonYazilar: true },
+                kapakGorsel: {
+                    kaynakTipi: "yerel",
+                    deger: "img/teknoloji_resim1.jpg",
+                    alt: "Açık kaynak yapay zeka ajanları",
+                    aciklama: "Ajan tabanlı sistemlerde güvenlik doğrulama mimarisi."
+                },
+                etiketler: ["YapayZeka", "AçıkKaynak", "Araştırma"],
+                icerikBloklari: [
+                    {
+                        tip: "paragraf",
+                        metin: "Otonom ajanların yetki sınırlarını doğrulayan test paketi yayına hazırlanıyor."
+                    }
+                ],
+                yorumlar: []
             }
+        ],
+        bildirimler: [
+            {
+                id: "bildirim-yedek-1",
+                kullaniciId: "kullanici-uye-1",
+                tip: "yeni_haber",
+                baslik: "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+                mesaj: "Yeni haber yayınlandı — okumak için tıklayın.",
+                kategoriAdi: "Yapay Zeka",
+                haberId: "haber-001",
+                haberSlug: "kuantum-destekli-yapay-zeka-modelleri",
+                hedefUrl: "haber-detay.html?id=haber-001",
+                tarih: "2026-12-12",
+                tarihMetin: "12 Aralık 2026",
+                goreceliTarih: "1 saat önce",
+                olusturmaZamani: "2026-12-12T06:00:00.000Z",
+                okundu: false
+            },
+            {
+                id: "bildirim-yedek-2",
+                kullaniciId: "kullanici-uye-1",
+                tip: "yazar_atandi",
+                baslik: "Yazar olarak atandınız",
+                mesaj: "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+                kategoriAdi: "Yazarlık",
+                haberId: null,
+                haberSlug: "",
+                hedefUrl: "profil.html",
+                tarih: "2026-12-11",
+                tarihMetin: "11 Aralık 2026",
+                goreceliTarih: "1 gün önce",
+                olusturmaZamani: "2026-12-11T11:30:00.000Z",
+                okundu: false
+            }
+        ],
+        etiketler: [
+            { id: "yapayzeka", ad: "YapayZeka" },
+            { id: "kuantum", ad: "Kuantum" },
+            { id: "uzay", ad: "Uzay" },
+            { id: "donanim", ad: "Donanım" }
         ]
     };
 
@@ -256,11 +334,14 @@
                             oge && oge.id && !yeniSeedSet.has(oge.id) &&
                             (eskiSeedSet.size === 0 || !eskiSeedSet.has(oge.id))
                         )
-                        .map((oge) => (
-                            anahtar === DEPO_ANAHTARLARI.kullanicilar && typeof oge.yazarMi !== "boolean"
-                                ? { ...oge, yazarMi: false }
-                                : oge
-                        ))
+                        .map((oge) => {
+                            if (anahtar !== DEPO_ANAHTARLARI.kullanicilar) return oge;
+                            return {
+                                ...oge,
+                                yazarMi: typeof oge.yazarMi === "boolean" ? oge.yazarMi : false,
+                                engelliMi: Boolean(oge.engelliMi)
+                            };
+                        })
                     : [];
 
                 const birlesikListe = [...gelenVeriler, ...calismaZamaniKayitlari];
@@ -274,7 +355,7 @@
                     const aktif = this.aktifKullaniciyiGetir();
                     if (aktif && aktif.id) {
                         const guncelAktif = birlesikListe.find((k) => k && k.id === aktif.id);
-                        if (guncelAktif) {
+                        if (guncelAktif && guncelAktif.engelliMi !== true) {
                             this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(guncelAktif));
                         } else {
                             localStorage.removeItem(DEPO_ANAHTARLARI.aktifKullanici);
@@ -311,6 +392,17 @@
             this._seedYukle(DEPO_ANAHTARLARI.kategoriler, YEDEK_VERILER.kategoriler, "kategoriler");
             this._seedYukle(DEPO_ANAHTARLARI.kullanicilar, YEDEK_VERILER.kullanicilar, "kullanicilar");
             this._seedYukle(DEPO_ANAHTARLARI.haberler, YEDEK_VERILER.haberler, "haberler");
+            this._seedYukle(DEPO_ANAHTARLARI.bildirimler, YEDEK_VERILER.bildirimler, "bildirimler");
+            this._seedYukle(DEPO_ANAHTARLARI.etiketler, YEDEK_VERILER.etiketler, "etiketler");
+
+            // Açık oturumdaki kullanıcı engellenmişse oturumu sonlandır
+            const aktif = this.aktifKullaniciyiGetir();
+            if (aktif && aktif.id) {
+                const guncel = this.kullanicilariGetir().find((k) => k && k.id === aktif.id);
+                if (!guncel || guncel.engelliMi === true) {
+                    localStorage.removeItem(DEPO_ANAHTARLARI.aktifKullanici);
+                }
+            }
 
             // İletişim ve bülten dizileri yoksa boş dizi olarak başlat
             if (!localStorage.getItem(DEPO_ANAHTARLARI.iletisimMesajlari)) {
@@ -449,6 +541,7 @@
             if (indeks === -1) {
                 return { basarili: false, mesaj: "Kategori bulunamadı." };
             }
+            const oncekiAd = liste[indeks].ad;
             const birlesik = { ...liste[indeks], ...guncelVeri, id: liste[indeks].id };
             if (guncelVeri.oneCikan !== undefined) {
                 birlesik.oneCikan = Boolean(guncelVeri.oneCikan);
@@ -459,6 +552,24 @@
             }
             liste[indeks] = birlesik;
             this._yaz(DEPO_ANAHTARLARI.kategoriler, liste);
+
+            // Kategori adı değiştiyse bağlı haberlerin kategoriAdi alanını da senkronize et
+            if (birlesik.ad && birlesik.ad !== oncekiAd) {
+                const haberler = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+                let haberDegisti = false;
+                const guncelHaberler = haberler.map((h) => {
+                    if (h && h.kategoriId === id && h.kategoriAdi !== birlesik.ad) {
+                        haberDegisti = true;
+                        return { ...h, kategoriAdi: birlesik.ad };
+                    }
+                    return h;
+                });
+                if (haberDegisti) {
+                    this._yaz(DEPO_ANAHTARLARI.haberler, guncelHaberler);
+                    global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", { detail: { islem: "kategoriGuncelle", kategoriId: id } }));
+                }
+            }
+
             global.dispatchEvent(new CustomEvent("tbd:kategorilerDegisti"));
             return { basarili: true, veri: liste[indeks] };
         }
@@ -486,7 +597,10 @@
 
         tumHaberleriGetir(sadeceYayinda = true) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
-            const suzulmus = sadeceYayinda ? liste.filter((h) => h.durum !== "taslak") : liste;
+            // Normal sayfalarda yalnızca durumu "yayinda" olan haberleri göster ("onay_bekliyor", "taslak", "reddedildi" hariç)
+            const suzulmus = sadeceYayinda
+                ? liste.filter((h) => (h.durum || "yayinda") === "yayinda")
+                : liste;
             return suzulmus.sort((a, b) => String(b.yayinTarihi || "").localeCompare(String(a.yayinTarihi || "")));
         }
 
@@ -622,6 +736,7 @@
                 okumaSuresi: haberVerisi.okumaSuresi || "3 dk okuma",
                 goruntulenme: Number(haberVerisi.goruntulenme || 1),
                 durum: haberVerisi.durum || "yayinda",
+                revizeMesaji: String(haberVerisi.revizeMesaji || "").trim(),
                 yerlesim: {
                     manset: Boolean(haberVerisi.yerlesim && haberVerisi.yerlesim.manset),
                     mansetOncelik: Number((haberVerisi.yerlesim && haberVerisi.yerlesim.mansetOncelik) || 99),
@@ -647,6 +762,9 @@
             if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
                 return { basarili: false, mesaj: "Tarayıcı depolama alanı dolu olduğu için haber kaydedilemedi." };
             }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id: yeniHaber.id, islem: "ekle" }
+            }));
             return { basarili: true, veri: yeniHaber };
         }
 
@@ -678,6 +796,9 @@
             if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle haber güncellenemedi." };
             }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: "guncelle" }
+            }));
             return { basarili: true, veri: liste[indeks] };
         }
 
@@ -688,7 +809,105 @@
                 return { basarili: false, mesaj: "Silinecek haber bulunamadı." };
             }
             this._yaz(DEPO_ANAHTARLARI.haberler, yeniListe);
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: "sil" }
+            }));
             return { basarili: true };
+        }
+
+        onayBekleyenHaberleriGetir() {
+            return this.tumHaberleriGetir(false).filter((h) => h.durum === "onay_bekliyor");
+        }
+
+        haberOnayla(id) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Haber onaylama işlemi yalnızca admin yetkisiyle yapılabilir." };
+            }
+
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            const indeks = liste.findIndex((h) => h.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Onaylanacak haber bulunamadı." };
+            }
+
+            const simdi = new Date();
+            liste[indeks] = {
+                ...liste[indeks],
+                durum: "yayinda",
+                yayinTarihi: isoTarih(simdi),
+                yayinTarihiMetin: bugununTarihiMetin(simdi),
+                goreceliTarih: "Az önce",
+                revizeMesaji: "",
+                onayTarihi: simdi.toISOString()
+            };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle haber onaylanamadı." };
+            }
+
+            // Yayına alınan haber için okuyuculara okunmamış haber bildirimi gönder
+            this.yeniHaberBildirimiOlustur(liste[indeks]);
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: "onayla" }
+            }));
+
+            return {
+                basarili: true,
+                veri: liste[indeks],
+                mesaj: "Haber onaylandı ve yayına alındı."
+            };
+        }
+
+        haberReddet(id, revizeMesaji = "", hedefDurum = "taslak") {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Haber reddetme veya revize işlemi yalnızca admin yetkisiyle yapılabilir." };
+            }
+
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            const indeks = liste.findIndex((h) => h.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "İşlem yapılacak haber bulunamadı." };
+            }
+
+            const temizRevize = String(revizeMesaji || "").trim();
+            const yeniDurum = hedefDurum === "reddedildi" ? "reddedildi" : "taslak";
+
+            liste[indeks] = {
+                ...liste[indeks],
+                durum: yeniDurum,
+                revizeMesaji: temizRevize,
+                revizeTarihi: new Date().toISOString()
+            };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle haber durumu güncellenemedi." };
+            }
+
+            // Revize notu yazıldıysa yazar kullanıcıya bildirim gönder
+            const guncelHaber = liste[indeks];
+            if (temizRevize && guncelHaber.yazar && guncelHaber.yazar.id) {
+                this.bildirimOlustur({
+                    kullaniciId: guncelHaber.yazar.id,
+                    tip: "revize_istegi",
+                    baslik: `Revize istendi: ${guncelHaber.baslik}`,
+                    mesaj: temizRevize,
+                    kategoriAdi: guncelHaber.kategoriAdi || "Revize",
+                    haberId: guncelHaber.id,
+                    haberSlug: guncelHaber.slug || "",
+                    hedefUrl: `haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
+                });
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: "reddet", durum: yeniDurum }
+            }));
+
+            return {
+                basarili: true,
+                veri: guncelHaber,
+                mesaj: temizRevize ? "Haber için revize mesajı gönderildi." : "Haber taslağa çekildi."
+            };
         }
 
         goruntulenmeArtir(id) {
@@ -741,7 +960,17 @@
         // ==================== KULLANICI & OTURUM İŞLEMLERİ ====================
 
         kullanicilariGetir() {
-            return this._oku(DEPO_ANAHTARLARI.kullanicilar, this._yedekListeyiAl("kullanicilar", YEDEK_VERILER.kullanicilar));
+            const liste = this._oku(DEPO_ANAHTARLARI.kullanicilar, this._yedekListeyiAl("kullanicilar", YEDEK_VERILER.kullanicilar));
+            return Array.isArray(liste)
+                ? liste.map((k) => ({ ...k, yazarMi: Boolean(k.yazarMi), engelliMi: Boolean(k.engelliMi) }))
+                : [];
+        }
+
+        kullaniciGetir(id) {
+            const hedef = String(id || "").trim();
+            if (!hedef) return null;
+            const bulunan = this.kullanicilariGetir().find((k) => k.id === hedef);
+            return bulunan ? this._guvenliKullaniciOzeti(bulunan) : null;
         }
 
         kayitOl({ adSoyad, kullaniciAdi, eposta, sifre, ilgiAlani, yazarMi }) {
@@ -783,6 +1012,7 @@
                 sifre: temizSifre,
                 rol: "uye",
                 yazarMi: Boolean(yazarMi),
+                engelliMi: false,
                 basHarf: basHarfUret(temizAd),
                 ilgiAlani: ilgiAlani || "yapay-zeka",
                 kayitTarihi: isoTarih(new Date())
@@ -815,6 +1045,14 @@
                 return { basarili: false, mesaj: "E-posta / kullanıcı adı veya şifre hatalı." };
             }
 
+            if (eslesen.engelliMi === true) {
+                return {
+                    basarili: false,
+                    engelli: true,
+                    mesaj: "Hesabınız yönetici tarafından engellenmiştir. Giriş yapamazsınız."
+                };
+            }
+
             const oturumVerisi = this._guvenliKullaniciOzeti(eslesen);
             this._yaz(DEPO_ANAHTARLARI.aktifKullanici, oturumVerisi);
             return { basarili: true, veri: oturumVerisi };
@@ -828,6 +1066,7 @@
                 eposta: k.eposta,
                 rol: k.rol,
                 yazarMi: Boolean(k.yazarMi),
+                engelliMi: Boolean(k.engelliMi),
                 basHarf: k.basHarf || basHarfUret(k.adSoyad),
                 ilgiAlani: k.ilgiAlani || "yapay-zeka",
                 kayitTarihi: k.kayitTarihi || ""
@@ -854,6 +1093,128 @@
                 .map((k) => this._guvenliKullaniciOzeti(k));
         }
 
+        profilGuncelle(idVeyaVeri, guncelVeri) {
+            const aktif = this.aktifKullaniciyiGetir();
+            let hedefId = aktif ? aktif.id : null;
+            let veri = {};
+
+            if (typeof idVeyaVeri === "string") {
+                hedefId = idVeyaVeri;
+                veri = guncelVeri && typeof guncelVeri === "object" ? guncelVeri : {};
+            } else if (idVeyaVeri && typeof idVeyaVeri === "object") {
+                veri = idVeyaVeri;
+                if (veri.id && (!aktif || aktif.rol === "admin" || veri.id === aktif.id)) {
+                    hedefId = veri.id;
+                }
+            }
+
+            if (!hedefId) {
+                return { basarili: false, mesaj: "Profil güncellemek için oturum açmanız gerekiyor." };
+            }
+
+            if (aktif && aktif.id !== hedefId && aktif.rol !== "admin") {
+                return { basarili: false, mesaj: "Başka bir kullanıcının profilini güncelleme yetkiniz yok." };
+            }
+
+            const liste = this.kullanicilariGetir();
+            const indeks = liste.findIndex((k) => k.id === hedefId);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Kullanıcı bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            const yeniAdSoyad = veri.adSoyad !== undefined ? String(veri.adSoyad).trim() : mevcut.adSoyad;
+            const yeniKullaniciAdi = veri.kullaniciAdi !== undefined
+                ? String(veri.kullaniciAdi).trim().toLowerCase()
+                : mevcut.kullaniciAdi;
+            const yeniEposta = veri.eposta !== undefined
+                ? String(veri.eposta).trim().toLowerCase()
+                : mevcut.eposta;
+            const yeniIlgiAlani = veri.ilgiAlani !== undefined
+                ? String(veri.ilgiAlani || "yapay-zeka").trim()
+                : (mevcut.ilgiAlani || "yapay-zeka");
+
+            if (yeniAdSoyad.length < 3) {
+                return { basarili: false, alan: "adSoyad", mesaj: "Ad soyad en az 3 karakter olmalıdır." };
+            }
+
+            if (yeniKullaniciAdi.length < 3) {
+                return { basarili: false, alan: "kullaniciAdi", mesaj: "Kullanıcı adı en az 3 karakter olmalıdır." };
+            }
+
+            if (!yeniEposta || !yeniEposta.includes("@")) {
+                return { basarili: false, alan: "eposta", mesaj: "Geçerli bir e-posta adresi girin." };
+            }
+
+            if (liste.some((k) => k.id !== hedefId && String(k.eposta || "").toLowerCase() === yeniEposta)) {
+                return { basarili: false, alan: "eposta", mesaj: "Bu e-posta adresi başka bir üye tarafından kullanılıyor." };
+            }
+
+            if (liste.some((k) => k.id !== hedefId && String(k.kullaniciAdi || "").toLowerCase() === yeniKullaniciAdi)) {
+                return { basarili: false, alan: "kullaniciAdi", mesaj: "Bu kullanıcı adı başka bir üye tarafından kullanılıyor." };
+            }
+
+            // Şifre değişikliği istenmişse mevcut şifreyi doğrula ve yeni şifre uzunluğunu denetle
+            let yeniSifreKaydi = mevcut.sifre;
+            const girilenYeniSifre = veri.yeniSifre !== undefined
+                ? String(veri.yeniSifre)
+                : (veri.sifre !== undefined ? String(veri.sifre) : "");
+
+            if (girilenYeniSifre.length > 0) {
+                if (veri.mevcutSifre !== undefined && String(veri.mevcutSifre) !== String(mevcut.sifre || "")) {
+                    return { basarili: false, alan: "mevcutSifre", mesaj: "Mevcut şifreniz hatalı." };
+                }
+                if (veri.mevcutSifre === undefined && veri.yeniSifre !== undefined && (!aktif || aktif.rol !== "admin" || aktif.id === hedefId)) {
+                    return { basarili: false, alan: "mevcutSifre", mesaj: "Şifre değiştirmek için mevcut şifrenizi girin." };
+                }
+                if (girilenYeniSifre.length < 6) {
+                    return { basarili: false, alan: "yeniSifre", mesaj: "Yeni şifre en az 6 karakter olmalıdır." };
+                }
+                yeniSifreKaydi = girilenYeniSifre;
+            }
+
+            // Yetki alanları (rol, yazarMi, engelliMi) profil güncellemesiyle değiştirilemez
+            liste[indeks] = {
+                ...mevcut,
+                id: mevcut.id,
+                rol: mevcut.rol,
+                yazarMi: Boolean(mevcut.yazarMi),
+                engelliMi: Boolean(mevcut.engelliMi),
+                adSoyad: yeniAdSoyad,
+                kullaniciAdi: yeniKullaniciAdi,
+                eposta: yeniEposta,
+                ilgiAlani: yeniIlgiAlani,
+                sifre: yeniSifreKaydi,
+                basHarf: basHarfUret(yeniAdSoyad)
+            };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.kullanicilar, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle profil güncellenemedi." };
+            }
+
+            const guvenliOzet = this._guvenliKullaniciOzeti(liste[indeks]);
+            if (aktif && aktif.id === hedefId) {
+                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, guvenliOzet);
+                if (typeof document !== "undefined") {
+                    document.dispatchEvent(new CustomEvent("tbd:oturumDegisti", { detail: { kullanici: guvenliOzet } }));
+                }
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:kullanicilarDegisti", {
+                detail: { id: hedefId, islem: "profilGuncelle" }
+            }));
+
+            return {
+                basarili: true,
+                veri: guvenliOzet,
+                mesaj: "Profil bilgileriniz güncellendi."
+            };
+        }
+
+        kullaniciProfilGuncelle(id, guncelVeri) {
+            return this.profilGuncelle(id, guncelVeri);
+        }
+
         kullaniciYazarDurumuDegistir(id, yazarMi) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Yazar atama veya çıkarma işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -864,6 +1225,7 @@
                 return { basarili: false, mesaj: "Kullanıcı bulunamadı." };
             }
 
+            const oncekiDurum = Boolean(liste[indeks].yazarMi);
             const yeniDurum = Boolean(yazarMi);
             liste[indeks].yazarMi = yeniDurum;
             if (!this._yaz(DEPO_ANAHTARLARI.kullanicilar, liste)) {
@@ -873,6 +1235,11 @@
             const aktif = this.aktifKullaniciyiGetir();
             if (aktif && aktif.id === id) {
                 this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(liste[indeks]));
+            }
+
+            // Kullanıcı yeni yazar olarak atandıysa otomatik bildirim oluştur
+            if (yeniDurum && !oncekiDurum) {
+                this.yazarAtandiBildirimiOlustur(id);
             }
 
             global.dispatchEvent(new CustomEvent("tbd:kullanicilarDegisti", {
@@ -900,6 +1267,11 @@
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Rol değişikliği yalnızca admin yetkisiyle yapılabilir." };
             }
+            const aktif = this.aktifKullaniciyiGetir();
+            if (aktif && aktif.id === id && yeniRol !== "admin") {
+                return { basarili: false, mesaj: "Kendi admin yetkinizi kaldıramazsınız." };
+            }
+
             const liste = this.kullanicilariGetir();
             const indeks = liste.findIndex((k) => k.id === id);
             if (indeks === -1) return { basarili: false, mesaj: "Kullanıcı bulunamadı." };
@@ -908,7 +1280,6 @@
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle rol güncellenemedi." };
             }
 
-            const aktif = this.aktifKullaniciyiGetir();
             if (aktif && aktif.id === id) {
                 this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(liste[indeks]));
             }
@@ -920,12 +1291,530 @@
             return { basarili: true, veri: this._guvenliKullaniciOzeti(liste[indeks]) };
         }
 
+        kullaniciEngelDurumuDegistir(id, engelliMi) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Kullanıcı engelleme veya engel kaldırma işlemi yalnızca admin yetkisiyle yapılabilir." };
+            }
+            const aktif = this.aktifKullaniciyiGetir();
+            const yeniDurum = Boolean(engelliMi);
+            if (aktif && aktif.id === id && yeniDurum) {
+                return { basarili: false, mesaj: "Kendi hesabınızı engelleyemezsiniz." };
+            }
+
+            const liste = this.kullanicilariGetir();
+            const indeks = liste.findIndex((k) => k.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Kullanıcı bulunamadı." };
+            }
+
+            liste[indeks].engelliMi = yeniDurum;
+            if (!this._yaz(DEPO_ANAHTARLARI.kullanicilar, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle engel durumu güncellenemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:kullanicilarDegisti", {
+                detail: { id, engelliMi: yeniDurum }
+            }));
+
+            return {
+                basarili: true,
+                veri: this._guvenliKullaniciOzeti(liste[indeks]),
+                mesaj: yeniDurum
+                    ? `${liste[indeks].adSoyad} engellendi.`
+                    : `${liste[indeks].adSoyad} üzerindeki engel kaldırıldı.`
+            };
+        }
+
+        kullaniciEngelle(id) {
+            return this.kullaniciEngelDurumuDegistir(id, true);
+        }
+
+        kullaniciEngelKaldir(id) {
+            return this.kullaniciEngelDurumuDegistir(id, false);
+        }
+
         kullaniciSil(id) {
+            const aktif = this.aktifKullaniciyiGetir();
+            if (aktif && aktif.id === id) {
+                return { basarili: false, mesaj: "Kendi hesabınızı silemezsiniz." };
+            }
             const liste = this.kullanicilariGetir();
             const yeniListe = liste.filter((k) => k.id !== id);
             if (yeniListe.length === liste.length) return { basarili: false, mesaj: "Kullanıcı bulunamadı." };
             this._yaz(DEPO_ANAHTARLARI.kullanicilar, yeniListe);
+            global.dispatchEvent(new CustomEvent("tbd:kullanicilarDegisti", {
+                detail: { id, islem: "sil" }
+            }));
             return { basarili: true };
+        }
+
+        // ==================== BİLDİRİM İŞLEMLERİ ====================
+
+        tumBildirimleriGetir() {
+            const liste = this._oku(
+                DEPO_ANAHTARLARI.bildirimler,
+                this._yedekListeyiAl("bildirimler", YEDEK_VERILER.bildirimler)
+            );
+            return Array.isArray(liste) ? liste : [];
+        }
+
+        bildirimleriGetir(kullaniciId = null) {
+            const aktif = this.aktifKullaniciyiGetir();
+            const hedefId = kullaniciId || (aktif && aktif.id);
+            if (!hedefId) return [];
+
+            return this.tumBildirimleriGetir()
+                .filter((b) => b && (b.kullaniciId === hedefId || b.kullaniciId === "*"))
+                .sort((a, b) => {
+                    const tB = String(b.olusturmaZamani || b.tarih || "");
+                    const tA = String(a.olusturmaZamani || a.tarih || "");
+                    return tB.localeCompare(tA);
+                });
+        }
+
+        okunmamisBildirimSayisiGetir(kullaniciId = null) {
+            return this.bildirimleriGetir(kullaniciId).filter((b) => !b.okundu).length;
+        }
+
+        okunmamisBildirimSayisi(kullaniciId = null) {
+            return this.okunmamisBildirimSayisiGetir(kullaniciId);
+        }
+
+        bildirimOlustur(veri) {
+            if (!veri || !veri.kullaniciId) {
+                return { basarili: false, mesaj: "Bildirim için hedef kullanıcı belirtilmelidir." };
+            }
+
+            const simdi = new Date();
+            const liste = this.tumBildirimleriGetir();
+            const yeniBildirim = {
+                id: veri.id || (`bildirim-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+                kullaniciId: String(veri.kullaniciId),
+                tip: String(veri.tip || "genel"),
+                baslik: String(veri.baslik || "Yeni Bildirim").trim(),
+                mesaj: String(veri.mesaj || "").trim(),
+                kategoriAdi: String(veri.kategoriAdi || "Bildirim").trim(),
+                haberId: veri.haberId || null,
+                haberSlug: String(veri.haberSlug || ""),
+                hedefUrl: String(
+                    veri.hedefUrl ||
+                    (veri.haberId ? `haber-detay.html?id=${encodeURIComponent(veri.haberId)}` : "bildirimler.html")
+                ),
+                tarih: veri.tarih || isoTarih(simdi),
+                tarihMetin: veri.tarihMetin || bugununTarihiMetin(simdi),
+                goreceliTarih: veri.goreceliTarih || "Az önce",
+                olusturmaZamani: veri.olusturmaZamani || simdi.toISOString(),
+                okundu: Boolean(veri.okundu)
+            };
+
+            liste.unshift(yeniBildirim);
+            if (!this._yaz(DEPO_ANAHTARLARI.bildirimler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle bildirim kaydedilemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { id: yeniBildirim.id, kullaniciId: yeniBildirim.kullaniciId, islem: "olustur" }
+            }));
+
+            return { basarili: true, veri: yeniBildirim };
+        }
+
+        bildirimEkle(veri) {
+            return this.bildirimOlustur(veri);
+        }
+
+        yazarAtandiBildirimiOlustur(kullaniciId) {
+            return this.bildirimOlustur({
+                kullaniciId,
+                tip: "yazar_atandi",
+                baslik: "Yazar olarak atandınız",
+                mesaj: "Tebrikler! Yönetici tarafından yazar olarak atandınız. Artık içerik oluşturabilirsiniz.",
+                kategoriAdi: "Yazarlık",
+                haberId: null,
+                haberSlug: "",
+                hedefUrl: "profil.html"
+            });
+        }
+
+        yeniHaberBildirimiOlustur(haber) {
+            if (!haber || !haber.id) {
+                return { basarili: false, mesaj: "Bildirim oluşturulacak haber geçersiz." };
+            }
+
+            const aktif = this.aktifKullaniciyiGetir();
+            const hedefKullanicilar = this.kullanicilariGetir().filter((k) =>
+                k && k.id && k.engelliMi !== true && (!aktif || k.id !== aktif.id)
+            );
+            if (hedefKullanicilar.length === 0) {
+                return { basarili: true, veri: [] };
+            }
+
+            const simdi = new Date();
+            const liste = this.tumBildirimleriGetir();
+            const olusturulanlar = hedefKullanicilar.map((k, indeks) => ({
+                id: `bildirim-${Date.now()}-${indeks}-${Math.random().toString(36).slice(2, 6)}`,
+                kullaniciId: k.id,
+                tip: "yeni_haber",
+                baslik: haber.baslik || "Yeni Haber Yayında",
+                mesaj: haber.ozet || "Yeni bir haber yayınlandı — okumak için tıklayın.",
+                kategoriAdi: haber.kategoriAdi || "Genel",
+                haberId: haber.id,
+                haberSlug: haber.slug || "",
+                hedefUrl: `haber-detay.html?id=${encodeURIComponent(haber.id)}`,
+                tarih: isoTarih(simdi),
+                tarihMetin: bugununTarihiMetin(simdi),
+                goreceliTarih: "Az önce",
+                olusturmaZamani: simdi.toISOString(),
+                okundu: false
+            }));
+
+            const guncelListe = [...olusturulanlar, ...liste];
+            if (!this._yaz(DEPO_ANAHTARLARI.bildirimler, guncelListe)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle bildirimler kaydedilemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { haberId: haber.id, islem: "topluOlustur", adet: olusturulanlar.length }
+            }));
+
+            return { basarili: true, veri: olusturulanlar };
+        }
+
+        bildirimOkunduIsaretle(bildirimId, okundu = true) {
+            const liste = this.tumBildirimleriGetir();
+            const indeks = liste.findIndex((b) => b && b.id === bildirimId);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Bildirim bulunamadı." };
+            }
+
+            liste[indeks] = {
+                ...liste[indeks],
+                okundu: Boolean(okundu)
+            };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.bildirimler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle bildirim güncellenemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { id: bildirimId, okundu: Boolean(okundu), islem: "okundu" }
+            }));
+
+            return { basarili: true, veri: liste[indeks] };
+        }
+
+        tumBildirimleriOkunduIsaretle(kullaniciId = null) {
+            const aktif = this.aktifKullaniciyiGetir();
+            const hedefId = kullaniciId || (aktif && aktif.id);
+            if (!hedefId) {
+                return { basarili: false, mesaj: "Aktif kullanıcı bulunamadı." };
+            }
+
+            const liste = this.tumBildirimleriGetir();
+            let guncellenenSayi = 0;
+            const guncelListe = liste.map((b) => {
+                if (b && (b.kullaniciId === hedefId || b.kullaniciId === "*") && !b.okundu) {
+                    guncellenenSayi += 1;
+                    return { ...b, okundu: true };
+                }
+                return b;
+            });
+
+            this._yaz(DEPO_ANAHTARLARI.bildirimler, guncelListe);
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { kullaniciId: hedefId, islem: "tumuOkundu", adet: guncellenenSayi }
+            }));
+
+            return { basarili: true, adet: guncellenenSayi };
+        }
+
+        bildirimSil(bildirimId) {
+            const liste = this.tumBildirimleriGetir();
+            const yeniListe = liste.filter((b) => b && b.id !== bildirimId);
+            if (yeniListe.length === liste.length) {
+                return { basarili: false, mesaj: "Silinecek bildirim bulunamadı." };
+            }
+            this._yaz(DEPO_ANAHTARLARI.bildirimler, yeniListe);
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { id: bildirimId, islem: "sil" }
+            }));
+            return { basarili: true };
+        }
+
+        tumBildirimleriSil(kullaniciId = null) {
+            const aktif = this.aktifKullaniciyiGetir();
+            const hedefId = kullaniciId || (aktif && aktif.id);
+            if (!hedefId) {
+                return { basarili: false, mesaj: "Aktif kullanıcı bulunamadı." };
+            }
+            const liste = this.tumBildirimleriGetir();
+            const yeniListe = liste.filter((b) => b && b.kullaniciId !== hedefId);
+            const silinenSayi = liste.length - yeniListe.length;
+            this._yaz(DEPO_ANAHTARLARI.bildirimler, yeniListe);
+            global.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti", {
+                detail: { kullaniciId: hedefId, islem: "tumuSil", adet: silinenSayi }
+            }));
+            return { basarili: true, adet: silinenSayi };
+        }
+
+        // ==================== ETİKET YÖNETİMİ İŞLEMLERİ ====================
+
+        etiketleriGetir() {
+            const kayitliEtiketler = this._oku(
+                DEPO_ANAHTARLARI.etiketler,
+                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
+            );
+            const tumHaberler = this.tumHaberleriGetir(false);
+            const etiketHaritasi = new Map();
+
+            if (Array.isArray(kayitliEtiketler)) {
+                kayitliEtiketler.forEach((oge) => {
+                    const hamAd = typeof oge === "string" ? oge : (oge && oge.ad);
+                    const temizAd = String(hamAd || "").replace(/^#/, "").trim();
+                    if (!temizAd) return;
+                    const anahtar = turkceKucult(temizAd);
+                    if (!etiketHaritasi.has(anahtar)) {
+                        etiketHaritasi.set(anahtar, {
+                            id: (oge && oge.id) || slugOlustur(temizAd),
+                            ad: temizAd,
+                            haberSayisi: 0,
+                            yayindaHaberSayisi: 0
+                        });
+                    }
+                });
+            }
+
+            tumHaberler.forEach((haber) => {
+                if (!haber || !Array.isArray(haber.etiketler)) return;
+                const yayindaMi = (haber.durum || "yayinda") === "yayinda";
+                const haberdekiTekil = new Set();
+
+                haber.etiketler.forEach((hamEtiket) => {
+                    const temizAd = String(hamEtiket || "").replace(/^#/, "").trim();
+                    if (!temizAd) return;
+                    const anahtar = turkceKucult(temizAd);
+                    if (haberdekiTekil.has(anahtar)) return;
+                    haberdekiTekil.add(anahtar);
+
+                    if (!etiketHaritasi.has(anahtar)) {
+                        etiketHaritasi.set(anahtar, {
+                            id: slugOlustur(temizAd),
+                            ad: temizAd,
+                            haberSayisi: 0,
+                            yayindaHaberSayisi: 0
+                        });
+                    }
+                    const kayit = etiketHaritasi.get(anahtar);
+                    kayit.haberSayisi += 1;
+                    if (yayindaMi) {
+                        kayit.yayindaHaberSayisi += 1;
+                    }
+                });
+            });
+
+            return Array.from(etiketHaritasi.values()).sort((a, b) =>
+                a.ad.localeCompare(b.ad, "tr-TR")
+            );
+        }
+
+        etiketEkle(etiketVerisi) {
+            const hamAd = typeof etiketVerisi === "string" ? etiketVerisi : (etiketVerisi && etiketVerisi.ad);
+            const temizAd = String(hamAd || "").replace(/^#/, "").trim();
+            if (!temizAd) {
+                return { basarili: false, mesaj: "Etiket adı boş olamaz." };
+            }
+
+            const mevcutlar = this.etiketleriGetir();
+            const yeniAnahtar = turkceKucult(temizAd);
+            if (mevcutlar.some((e) => turkceKucult(e.ad) === yeniAnahtar)) {
+                return { basarili: false, mesaj: "Bu etiket zaten mevcut." };
+            }
+
+            const kayitli = this._oku(
+                DEPO_ANAHTARLARI.etiketler,
+                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
+            );
+            const liste = Array.isArray(kayitli) ? kayitli : [];
+            const yeniEtiket = {
+                id: slugOlustur(temizAd),
+                ad: temizAd
+            };
+            liste.push(yeniEtiket);
+
+            if (!this._yaz(DEPO_ANAHTARLARI.etiketler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle etiket eklenemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:etiketlerDegisti", {
+                detail: { islem: "ekle", etiket: yeniEtiket }
+            }));
+
+            return {
+                basarili: true,
+                veri: { ...yeniEtiket, haberSayisi: 0, yayindaHaberSayisi: 0 },
+                mesaj: `"${temizAd}" etiketi eklendi.`
+            };
+        }
+
+        etiketGuncelle(eskiAdVeyaId, yeniAdVeyaVeri) {
+            const eskiTemiz = String(eskiAdVeyaId || "").replace(/^#/, "").trim();
+            const hamYeni = typeof yeniAdVeyaVeri === "string"
+                ? yeniAdVeyaVeri
+                : (yeniAdVeyaVeri && yeniAdVeyaVeri.ad);
+            const yeniTemiz = String(hamYeni || "").replace(/^#/, "").trim();
+
+            if (!eskiTemiz) {
+                return { basarili: false, mesaj: "Güncellenecek etiket belirtilmelidir." };
+            }
+            if (!yeniTemiz) {
+                return { basarili: false, mesaj: "Yeni etiket adı boş olamaz." };
+            }
+
+            const tumEtiketler = this.etiketleriGetir();
+            const hedef = tumEtiketler.find((e) =>
+                turkceKucult(e.ad) === turkceKucult(eskiTemiz) || e.id === eskiTemiz
+            );
+            if (!hedef) {
+                return { basarili: false, mesaj: "Güncellenecek etiket bulunamadı." };
+            }
+
+            const eskiAnahtar = turkceKucult(hedef.ad);
+            const yeniAnahtar = turkceKucult(yeniTemiz);
+            if (tumEtiketler.some((e) => turkceKucult(e.ad) === yeniAnahtar && turkceKucult(e.ad) !== eskiAnahtar)) {
+                return { basarili: false, mesaj: "Bu isimde başka bir etiket zaten mevcut." };
+            }
+
+            // 1. Etiket deposunu güncelle
+            const kayitli = this._oku(
+                DEPO_ANAHTARLARI.etiketler,
+                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
+            );
+            const temizEtiketListesi = (Array.isArray(kayitli) ? kayitli : []).filter((oge) => {
+                const ad = typeof oge === "string" ? oge : (oge && oge.ad);
+                const kucuk = turkceKucult(String(ad || "").replace(/^#/, "").trim());
+                return kucuk !== eskiAnahtar && kucuk !== yeniAnahtar && (!oge || oge.id !== hedef.id);
+            });
+            const guncelEtiket = { id: slugOlustur(yeniTemiz), ad: yeniTemiz };
+            temizEtiketListesi.push(guncelEtiket);
+
+            if (!this._yaz(DEPO_ANAHTARLARI.etiketler, temizEtiketListesi)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle etiket güncellenemedi." };
+            }
+
+            // 2. Tüm haberlerdeki ilgili etiketleri senkronize et
+            const haberler = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            let guncellenenHaberSayisi = 0;
+            const guncelHaberler = haberler.map((haber) => {
+                if (!haber || !Array.isArray(haber.etiketler)) return haber;
+                let degisti = false;
+                const gorulenler = new Set();
+                const yeniHaberEtiketleri = [];
+
+                haber.etiketler.forEach((hamEt) => {
+                    const etStr = String(hamEt || "").replace(/^#/, "").trim();
+                    if (!etStr) return;
+                    const etAnahtar = turkceKucult(etStr);
+                    const nihaiAd = etAnahtar === eskiAnahtar ? yeniTemiz : etStr;
+                    if (etAnahtar === eskiAnahtar) degisti = true;
+                    const nihaiAnahtar = turkceKucult(nihaiAd);
+                    if (!gorulenler.has(nihaiAnahtar)) {
+                        gorulenler.add(nihaiAnahtar);
+                        yeniHaberEtiketleri.push(nihaiAd);
+                    }
+                });
+
+                if (degisti) {
+                    guncellenenHaberSayisi += 1;
+                    return { ...haber, etiketler: yeniHaberEtiketleri };
+                }
+                return haber;
+            });
+
+            if (guncellenenHaberSayisi > 0) {
+                this._yaz(DEPO_ANAHTARLARI.haberler, guncelHaberler);
+                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                    detail: { islem: "etiketGuncelle", eskiAd: hedef.ad, yeniAd: yeniTemiz }
+                }));
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:etiketlerDegisti", {
+                detail: { islem: "guncelle", eskiAd: hedef.ad, yeniAd: yeniTemiz }
+            }));
+
+            const guncelOzet = this.etiketleriGetir().find((e) => turkceKucult(e.ad) === yeniAnahtar) || {
+                ...guncelEtiket,
+                haberSayisi: guncellenenHaberSayisi,
+                yayindaHaberSayisi: 0
+            };
+
+            return {
+                basarili: true,
+                veri: guncelOzet,
+                guncellenenHaberSayisi,
+                mesaj: `"${hedef.ad}" etiketi "${yeniTemiz}" olarak güncellendi.`
+            };
+        }
+
+        etiketSil(etiketAdVeyaId) {
+            const temizHedef = String(etiketAdVeyaId || "").replace(/^#/, "").trim();
+            if (!temizHedef) {
+                return { basarili: false, mesaj: "Silinecek etiket belirtilmelidir." };
+            }
+
+            const tumEtiketler = this.etiketleriGetir();
+            const hedef = tumEtiketler.find((e) =>
+                turkceKucult(e.ad) === turkceKucult(temizHedef) || e.id === temizHedef
+            );
+            if (!hedef) {
+                return { basarili: false, mesaj: "Silinecek etiket bulunamadı." };
+            }
+
+            const hedefAnahtar = turkceKucult(hedef.ad);
+
+            // 1. Etiket deposundan çıkar
+            const kayitli = this._oku(
+                DEPO_ANAHTARLARI.etiketler,
+                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
+            );
+            const guncelEtiketDeposu = (Array.isArray(kayitli) ? kayitli : []).filter((oge) => {
+                const ad = typeof oge === "string" ? oge : (oge && oge.ad);
+                const kucuk = turkceKucult(String(ad || "").replace(/^#/, "").trim());
+                return kucuk !== hedefAnahtar && (!oge || oge.id !== hedef.id);
+            });
+            this._yaz(DEPO_ANAHTARLARI.etiketler, guncelEtiketDeposu);
+
+            // 2. Haberlerdeki ilgili etiketi temizle
+            const haberler = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            let etkilenenHaberSayisi = 0;
+            const guncelHaberler = haberler.map((haber) => {
+                if (!haber || !Array.isArray(haber.etiketler)) return haber;
+                const filtrelenmis = haber.etiketler.filter((hamEt) => {
+                    const etAnahtar = turkceKucult(String(hamEt || "").replace(/^#/, "").trim());
+                    return etAnahtar !== hedefAnahtar;
+                });
+                if (filtrelenmis.length !== haber.etiketler.length) {
+                    etkilenenHaberSayisi += 1;
+                    return { ...haber, etiketler: filtrelenmis };
+                }
+                return haber;
+            });
+
+            if (etkilenenHaberSayisi > 0) {
+                this._yaz(DEPO_ANAHTARLARI.haberler, guncelHaberler);
+                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                    detail: { islem: "etiketSil", etiket: hedef.ad }
+                }));
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:etiketlerDegisti", {
+                detail: { islem: "sil", etiket: hedef.ad }
+            }));
+
+            return {
+                basarili: true,
+                etkilenenHaberSayisi,
+                mesaj: `"${hedef.ad}" etiketi silindi.`
+            };
         }
 
         // ==================== İLETİŞİM & BÜLTEN İŞLEMLERİ ====================
@@ -973,11 +1862,17 @@
         // ==================== YEDEKLEME / JSON DIŞA-İÇE AKTARMA ====================
 
         verileriDisaAktar() {
+            const kayitliEtiketler = this._oku(
+                DEPO_ANAHTARLARI.etiketler,
+                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
+            );
             return {
                 disaAktarimTarihi: new Date().toISOString(),
                 kategoriler: { surum: 1, veriler: this.kategorileriGetir() },
                 haberler: { surum: 1, veriler: this.tumHaberleriGetir(false) },
                 kullanicilar: { surum: 1, veriler: this.kullanicilariGetir() },
+                bildirimler: { surum: 1, veriler: this.tumBildirimleriGetir() },
+                etiketler: { surum: 1, veriler: Array.isArray(kayitliEtiketler) ? kayitliEtiketler : [] },
                 iletisimMesajlari: this.iletisimMesajlariniGetir(),
                 bultenAboneleri: this.bultenAboneleriniGetir()
             };
@@ -995,6 +1890,16 @@
             }
             if (paket.kullanicilar && Array.isArray(paket.kullanicilar.veriler)) {
                 this._yaz(DEPO_ANAHTARLARI.kullanicilar, paket.kullanicilar.veriler);
+            }
+            if (paket.bildirimler && Array.isArray(paket.bildirimler.veriler)) {
+                this._yaz(DEPO_ANAHTARLARI.bildirimler, paket.bildirimler.veriler);
+            } else if (Array.isArray(paket.bildirimler)) {
+                this._yaz(DEPO_ANAHTARLARI.bildirimler, paket.bildirimler);
+            }
+            if (paket.etiketler && Array.isArray(paket.etiketler.veriler)) {
+                this._yaz(DEPO_ANAHTARLARI.etiketler, paket.etiketler.veriler);
+            } else if (Array.isArray(paket.etiketler)) {
+                this._yaz(DEPO_ANAHTARLARI.etiketler, paket.etiketler);
             }
             if (Array.isArray(paket.iletisimMesajlari)) {
                 this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, paket.iletisimMesajlari);

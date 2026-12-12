@@ -805,3 +805,113 @@ body {
     border-color: #dc3545;
     color: #ffffff;
 }
+
+/* ==================== PROFİL DROPDOWN & BİLDİRİM ROZETİ ==================== */
+
+.ProfilDropdownKapsayici {
+    position: relative;
+}
+
+.ProfilDropdownBtn {
+    padding-right: 1rem !important;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ProfilDropdownBtn:hover,
+.ProfilDropdownBtn:focus,
+.ProfilDropdownBtn[aria-expanded="true"] {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+}
+
+/* Profil butonunun sağ üst köşesinde okunmamış bildirim sayacı rozeti */
+.BildirimRozetSayac {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #dc3545;
+    color: #ffffff;
+    border: 2px solid var(--header-ust);
+    box-shadow: 0 2px 6px rgba(220, 53, 69, 0.35);
+    z-index: 2;
+}
+
+.MobilOffcanvas .offcanvas-header {
+    overflow: visible;
+}
+
+.MobilOffcanvas .BildirimRozetSayac {
+    border-color: var(--offcanvas-bg);
+}
+
+.ProfilDropdownMenu {
+    background-color: var(--header-alt);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
+    padding: 0.45rem;
+    min-width: 235px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    z-index: 1060;
+}
+
+[data-bs-theme="dark"] .ProfilDropdownMenu {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.ProfilDropdownBaslik {
+    color: var(--metin-ana);
+    max-width: 245px;
+}
+
+.ProfilDropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--metin-ana);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+}
+
+.ProfilDropdownItem:hover,
+.ProfilDropdownItem:focus {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    padding-left: 1.05rem;
+}
+
+.ProfilDropdownAdminItem {
+    color: var(--vurgu-renk);
+}
+
+.ProfilDropdownAdminItem:hover,
+.ProfilDropdownAdminItem:focus {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.ProfilDropdownCikisItem:hover,
+.ProfilDropdownCikisItem:focus {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.BildirimMenuSayac {
+    background-color: #dc3545;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25em 0.55em;
+}
