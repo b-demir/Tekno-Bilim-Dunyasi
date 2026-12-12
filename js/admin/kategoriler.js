@@ -27,53 +27,51 @@
         modalEl.tabIndex = -1;
         modalEl.setAttribute("aria-hidden", "true");
         modalEl.innerHTML = `
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <form id="admin_kategori_form">
-                        <div class="modal-header">
-                            <h2 id="kategori_modal_baslik" class="modal-title h5 fw-bold mb-0">Yeni Kategori Ekle</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <form id="admin_kategori_form" class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="kategori_modal_baslik" class="modal-title h5 fw-bold mb-0">Yeni Kategori Ekle</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div>
+                            <label for="kat_form_ad" class="form-label small fw-bold">Kategori Adı</label>
+                            <input type="text" id="kat_form_ad" class="form-control AdminInput" required placeholder="Örn: Kuantum Bilgisayar">
                         </div>
-                        <div class="modal-body d-flex flex-column gap-3">
-                            <div>
-                                <label for="kat_form_ad" class="form-label small fw-bold">Kategori Adı</label>
-                                <input type="text" id="kat_form_ad" class="form-control AdminInput" required placeholder="Örn: Kuantum Bilgisayar">
-                            </div>
 
-                            <div>
-                                <label for="kat_form_aciklama" class="form-label small fw-bold">Açıklama</label>
-                                <textarea id="kat_form_aciklama" rows="2" class="form-control AdminInput" placeholder="Kısa kategori açıklaması..."></textarea>
-                            </div>
+                        <div>
+                            <label for="kat_form_aciklama" class="form-label small fw-bold">Açıklama</label>
+                            <textarea id="kat_form_aciklama" rows="2" class="form-control AdminInput" placeholder="Kısa kategori açıklaması..."></textarea>
+                        </div>
 
-                            <div class="row g-3">
-                                <div class="col-md-8">
-                                    <label for="kat_form_ikon_sec" class="form-label small fw-bold">İkon (Bootstrap Icons)</label>
-                                    <select id="kat_form_ikon_sec" class="form-select AdminInput mb-2">
-                                        ${HAZIR_IKONLAR.map((ik) => `<option value="${ik.sinif}">${ik.ad} (${ik.sinif})</option>`).join("")}
-                                    </select>
-                                    <input type="text" id="kat_form_ikon" class="form-control form-control-sm AdminInput" value="bi-tag" placeholder="bi-tag">
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="kat_form_sira" class="form-label small fw-bold">Sıra</label>
-                                    <input type="number" id="kat_form_sira" class="form-control AdminInput" min="1" value="1">
-                                </div>
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="kat_form_ikon_sec" class="form-label small fw-bold">İkon (Bootstrap Icons)</label>
+                                <select id="kat_form_ikon_sec" class="form-select AdminInput mb-2">
+                                    ${HAZIR_IKONLAR.map((ik) => `<option value="${ik.sinif}">${ik.ad} (${ik.sinif})</option>`).join("")}
+                                </select>
+                                <input type="text" id="kat_form_ikon" class="form-control form-control-sm AdminInput" value="bi-tag" placeholder="bi-tag">
                             </div>
-
-                            <div class="form-check pt-1">
-                                <input class="form-check-input" type="checkbox" id="kat_form_one_cikan">
-                                <label class="form-check-label small fw-semibold" for="kat_form_one_cikan">
-                                    Öne Çıkan Kategori (Üst menüde ve footer'da göster)
-                                </label>
+                            <div class="col-md-4">
+                                <label for="kat_form_sira" class="form-label small fw-bold">Sıra</label>
+                                <input type="number" id="kat_form_sira" class="form-control AdminInput" min="1" value="1">
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-sm rounded-pill px-3 AdminBtnIkincil" data-bs-dismiss="modal">İptal</button>
-                            <button type="submit" class="btn btn-sm rounded-pill px-4 fw-semibold AdminBtnBirincil">
-                                <i class="bi bi-check2 me-1"></i>Kaydet
-                            </button>
+
+                        <div class="form-check pt-1">
+                            <input class="form-check-input" type="checkbox" id="kat_form_one_cikan">
+                            <label class="form-check-label small fw-semibold" for="kat_form_one_cikan">
+                                Öne Çıkan Kategori (Üst menüde ve footer'da göster)
+                            </label>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AdminBtnIkincil" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-sm rounded-pill px-4 fw-semibold AdminBtnBirincil">
+                            <i class="bi bi-check2 me-1"></i>Kaydet
+                        </button>
+                    </div>
+                </form>
             </div>
         `;
 
@@ -257,7 +255,9 @@
                 tbody.appendChild(tr);
             } else {
                 gosterilecek.forEach((k) => {
-                    const bagliHaberSayisi = haberler.filter((h) => h.kategoriId === k.id).length;
+                    const bagliHaberSayisi = haberler.filter((h) =>
+                        global.AdminOrtak.haberKategoriIdleriniAl(h).includes(k.id)
+                    ).length;
                     const oneCikanMi = k.oneCikan === true || (k.oneCikan === undefined && k.navbarGoster === true);
 
                     const tr = document.createElement("tr");

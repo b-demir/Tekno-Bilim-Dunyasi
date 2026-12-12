@@ -1,0 +1,155 @@
+/* Yazar Paneli stilleri — açık/koyu tema değişkenlerini css/style.css'ten alır */
+
+.YazarAnaAlan {
+    background-color: var(--arka-plan);
+}
+
+.YazarKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+[data-bs-theme="dark"] .YazarKart {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.YazarBosIkon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.YazarAyirac {
+    border-color: var(--kenarlik) !important;
+    opacity: 1;
+}
+
+.YazarInput,
+.YazarInputIkon,
+.YazarDosyaBtn {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+}
+
+.YazarInput:focus {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 24%, transparent);
+}
+
+.YazarDosyaBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarEtiketKutu {
+    background-color: var(--arka-plan);
+    border: 1px solid var(--kenarlik);
+    border-radius: 14px;
+}
+
+#yazar_etiket_checkboxlari {
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Checkbox seçim pilleri */
+.YazarCheckboxCip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--kenarlik);
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.YazarCheckboxCip:hover {
+    border-color: var(--vurgu-renk);
+}
+
+.YazarCheckboxCip input[type="checkbox"] {
+    accent-color: var(--vurgu-renk);
+    cursor: pointer;
+}
+
+.YazarCheckboxCip.Secili {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarGorselOnizleme {
+    width: 112px;
+    height: 74px;
+    object-fit: cover;
+    border-color: var(--kenarlik) !important;
+}
+
+/* Liste ve filtreler */
+.YazarOzetCip {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.YazarFiltreBtn {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    font-weight: 600;
+}
+
+.YazarFiltreBtn:hover,
+.YazarFiltreBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarHaberSatir {
+    background-color: var(--header-alt);
+    border: 1px solid var(--kenarlik);
+    border-radius: 16px;
+    padding: 1.1rem;
+    transition: border-color 0.2s ease;
+}
+
+.YazarHaberSatir:hover {
+    border-color: var(--vurgu-renk);
+}
+
+.YazarHaberGorsel {
+    width: 150px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--kenarlik);
+    flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+    .YazarHaberGorsel {
+        width: 100%;
+        height: 180px;
+    }
+}

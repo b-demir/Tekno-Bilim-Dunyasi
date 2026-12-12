@@ -107,7 +107,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
 
         kategoriler.forEach((kat) => {
-            const adet = tumHaberler.filter((h) => h.kategoriId === kat.id).length;
+            const adet = tumHaberler.filter((h) => {
+                const idler = Array.isArray(h.kategoriIdler) && h.kategoriIdler.length > 0
+                    ? h.kategoriIdler
+                    : (h.kategoriId ? [h.kategoriId] : []);
+                return idler.includes(kat.id);
+            }).length;
             filtreButonlariAlan.appendChild(
                 kategoriButonuOlustur(kat.id, kat.ad, kat.ikon || "bi-tag", adet)
             );
@@ -186,14 +191,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         const overlay = document.createElement("div");
         overlay.className = "card-img-overlay d-flex flex-column justify-content-end KategoriKartOverlay";
 
-        // Üst meta satırı: kategori rozeti + tarih + okuma süresi
+        // Üst meta satırı: kategori rozetleri + tarih + okuma süresi
         const ustMeta = document.createElement("div");
         ustMeta.className = "d-flex flex-wrap align-items-center gap-2 mb-2";
 
-        const rozet = document.createElement("span");
-        rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
-        rozet.textContent = haber.kategoriAdi || "Genel";
-        ustMeta.appendChild(rozet);
+        const katAdlari = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+            ? haber.kategoriAdlari
+            : [haber.kategoriAdi || "Genel"];
+        katAdlari.forEach((katAd) => {
+            const rozet = document.createElement("span");
+            rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
+            rozet.textContent = katAd;
+            ustMeta.appendChild(rozet);
+        });
 
         const metaBilgi = document.createElement("span");
         metaBilgi.className = "small KategoriKartMeta";
@@ -278,13 +288,37 @@ document.addEventListener("DOMContentLoaded", async function () {
     function haberleriListele() {
         baslikVeBreadcrumbGuncelle();
 
-        const filtrelenmis = haberleriSirala(
-            window.VeriYoneticisi.haberleriFiltrele({
-                kategoriId: aktifKategori,
-                arama: aktifArama,
-                sadeceYayinda: true
-            })
-        );
+        const sorguKucuk = aktifArama.trim().toLocaleLowerCase("tr-TR");
+        const hamFiltreli = tumHaberler.filter((h) => {
+            if (aktifKategori !== "tumu") {
+                const katIdler = Array.isArray(h.kategoriIdler) && h.kategoriIdler.length > 0
+                    ? h.kategoriIdler
+                    : (h.kategoriId ? [h.kategoriId] : []);
+                const katAdlar = Array.isArray(h.kategoriAdlari) && h.kategoriAdlari.length > 0
+                    ? h.kategoriAdlari
+                    : (h.kategoriAdi ? [h.kategoriAdi] : []);
+                const aranan = aktifKategori.toLocaleLowerCase("tr-TR");
+                const eslesti = katIdler.some((id) => String(id).toLocaleLowerCase("tr-TR") === aranan) ||
+                    katAdlar.some((ad) => String(ad).toLocaleLowerCase("tr-TR") === aranan);
+                if (!eslesti) return false;
+            }
+            if (!sorguKucuk) return true;
+            const blokMetin = Array.isArray(h.icerikBloklari)
+                ? h.icerikBloklari.map((b) => [b.metin, b.baslik, ...(b.ogeler || [])].join(" ")).join(" ")
+                : "";
+            const aranacak = [
+                h.baslik,
+                h.ozet,
+                h.kategoriAdi,
+                ...(h.kategoriAdlari || []),
+                h.yazar && h.yazar.ad,
+                ...(h.etiketler || []),
+                blokMetin
+            ].join(" ").toLocaleLowerCase("tr-TR");
+            return aranacak.includes(sorguKucuk);
+        });
+
+        const filtrelenmis = haberleriSirala(hamFiltreli);
 
         const gosterilecekler = filtrelenmis.slice(0, gorunenSayi);
         const kalanSayi = Math.max(0, filtrelenmis.length - gosterilecekler.length);

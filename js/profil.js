@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const ozetEpostaEl = document.getElementById("profil_ozet_eposta");
     const ozetIlgiEl = document.getElementById("profil_ozet_ilgi");
     const ozetTarihEl = document.getElementById("profil_ozet_tarih");
+    const yazarLinkEl = document.getElementById("profil_yazar_link");
     const adminLinkEl = document.getElementById("profil_admin_link");
 
     const formEl = document.getElementById("profil_formu");
@@ -115,6 +116,14 @@ document.addEventListener("DOMContentLoaded", async function () {
                 engelBadge.className = "badge text-bg-danger";
                 engelBadge.textContent = "Engelli";
                 ozetRozetlerEl.appendChild(engelBadge);
+            }
+        }
+
+        if (yazarLinkEl) {
+            if (kullanici.yazarMi || kullanici.rol === "admin") {
+                yazarLinkEl.classList.remove("d-none");
+            } else {
+                yazarLinkEl.classList.add("d-none");
             }
         }
 

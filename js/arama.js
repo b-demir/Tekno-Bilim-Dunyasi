@@ -162,7 +162,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         filtreKategoriListesi.replaceChildren();
 
         kategoriler.forEach((kat) => {
-            const adet = tumHaberler.filter((h) => h.kategoriId === kat.id).length;
+            const adet = tumHaberler.filter((h) => {
+                const idler = Array.isArray(h.kategoriIdler) && h.kategoriIdler.length > 0
+                    ? h.kategoriIdler
+                    : (h.kategoriId ? [h.kategoriId] : []);
+                return idler.includes(kat.id);
+            }).length;
 
             const satir = document.createElement("div");
             satir.className = "form-check d-flex justify-content-between align-items-center";
@@ -273,7 +278,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (kelimeler.length === 0) return 0;
         const baslik = turkceKucult(haber.baslik);
         const ozet = turkceKucult(haber.ozet);
-        const kat = turkceKucult(haber.kategoriAdi);
+        const kat = turkceKucult(
+            Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+                ? haber.kategoriAdlari.join(" ")
+                : haber.kategoriAdi
+        );
         const yazar = turkceKucult(haber.yazar && haber.yazar.ad);
         const etiketler = turkceKucult((haber.etiketler || []).join(" "));
         const blokMetin = turkceKucult(
@@ -307,8 +316,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         for (const haber of tumHaberler) {
             // 1. Çoklu kategori filtresi
-            if (durum.kategoriler.size > 0 && !durum.kategoriler.has(haber.kategoriId)) {
-                continue;
+            if (durum.kategoriler.size > 0) {
+                const katIdler = Array.isArray(haber.kategoriIdler) && haber.kategoriIdler.length > 0
+                    ? haber.kategoriIdler
+                    : (haber.kategoriId ? [haber.kategoriId] : []);
+                if (!katIdler.some((id) => durum.kategoriler.has(id))) {
+                    continue;
+                }
             }
 
             // 2. Tarih filtresi
@@ -550,10 +564,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             const meta = document.createElement("div");
             meta.className = "d-flex flex-wrap align-items-center gap-2 mb-2";
 
-            const katRozet = document.createElement("span");
-            katRozet.className = "badge EditorRozet text-uppercase px-2 py-1";
-            katRozet.textContent = haber.kategoriAdi || "Genel";
-            meta.appendChild(katRozet);
+            const katAdlari = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+                ? haber.kategoriAdlari
+                : [haber.kategoriAdi || "Genel"];
+            katAdlari.forEach((katAd) => {
+                const katRozet = document.createElement("span");
+                katRozet.className = "badge EditorRozet text-uppercase px-2 py-1";
+                katRozet.textContent = katAd;
+                meta.appendChild(katRozet);
+            });
 
             const metaBilgi = document.createElement("span");
             metaBilgi.className = "small AramaGridMeta";
@@ -630,10 +649,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         const meta = document.createElement("div");
         meta.className = "d-flex flex-wrap align-items-center gap-3 small TabloMeta mb-2";
 
-        const katRozet = document.createElement("span");
-        katRozet.className = "badge EditorRozet text-uppercase px-2 py-1";
-        katRozet.textContent = haber.kategoriAdi || "Genel";
-        meta.appendChild(katRozet);
+        const katAdlariListe = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+            ? haber.kategoriAdlari
+            : [haber.kategoriAdi || "Genel"];
+        katAdlariListe.forEach((katAd) => {
+            const katRozet = document.createElement("span");
+            katRozet.className = "badge EditorRozet text-uppercase px-2 py-1";
+            katRozet.textContent = katAd;
+            meta.appendChild(katRozet);
+        });
 
         const tarihSpan = document.createElement("span");
         tarihSpan.innerHTML = `<i class="bi bi-clock me-1"></i>`;

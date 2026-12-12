@@ -102,11 +102,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         overlay.className = `card-img-overlay d-flex flex-column justify-content-end ${buyukMu ? "MansetOverlay" : "MansetOverlayKucuk"}`;
 
         const rozetKutu = document.createElement("div");
-        rozetKutu.className = buyukMu ? "mb-2" : "mb-1";
-        const rozet = document.createElement("span");
-        rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
-        rozet.textContent = haber.kategoriAdi || "Genel";
-        rozetKutu.appendChild(rozet);
+        rozetKutu.className = `${buyukMu ? "mb-2" : "mb-1"} d-flex flex-wrap gap-1`;
+        const katAdlari = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+            ? haber.kategoriAdlari
+            : [haber.kategoriAdi || "Genel"];
+        katAdlari.forEach((katAd) => {
+            const rozet = document.createElement("span");
+            rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
+            rozet.textContent = katAd;
+            rozetKutu.appendChild(rozet);
+        });
         overlay.appendChild(rozetKutu);
 
         const baslik = document.createElement(buyukMu ? "h2" : "h3");
@@ -205,9 +210,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             const metaDiv = document.createElement("div");
             metaDiv.className = "d-flex flex-wrap align-items-center gap-3 small TabloMeta mb-2";
 
-            const katBadge = document.createElement("span");
-            katBadge.className = "badge EditorRozet text-uppercase px-2 py-1";
-            katBadge.textContent = haber.kategoriAdi || "Genel";
+            const katAdlari = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+                ? haber.kategoriAdlari
+                : [haber.kategoriAdi || "Genel"];
+            katAdlari.forEach((katAd) => {
+                const katBadge = document.createElement("span");
+                katBadge.className = "badge EditorRozet text-uppercase px-2 py-1";
+                katBadge.textContent = katAd;
+                metaDiv.appendChild(katBadge);
+            });
 
             const tarihSpan = document.createElement("span");
             tarihSpan.innerHTML = `<i class="bi bi-clock me-1"></i>`;
@@ -217,7 +228,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             okunmaSpan.innerHTML = `<i class="bi bi-eye me-1"></i>`;
             okunmaSpan.appendChild(document.createTextNode(String(haber.goruntulenme || 0)));
 
-            metaDiv.appendChild(katBadge);
             metaDiv.appendChild(tarihSpan);
             metaDiv.appendChild(okunmaSpan);
 
@@ -307,11 +317,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                 overlay.className = "card-img-overlay d-flex flex-column justify-content-end EditorOverlay";
 
                 const rozetKutu = document.createElement("div");
-                rozetKutu.className = "mb-2";
-                const rozet = document.createElement("span");
-                rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
-                rozet.textContent = haber.kategoriAdi || "Genel";
-                rozetKutu.appendChild(rozet);
+                rozetKutu.className = "mb-2 d-flex flex-wrap gap-1";
+                const katAdlari = Array.isArray(haber.kategoriAdlari) && haber.kategoriAdlari.length > 0
+                    ? haber.kategoriAdlari
+                    : [haber.kategoriAdi || "Genel"];
+                katAdlari.forEach((katAd) => {
+                    const rozet = document.createElement("span");
+                    rozet.className = "badge EditorRozet text-uppercase px-2 py-1";
+                    rozet.textContent = katAd;
+                    rozetKutu.appendChild(rozet);
+                });
                 overlay.appendChild(rozetKutu);
 
                 const baslik = document.createElement("h3");
