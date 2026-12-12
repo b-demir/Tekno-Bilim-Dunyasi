@@ -158,57 +158,230 @@ function yukariCikButonunuHazirla() {
     });
 }
 
-// Kullanıcı rozetini (Admin / Yazar rozetleri) oluşturur
+// Giriş yapmış kullanıcı için profil dropdown menüsünü ve sağ üst bildirim rozetini oluşturur
 function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const elemanlar = [];
 
-    const rozet = document.createElement("span");
-    rozet.className = mobilMi
-        ? "btn btn-sm rounded-pill px-3 fw-bold KullaniciRozetButon d-inline-flex align-items-center gap-1"
-        : "btn btn-sm rounded-pill px-3 fw-semibold KullaniciRozetButon d-inline-flex align-items-center gap-2";
+    const okunmamisSayi = (window.VeriYoneticisi && typeof window.VeriYoneticisi.okunmamisBildirimSayisiGetir === "function")
+        ? window.VeriYoneticisi.okunmamisBildirimSayisiGetir(aktifKullanici.id)
+        : 0;
+    const rozetMetni = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
+
+    function mobilOffcanvasKapat() {
+        if (!mobilMi || typeof bootstrap === "undefined") return;
+        const offcanvasEl = document.getElementById("mobil_menu_offcanvas");
+        const inst = offcanvasEl ? bootstrap.Offcanvas.getInstance(offcanvasEl) : null;
+        if (inst) inst.hide();
+    }
+
+    const dropdownKapsayici = document.createElement("div");
+    dropdownKapsayici.className = "dropdown ProfilDropdownKapsayici";
+
+    const profilBtn = document.createElement("button");
+    profilBtn.type = "button";
+    profilBtn.className = mobilMi
+        ? "btn btn-sm rounded-pill px-3 fw-bold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-1"
+        : "btn btn-sm rounded-pill px-3 fw-semibold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-2";
+    profilBtn.setAttribute("data-bs-toggle", "dropdown");
+    profilBtn.setAttribute("data-bs-auto-close", "true");
+    profilBtn.setAttribute("aria-expanded", "false");
+    profilBtn.setAttribute("aria-label", "Profil menüsü");
 
     const ikon = document.createElement("i");
     ikon.className = "bi bi-person-circle";
-    rozet.appendChild(ikon);
+    ikon.setAttribute("aria-hidden", "true");
+    profilBtn.appendChild(ikon);
 
     const adSpan = document.createElement("span");
+    adSpan.className = "ProfilKullaniciAd";
     adSpan.textContent = aktifKullanici.adSoyad;
-    rozet.appendChild(adSpan);
+    profilBtn.appendChild(adSpan);
 
     if (aktifKullanici.rol === "admin") {
         const adminEtiket = document.createElement("span");
         adminEtiket.className = mobilMi ? "badge text-bg-warning text-dark ms-1" : "badge text-bg-warning text-dark";
         adminEtiket.textContent = "Admin";
-        rozet.appendChild(adminEtiket);
+        profilBtn.appendChild(adminEtiket);
     } else if (aktifKullanici.yazarMi) {
         const yazarEtiket = document.createElement("span");
         yazarEtiket.className = mobilMi ? "badge YazarRozet ms-1" : "badge YazarRozet";
         yazarEtiket.textContent = "Yazar";
-        rozet.appendChild(yazarEtiket);
+        profilBtn.appendChild(yazarEtiket);
     }
 
-    elemanlar.push(rozet);
+    // Profil butonunun sağ üst köşesinde okunmamış bildirim sayısını gösteren rozet (0 ise gizlenir)
+    const bildirimRozet = document.createElement("span");
+    bildirimRozet.className = "badge rounded-pill BildirimRozetSayac";
+    if (okunmamisSayi <= 0) {
+        bildirimRozet.classList.add("d-none");
+    } else {
+        bildirimRozet.textContent = rozetMetni;
+        bildirimRozet.title = `${okunmamisSayi} okunmamış bildirim`;
+    }
+    bildirimRozet.setAttribute("data-bildirim-rozet", "");
+    bildirimRozet.setAttribute("aria-label", "Okunmamış bildirim sayısı");
+    profilBtn.appendChild(bildirimRozet);
 
+    const menu = document.createElement("ul");
+    menu.className = mobilMi
+        ? "dropdown-menu dropdown-menu-start ProfilDropdownMenu"
+        : "dropdown-menu dropdown-menu-end ProfilDropdownMenu";
+
+    // Kullanıcı bilgi özeti
+    const baslikLi = document.createElement("li");
+    baslikLi.className = "ProfilDropdownBaslik px-3 py-2";
+    const baslikAd = document.createElement("div");
+    baslikAd.className = "fw-bold small text-truncate";
+    baslikAd.textContent = aktifKullanici.adSoyad;
+    const baslikAlt = document.createElement("div");
+    baslikAlt.className = "small opacity-75 text-truncate";
+    baslikAlt.textContent = `@${aktifKullanici.kullaniciAdi || "uye"} • ${aktifKullanici.eposta || ""}`;
+    baslikLi.appendChild(baslikAd);
+    baslikLi.appendChild(baslikAlt);
+    menu.appendChild(baslikLi);
+
+    const ustAyracLi = document.createElement("li");
+    ustAyracLi.innerHTML = '<hr class="dropdown-divider SayfalarDropdownAyrac">';
+    menu.appendChild(ustAyracLi);
+
+    // 1. Profil bağlantısı
+    const profilLi = document.createElement("li");
+    const profilLink = document.createElement("a");
+    profilLink.className = "dropdown-item ProfilDropdownItem";
+    profilLink.href = "pages/profil.html";
+    const profilIkon = document.createElement("i");
+    profilIkon.className = "bi bi-person-gear";
+    profilIkon.setAttribute("aria-hidden", "true");
+    const profilMetin = document.createElement("span");
+    profilMetin.textContent = "Profil";
+    profilLink.appendChild(profilIkon);
+    profilLink.appendChild(profilMetin);
+    profilLink.addEventListener("click", mobilOffcanvasKapat);
+    profilLi.appendChild(profilLink);
+    menu.appendChild(profilLi);
+
+    // 2. Bildirimler bağlantısı (+ okunmamış sayacı)
+    const bildirimLi = document.createElement("li");
+    const bildirimLink = document.createElement("a");
+    bildirimLink.className = "dropdown-item ProfilDropdownItem d-flex align-items-center justify-content-between gap-3";
+    bildirimLink.href = "pages/bildirimler.html";
+
+    const bildirimSol = document.createElement("span");
+    bildirimSol.className = "d-inline-flex align-items-center gap-2";
+    const bildirimIkon = document.createElement("i");
+    bildirimIkon.className = "bi bi-bell";
+    bildirimIkon.setAttribute("aria-hidden", "true");
+    const bildirimMetin = document.createElement("span");
+    bildirimMetin.textContent = "Bildirimler";
+    bildirimSol.appendChild(bildirimIkon);
+    bildirimSol.appendChild(bildirimMetin);
+
+    const menuSayac = document.createElement("span");
+    menuSayac.className = "badge rounded-pill BildirimMenuSayac";
+    if (okunmamisSayi <= 0) {
+        menuSayac.classList.add("d-none");
+    } else {
+        menuSayac.textContent = rozetMetni;
+    }
+    menuSayac.setAttribute("data-bildirim-menu-sayac", "");
+
+    bildirimLink.appendChild(bildirimSol);
+    bildirimLink.appendChild(menuSayac);
+    bildirimLink.addEventListener("click", mobilOffcanvasKapat);
+    bildirimLi.appendChild(bildirimLink);
+    menu.appendChild(bildirimLi);
+
+    // 3. Admin ise ek olarak Admin Paneli kısayolu
+    if (aktifKullanici.rol === "admin") {
+        const adminLi = document.createElement("li");
+        const adminLink = document.createElement("a");
+        adminLink.className = "dropdown-item ProfilDropdownItem ProfilDropdownAdminItem";
+        adminLink.href = "admin/index.html";
+        const adminIkon = document.createElement("i");
+        adminIkon.className = "bi bi-shield-lock";
+        adminIkon.setAttribute("aria-hidden", "true");
+        const adminMetin = document.createElement("span");
+        adminMetin.textContent = "Admin Paneli";
+        adminLink.appendChild(adminIkon);
+        adminLink.appendChild(adminMetin);
+        adminLink.addEventListener("click", mobilOffcanvasKapat);
+        adminLi.appendChild(adminLink);
+        menu.appendChild(adminLi);
+    }
+
+    const altAyracLi = document.createElement("li");
+    altAyracLi.innerHTML = '<hr class="dropdown-divider SayfalarDropdownAyrac">';
+    menu.appendChild(altAyracLi);
+
+    // 4. Çıkış butonu
+    const cikisLi = document.createElement("li");
     const cikisBtn = document.createElement("button");
     cikisBtn.type = "button";
-    cikisBtn.className = mobilMi
-        ? "btn btn-sm rounded-pill px-3 fw-bold CikisButonu"
-        : "btn btn-sm rounded-pill px-3 fw-semibold CikisButonu";
-    cikisBtn.textContent = "ÇIKIŞ";
-    cikisBtn.addEventListener("click", cikisIsleminiYap);
-    elemanlar.push(cikisBtn);
+    cikisBtn.className = "dropdown-item ProfilDropdownItem ProfilDropdownCikisItem";
+    const cikisIkon = document.createElement("i");
+    cikisIkon.className = "bi bi-box-arrow-right";
+    cikisIkon.setAttribute("aria-hidden", "true");
+    const cikisMetin = document.createElement("span");
+    cikisMetin.textContent = "Çıkış";
+    cikisBtn.appendChild(cikisIkon);
+    cikisBtn.appendChild(cikisMetin);
+    cikisBtn.addEventListener("click", () => {
+        mobilOffcanvasKapat();
+        cikisIsleminiYap();
+    });
+    cikisLi.appendChild(cikisBtn);
+    menu.appendChild(cikisLi);
+
+    dropdownKapsayici.appendChild(profilBtn);
+    dropdownKapsayici.appendChild(menu);
+    elemanlar.push(dropdownKapsayici);
 
     return elemanlar;
 }
 
-// Tüm sayfalarda üst çubukta ve mobil menüde oturum butonlarını (Giriş/Kayıt veya Kullanıcı Adı/Çıkış) günceller
+// Profil butonunun sağ üst köşesindeki ve menü içindeki okunmamış bildirim rozetini anlık günceller
+function bildirimRozetiniGuncelle() {
+    const aktifKullanici = window.VeriYoneticisi
+        ? window.VeriYoneticisi.aktifKullaniciyiGetir()
+        : null;
+
+    const okunmamisSayi = (aktifKullanici && window.VeriYoneticisi && typeof window.VeriYoneticisi.okunmamisBildirimSayisiGetir === "function")
+        ? window.VeriYoneticisi.okunmamisBildirimSayisiGetir(aktifKullanici.id)
+        : 0;
+
+    const metin = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
+
+    document.querySelectorAll("[data-bildirim-rozet], [data-bildirim-menu-sayac]").forEach((rozet) => {
+        if (okunmamisSayi > 0) {
+            rozet.textContent = metin;
+            rozet.classList.remove("d-none");
+            rozet.setAttribute("title", `${okunmamisSayi} okunmamış bildirim`);
+        } else {
+            rozet.textContent = "";
+            rozet.classList.add("d-none");
+            rozet.removeAttribute("title");
+        }
+    });
+}
+
+// Tüm sayfalarda üst çubukta ve mobil menüde oturum butonlarını (Giriş/Kayıt veya Profil Dropdown) günceller
 function oturumArayuzunuGuncelle() {
     const masaustuAlan = document.getElementById("masaustu_oturum_alani");
     const mobilAlan = document.getElementById("mobil_oturum_alani");
 
-    const aktifKullanici = window.VeriYoneticisi
+    let aktifKullanici = window.VeriYoneticisi
         ? window.VeriYoneticisi.aktifKullaniciyiGetir()
         : null;
+
+    if (aktifKullanici && window.VeriYoneticisi) {
+        const guncelKayit = typeof window.VeriYoneticisi.kullaniciGetir === "function"
+            ? window.VeriYoneticisi.kullaniciGetir(aktifKullanici.id)
+            : null;
+        if ((guncelKayit && guncelKayit.engelliMi) || aktifKullanici.engelliMi) {
+            window.VeriYoneticisi.cikisYap();
+            aktifKullanici = null;
+        }
+    }
 
     if (masaustuAlan) {
         masaustuAlan.replaceChildren();
@@ -257,7 +430,12 @@ function oturumArayuzunuGuncelle() {
         }
         mobilAlan.appendChild(kapsayici);
     }
+
+    bildirimRozetiniGuncelle();
 }
+
+window.bildirimRozetiniGuncelle = bildirimRozetiniGuncelle;
+window.oturumArayuzunuGuncelle = oturumArayuzunuGuncelle;
 
 function cikisIsleminiYap() {
     if (window.VeriYoneticisi) {
@@ -430,6 +608,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.addEventListener("tbd:kategorilerDegisti", oneCikanKategorileriDoldur);
     window.addEventListener("tbd:kullanicilarDegisti", oturumArayuzunuGuncelle);
+    window.addEventListener("tbd:bildirimlerDegisti", bildirimRozetiniGuncelle);
+    document.addEventListener("tbd:oturumDegisti", oturumArayuzunuGuncelle);
+
+    window.addEventListener("storage", function (olay) {
+        if (!olay) return;
+        if (olay.key === "tbd_bildirimler") {
+            bildirimRozetiniGuncelle();
+        } else if (olay.key === "tbd_aktif_kullanici" || olay.key === "tbd_kullanicilar") {
+            oturumArayuzunuGuncelle();
+        } else if (olay.key === "tbd_kategoriler") {
+            oneCikanKategorileriDoldur();
+        }
+    });
 
     if (window.VeriYoneticisi) {
         window.VeriYoneticisi.hazirla().then(() => {

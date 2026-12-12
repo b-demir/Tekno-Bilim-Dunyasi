@@ -87,7 +87,7 @@ window.TBD_VARSAYILAN_VERILER = {
   ]
 },
   kullanicilar: {
-  "surum": 3,
+  "surum": 4,
   "veriler": [
     {
       "id": "kullanici-admin",
@@ -97,6 +97,7 @@ window.TBD_VARSAYILAN_VERILER = {
       "sifre": "admin123",
       "rol": "admin",
       "yazarMi": true,
+      "engelliMi": false,
       "basHarf": "BDC",
       "ilgiAlani": "yapay-zeka",
       "kayitTarihi": "2026-10-01"
@@ -109,6 +110,7 @@ window.TBD_VARSAYILAN_VERILER = {
       "sifre": "123456",
       "rol": "uye",
       "yazarMi": true,
+      "engelliMi": false,
       "basHarf": "KO",
       "ilgiAlani": "uzay",
       "kayitTarihi": "2026-11-10"
@@ -121,6 +123,7 @@ window.TBD_VARSAYILAN_VERILER = {
       "sifre": "123456",
       "rol": "uye",
       "yazarMi": true,
+      "engelliMi": false,
       "basHarf": "MÖ",
       "ilgiAlani": "donanim",
       "kayitTarihi": "2026-10-15"
@@ -133,6 +136,7 @@ window.TBD_VARSAYILAN_VERILER = {
       "sifre": "123456",
       "rol": "uye",
       "yazarMi": true,
+      "engelliMi": false,
       "basHarf": "FU",
       "ilgiAlani": "yazilim",
       "kayitTarihi": "2026-10-22"
@@ -145,6 +149,7 @@ window.TBD_VARSAYILAN_VERILER = {
       "sifre": "123456",
       "rol": "uye",
       "yazarMi": true,
+      "engelliMi": false,
       "basHarf": "ÜÇ",
       "ilgiAlani": "guvenlik",
       "kayitTarihi": "2026-11-02"
@@ -152,7 +157,7 @@ window.TBD_VARSAYILAN_VERILER = {
   ]
 },
   haberler: {
-    "surum":  3,
+    "surum":  4,
     "veriler":  [
                     {
                         "id":  "haber-001",
@@ -12715,7 +12720,468 @@ window.TBD_VARSAYILAN_VERILER = {
                                              "metin":  "Yazılım kategorisindeki bu özet gerçekten çok net ve bilgilendirici olmuş."
                                          }
                                      ]
+                    },
+                    {
+                        "id": "haber-onay-001",
+                        "slug": "acik-kaynak-yapay-zeka-ajanlarinda-guvenlik-denetimi",
+                        "baslik": "Açık Kaynak Yapay Zeka Ajanlarında Güvenlik Denetimi Standartları",
+                        "ozet": "Araştırmacılar, otonom araç çağıran açık kaynaklı dil modellerinin izin sınırlarını doğrulayan yeni bir test paketi yayınladı.",
+                        "kategoriId": "yapay-zeka",
+                        "kategoriAdi": "Yapay Zeka",
+                        "yazar": {
+                            "id": "kullanici-uye-4",
+                            "ad": "Üzeyir Çavuşoğlu",
+                            "basHarf": "ÜÇ"
+                        },
+                        "yayinTarihi": "2026-12-12",
+                        "yayinTarihiMetin": "12 Aralık 2026",
+                        "goreceliTarih": "Onay bekliyor",
+                        "okumaSuresi": "4 dk okuma",
+                        "goruntulenme": 0,
+                        "durum": "onay_bekliyor",
+                        "revizeMesaji": "",
+                        "yerlesim": {
+                            "manset": false,
+                            "mansetOncelik": 99,
+                            "editorSecimi": false,
+                            "sonYazilar": true
+                        },
+                        "kapakGorsel": {
+                            "kaynakTipi": "yerel",
+                            "deger": "img/teknoloji_resim1.jpg",
+                            "alt": "Açık kaynak yapay zeka ajanları güvenlik analizi",
+                            "aciklama": "Ajan tabanlı sistemlerde izin ve güvenlik doğrulama mimarisi."
+                        },
+                        "etiketler": [
+                            "YapayZeka",
+                            "AçıkKaynak",
+                            "Araştırma"
+                        ],
+                        "icerikBloklari": [
+                            {
+                                "tip": "paragraf",
+                                "metin": "Otonom yazılım geliştirme ve veri analizi görevlerinde kullanılan yapay zeka ajanları, dosya sistemine ve harici araçlara doğrudan erişim gerektirdiğinden yeni nesil güvenlik doğrulama yöntemlerine ihtiyaç duyuyor."
+                            },
+                            {
+                                "tip": "alt_baslik",
+                                "metin": "Sandbox ve Yetki Sınırları"
+                            },
+                            {
+                                "tip": "paragraf",
+                                "metin": "Yeni yayınlanan açık kaynaklı denetim paketi, ajanların beklenmeyen komut enjeksiyonlarına karşı davranışlarını 240 farklı senaryo üzerinden ölçüyor."
+                            }
+                        ],
+                        "yorumlar": []
+                    },
+                    {
+                        "id": "haber-onay-002",
+                        "slug": "yeni-nesil-kizilotesi-teleskopla-otegezegen-atmosferi",
+                        "baslik": "Yeni Nesil Kızılötesi Teleskopla Ötegezegen Atmosferinde Su İzi",
+                        "ozet": "Yüksek çözünürlüklü spektrometre verileri, Dünya benzeri yörüngedeki bir ötegezegende kararlı su buharı katmanına işaret ediyor.",
+                        "kategoriId": "uzay",
+                        "kategoriAdi": "Uzay",
+                        "yazar": {
+                            "id": "kullanici-uye-1",
+                            "ad": "Kaan Öz",
+                            "basHarf": "KO"
+                        },
+                        "yayinTarihi": "2026-12-11",
+                        "yayinTarihiMetin": "11 Aralık 2026",
+                        "goreceliTarih": "Onay bekliyor",
+                        "okumaSuresi": "5 dk okuma",
+                        "goruntulenme": 0,
+                        "durum": "onay_bekliyor",
+                        "revizeMesaji": "",
+                        "yerlesim": {
+                            "manset": false,
+                            "mansetOncelik": 99,
+                            "editorSecimi": false,
+                            "sonYazilar": true
+                        },
+                        "kapakGorsel": {
+                            "kaynakTipi": "yerel",
+                            "deger": "img/uzay_resim1.jpg",
+                            "alt": "Derin uzay teleskopu gözlem görseli",
+                            "aciklama": "Kızılötesi tayf ölçümüyle atmosfer bileşenleri analiz edildi."
+                        },
+                        "etiketler": [
+                            "Uzay",
+                            "Teleskop",
+                            "Astronomi"
+                        ],
+                        "icerikBloklari": [
+                            {
+                                "tip": "paragraf",
+                                "metin": "Astrofizik ekibi, 110 ışık yılı uzaklıktaki bir kırmızı cüce yıldızın yaşanabilir kuşağında yer alan gezegenin geçiş tayfını inceledi."
+                            },
+                            {
+                                "tip": "bilgi_kutusu",
+                                "stil": "info",
+                                "baslik": "Gözlem Özeti",
+                                "metin": "Ölçümlerde su buharı ve metan izlerinin birlikte görülmesi, sonraki gözlem dönemi için öncelikli hedef listesine alınmasını sağladı."
+                            }
+                        ],
+                        "yorumlar": []
+                    },
+                    {
+                        "id": "haber-onay-003",
+                        "slug": "fotonik-ara-baglantili-hibrit-islemci-mimarisi",
+                        "baslik": "Fotonik Ara Bağlantılı Hibrit İşlemci Mimarisi Güç Tüketimini Yarıya İndirdi",
+                        "ozet": "Bakır veri yolları yerine optik dalga kılavuzları kullanan yeni prototip çip, veri merkezi içi gecikmeyi rekor seviyeye düşürdü.",
+                        "kategoriId": "donanim",
+                        "kategoriAdi": "Donanım",
+                        "yazar": {
+                            "id": "kullanici-uye-2",
+                            "ad": "Muhammed Özbek",
+                            "basHarf": "MÖ"
+                        },
+                        "yayinTarihi": "2026-12-10",
+                        "yayinTarihiMetin": "10 Aralık 2026",
+                        "goreceliTarih": "Onay bekliyor",
+                        "okumaSuresi": "4 dk okuma",
+                        "goruntulenme": 0,
+                        "durum": "onay_bekliyor",
+                        "revizeMesaji": "",
+                        "yerlesim": {
+                            "manset": false,
+                            "mansetOncelik": 99,
+                            "editorSecimi": false,
+                            "sonYazilar": true
+                        },
+                        "kapakGorsel": {
+                            "kaynakTipi": "yerel",
+                            "deger": "img/chip_resim1.jpg",
+                            "alt": "Fotonik ara bağlantılı işlemci yongası",
+                            "aciklama": "Silikon fotonik entegrasyonu yüksek bant genişliği sunuyor."
+                        },
+                        "etiketler": [
+                            "Donanım",
+                            "Fotonik",
+                            "Çip"
+                        ],
+                        "icerikBloklari": [
+                            {
+                                "tip": "paragraf",
+                                "metin": "Yüksek yoğunluklu yapay zeka kümelerinde en büyük enerji kaybı çipler arası veri aktarımında yaşanıyor. Silikon fotonik tabanlı yeni ara bağlantı katmanı bu kaybı yüzde 52 oranında azalttı."
+                            }
+                        ],
+                        "yorumlar": []
+                    },
+                    {
+                        "id": "haber-onay-004",
+                        "slug": "tarayici-tabanli-webassembly-motorlarinda-sifir-kopya-bellek",
+                        "baslik": "Tarayıcı Tabanlı WebAssembly Motorlarında Sıfır Kopya Bellek Paylaşımı",
+                        "ozet": "Modern tarayıcı standartları, istemci tarafında çalışan bilimsel simülasyonların bellek aktarım maliyetini ortadan kaldırıyor.",
+                        "kategoriId": "yazilim",
+                        "kategoriAdi": "Yazılım",
+                        "yazar": {
+                            "id": "kullanici-uye-3",
+                            "ad": "Furkan Uğurlu",
+                            "basHarf": "FU"
+                        },
+                        "yayinTarihi": "2026-12-09",
+                        "yayinTarihiMetin": "9 Aralık 2026",
+                        "goreceliTarih": "Onay bekliyor",
+                        "okumaSuresi": "3 dk okuma",
+                        "goruntulenme": 0,
+                        "durum": "onay_bekliyor",
+                        "revizeMesaji": "",
+                        "yerlesim": {
+                            "manset": false,
+                            "mansetOncelik": 99,
+                            "editorSecimi": false,
+                            "sonYazilar": true
+                        },
+                        "kapakGorsel": {
+                            "kaynakTipi": "yerel",
+                            "deger": "img/kod_resim1.jpg",
+                            "alt": "Modern web yazılım geliştirme ve WebAssembly kodu",
+                            "aciklama": "İstemci tarafında yüksek performanslı bellek yönetimi."
+                        },
+                        "etiketler": [
+                            "Yazılım",
+                            "WebGeliştirme",
+                            "Güvenlik"
+                        ],
+                        "icerikBloklari": [
+                            {
+                                "tip": "paragraf",
+                                "metin": "WebGPU ve WebAssembly iş parçacıkları arasında tampon belleklerin kopyalanmadan paylaşılabilmesi, tarayıcı içi veri görselleştirme araçlarını masaüstü hızına yaklaştırıyor."
+                            }
+                        ],
+                        "yorumlar": []
                     }
                 ]
-}
+},
+  bildirimler: {
+    "surum": 2,
+    "veriler": [
+      {
+        "id": "bildirim-seed-admin-1",
+        "kullaniciId": "kullanici-admin",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+        "ozet": "Yeni haber yayınlandı — okumak için tıklayın.",
+        "mesaj": "Yeni haber yayınlandı — okumak için tıklayın.",
+        "kategoriAdi": "Yapay Zeka",
+        "haberId": "haber-001",
+        "haberSlug": "kuantum-destekli-yapay-zeka-modelleri",
+        "gorsel": "img/teknoloji_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-001",
+        "tarih": "2026-12-12",
+        "tarihMetin": "12 Aralık 2026",
+        "goreceliTarih": "1 saat önce",
+        "olusturmaZamani": "2026-12-12T06:00:00.000Z",
+        "_olusturmaMs": 1797055200000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-admin-2",
+        "kullaniciId": "kullanici-admin",
+        "tur": "yazar_atama",
+        "tip": "yazar_atandi",
+        "baslik": "Yazar olarak atandınız",
+        "ozet": "Editör ve yazar yetkiniz aktif durumdadır. Profilinizden bilgilerinizi düzenleyebilirsiniz.",
+        "mesaj": "Editör ve yazar yetkiniz aktif durumdadır. Profilinizden bilgilerinizi düzenleyebilirsiniz.",
+        "kategoriAdi": "Yazarlık",
+        "haberId": null,
+        "haberSlug": "",
+        "gorsel": null,
+        "yazar": { "ad": "Site Yönetimi", "basHarf": "SY" },
+        "hedefUrl": "pages/profil.html",
+        "tarih": "2026-12-11",
+        "tarihMetin": "11 Aralık 2026",
+        "goreceliTarih": "1 gün önce",
+        "olusturmaZamani": "2026-12-11T12:00:00.000Z",
+        "_olusturmaMs": 1796990400000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-admin-3",
+        "kullaniciId": "kullanici-admin",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "İstemci Tarafı Depolama (localStorage ve IndexedDB) Sınırları ve Verimli Kullanımı",
+        "ozet": "Yazılım kategorisindeki bu haberi daha önce görüntülediniz.",
+        "mesaj": "Yazılım kategorisindeki bu haberi daha önce görüntülediniz.",
+        "kategoriAdi": "Yazılım",
+        "haberId": "haber-oto-176",
+        "haberSlug": "istemci-tarafi-depolama-localstorage-ve-indexeddb-sinirlari-ve-verimli-kullanimi",
+        "gorsel": "img/kod_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-oto-176",
+        "tarih": "2026-12-10",
+        "tarihMetin": "10 Aralık 2026",
+        "goreceliTarih": "2 gün önce",
+        "olusturmaZamani": "2026-12-10T10:00:00.000Z",
+        "_olusturmaMs": 1796896800000,
+        "okundu": true
+      },
+      {
+        "id": "bildirim-seed-uye1-1",
+        "kullaniciId": "kullanici-uye-1",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+        "ozet": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "mesaj": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "kategoriAdi": "Yapay Zeka",
+        "haberId": "haber-001",
+        "haberSlug": "kuantum-destekli-yapay-zeka-modelleri",
+        "gorsel": "img/teknoloji_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-001",
+        "tarih": "2026-12-12",
+        "tarihMetin": "12 Aralık 2026",
+        "goreceliTarih": "1 saat önce",
+        "olusturmaZamani": "2026-12-12T06:00:00.000Z",
+        "_olusturmaMs": 1797055200000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye1-2",
+        "kullaniciId": "kullanici-uye-1",
+        "tur": "yazar_atama",
+        "tip": "yazar_atandi",
+        "baslik": "Yazar olarak atandınız",
+        "ozet": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "mesaj": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "kategoriAdi": "Yazarlık",
+        "haberId": null,
+        "haberSlug": "",
+        "gorsel": null,
+        "yazar": { "ad": "Site Yönetimi", "basHarf": "SY" },
+        "hedefUrl": "pages/profil.html",
+        "tarih": "2026-12-11",
+        "tarihMetin": "11 Aralık 2026",
+        "goreceliTarih": "1 gün önce",
+        "olusturmaZamani": "2026-12-11T11:30:00.000Z",
+        "_olusturmaMs": 1796988600000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye1-3",
+        "kullaniciId": "kullanici-uye-1",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "İstemci Tarafı Depolama (localStorage ve IndexedDB) Sınırları ve Verimli Kullanımı",
+        "ozet": "Yazılım kategorisinde yeni bir teknik analiz yayınlandı.",
+        "mesaj": "Yazılım kategorisinde yeni bir teknik analiz yayınlandı.",
+        "kategoriAdi": "Yazılım",
+        "haberId": "haber-oto-176",
+        "haberSlug": "istemci-tarafi-depolama-localstorage-ve-indexeddb-sinirlari-ve-verimli-kullanimi",
+        "gorsel": "img/kod_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-oto-176",
+        "tarih": "2026-12-10",
+        "tarihMetin": "10 Aralık 2026",
+        "goreceliTarih": "2 gün önce",
+        "olusturmaZamani": "2026-12-10T09:15:00.000Z",
+        "_olusturmaMs": 1796894100000,
+        "okundu": true
+      },
+      {
+        "id": "bildirim-seed-uye2-1",
+        "kullaniciId": "kullanici-uye-2",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+        "ozet": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "mesaj": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "kategoriAdi": "Yapay Zeka",
+        "haberId": "haber-001",
+        "haberSlug": "kuantum-destekli-yapay-zeka-modelleri",
+        "gorsel": "img/teknoloji_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-001",
+        "tarih": "2026-12-12",
+        "tarihMetin": "12 Aralık 2026",
+        "goreceliTarih": "1 saat önce",
+        "olusturmaZamani": "2026-12-12T06:00:00.000Z",
+        "_olusturmaMs": 1797055200000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye2-2",
+        "kullaniciId": "kullanici-uye-2",
+        "tur": "yazar_atama",
+        "tip": "yazar_atandi",
+        "baslik": "Yazar olarak atandınız",
+        "ozet": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "mesaj": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "kategoriAdi": "Yazarlık",
+        "haberId": null,
+        "haberSlug": "",
+        "gorsel": null,
+        "yazar": { "ad": "Site Yönetimi", "basHarf": "SY" },
+        "hedefUrl": "pages/profil.html",
+        "tarih": "2026-12-11",
+        "tarihMetin": "11 Aralık 2026",
+        "goreceliTarih": "1 gün önce",
+        "olusturmaZamani": "2026-12-11T11:30:00.000Z",
+        "_olusturmaMs": 1796988600000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye3-1",
+        "kullaniciId": "kullanici-uye-3",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+        "ozet": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "mesaj": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "kategoriAdi": "Yapay Zeka",
+        "haberId": "haber-001",
+        "haberSlug": "kuantum-destekli-yapay-zeka-modelleri",
+        "gorsel": "img/teknoloji_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-001",
+        "tarih": "2026-12-12",
+        "tarihMetin": "12 Aralık 2026",
+        "goreceliTarih": "1 saat önce",
+        "olusturmaZamani": "2026-12-12T06:00:00.000Z",
+        "_olusturmaMs": 1797055200000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye3-2",
+        "kullaniciId": "kullanici-uye-3",
+        "tur": "yazar_atama",
+        "tip": "yazar_atandi",
+        "baslik": "Yazar olarak atandınız",
+        "ozet": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "mesaj": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "kategoriAdi": "Yazarlık",
+        "haberId": null,
+        "haberSlug": "",
+        "gorsel": null,
+        "yazar": { "ad": "Site Yönetimi", "basHarf": "SY" },
+        "hedefUrl": "pages/profil.html",
+        "tarih": "2026-12-11",
+        "tarihMetin": "11 Aralık 2026",
+        "goreceliTarih": "1 gün önce",
+        "olusturmaZamani": "2026-12-11T11:30:00.000Z",
+        "_olusturmaMs": 1796988600000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye4-1",
+        "kullaniciId": "kullanici-uye-4",
+        "tur": "okunmamis_haber",
+        "tip": "yeni_haber",
+        "baslik": "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+        "ozet": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "mesaj": "Okunmamış yeni haber: Yapay Zeka kategorisinde yayında.",
+        "kategoriAdi": "Yapay Zeka",
+        "haberId": "haber-001",
+        "haberSlug": "kuantum-destekli-yapay-zeka-modelleri",
+        "gorsel": "img/teknoloji_resim1.jpg",
+        "yazar": { "ad": "Buğra Demir Cihangir", "basHarf": "BDC" },
+        "hedefUrl": "pages/haber-detay.html?id=haber-001",
+        "tarih": "2026-12-12",
+        "tarihMetin": "12 Aralık 2026",
+        "goreceliTarih": "1 saat önce",
+        "olusturmaZamani": "2026-12-12T06:00:00.000Z",
+        "_olusturmaMs": 1797055200000,
+        "okundu": false
+      },
+      {
+        "id": "bildirim-seed-uye4-2",
+        "kullaniciId": "kullanici-uye-4",
+        "tur": "yazar_atama",
+        "tip": "yazar_atandi",
+        "baslik": "Yazar olarak atandınız",
+        "ozet": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "mesaj": "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
+        "kategoriAdi": "Yazarlık",
+        "haberId": null,
+        "haberSlug": "",
+        "gorsel": null,
+        "yazar": { "ad": "Site Yönetimi", "basHarf": "SY" },
+        "hedefUrl": "pages/profil.html",
+        "tarih": "2026-12-11",
+        "tarihMetin": "11 Aralık 2026",
+        "goreceliTarih": "1 gün önce",
+        "olusturmaZamani": "2026-12-11T11:30:00.000Z",
+        "_olusturmaMs": 1796988600000,
+        "okundu": false
+      }
+    ]
+  },
+  etiketler: {
+    "surum": 1,
+    "veriler": [
+      { "id": "yapayzeka", "ad": "YapayZeka" },
+      { "id": "kuantum", "ad": "Kuantum" },
+      { "id": "uzay", "ad": "Uzay" },
+      { "id": "biyoteknoloji", "ad": "Biyoteknoloji" },
+      { "id": "donanim", "ad": "Donanım" },
+      { "id": "yazilim", "ad": "Yazılım" },
+      { "id": "siberguvenlik", "ad": "SiberGüvenlik" },
+      { "id": "robotik", "ad": "Robotik" },
+      { "id": "enerji", "ad": "Enerji" }
+    ]
+  }
 };
