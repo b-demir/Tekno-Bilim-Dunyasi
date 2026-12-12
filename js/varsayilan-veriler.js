@@ -86,6 +86,7 @@ window.TBD_VARSAYILAN_VERILER = {
     }
   ]
 },
+  // Başlangıç kullanıcı hesapları (engelliMi: admin tarafından giriş engeli kontrolü için)
   kullanicilar: {
   "surum": 4,
   "veriler": [
@@ -12721,6 +12722,7 @@ window.TBD_VARSAYILAN_VERILER = {
                                          }
                                      ]
                     },
+                    // Onay bekleyen örnek haberler (normal sayfalarda gizlenir, admin onay kuyruğunda listelenir)
                     {
                         "id": "haber-onay-001",
                         "slug": "acik-kaynak-yapay-zeka-ajanlarinda-guvenlik-denetimi",
@@ -12913,6 +12915,7 @@ window.TBD_VARSAYILAN_VERILER = {
                     }
                 ]
 },
+  // Başlangıç bildirim kayıtları (test için okunmamış haber ve yazar atama örnekleri içerir)
   bildirimler: {
     "surum": 2,
     "veriler": [
@@ -13170,6 +13173,7 @@ window.TBD_VARSAYILAN_VERILER = {
       }
     ]
   },
+  // Admin paneli etiket modülü için başlangıç etiket kayıtları
   etiketler: {
     "surum": 1,
     "veriler": [

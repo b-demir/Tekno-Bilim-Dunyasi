@@ -11,8 +11,8 @@
         haberler: "tbd_haberler",
         kullanicilar: "tbd_kullanicilar",
         aktifKullanici: "tbd_aktif_kullanici",
-        bildirimler: "tbd_bildirimler",
-        etiketler: "tbd_etiketler",
+        bildirimler: "tbd_bildirimler", // Üye bildirimleri (okunmamış haber, yazar atama, revize isteği)
+        etiketler: "tbd_etiketler",     // Admin tarafından yönetilen sistem etiketleri
         iletisimMesajlari: "tbd_iletisim_mesajlari",
         bultenAboneleri: "tbd_bulten_aboneleri"
     };
@@ -563,16 +563,30 @@
             liste[indeks] = birlesik;
             this._yaz(DEPO_ANAHTARLARI.kategoriler, liste);
 
-            // Kategori adı değiştiyse bağlı haberlerin kategoriAdi alanını da senkronize et
+            // Kategori adı değiştiyse bağlı haberlerin kategoriAdi ve kategoriAdlari alanlarını da senkronize et
             if (birlesik.ad && birlesik.ad !== oncekiAd) {
                 const haberler = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
                 let haberDegisti = false;
                 const guncelHaberler = haberler.map((h) => {
-                    if (h && h.kategoriId === id && h.kategoriAdi !== birlesik.ad) {
-                        haberDegisti = true;
-                        return { ...h, kategoriAdi: birlesik.ad };
+                    if (!h) return h;
+                    let degisti = false;
+                    const guncel = { ...h };
+                    if (h.kategoriId === id && h.kategoriAdi !== birlesik.ad) {
+                        guncel.kategoriAdi = birlesik.ad;
+                        degisti = true;
                     }
-                    return h;
+                    if (Array.isArray(h.kategoriIdler) && h.kategoriIdler.includes(id)) {
+                        const mevcutAdlar = Array.isArray(h.kategoriAdlari) ? h.kategoriAdlari : [];
+                        guncel.kategoriAdlari = h.kategoriIdler.map((kid, idx) =>
+                            kid === id ? birlesik.ad : (mevcutAdlar[idx] || (this.kategoriGetir(kid)?.ad || ""))
+                        );
+                        if (h.kategoriId === id || h.kategoriIdler[0] === id) {
+                            guncel.kategoriAdi = birlesik.ad;
+                        }
+                        degisti = true;
+                    }
+                    if (degisti) haberDegisti = true;
+                    return degisti ? guncel : h;
                 });
                 if (haberDegisti) {
                     this._yaz(DEPO_ANAHTARLARI.haberler, guncelHaberler);
@@ -605,6 +619,51 @@
 
         // ==================== HABER VE ESNEK BLOK İŞLEMLERİ ====================
 
+        // Çoklu kategori dizisini (kategoriIdler/kategoriAdlari) tek kategori alanlarıyla geriye uyumlu biçimde eşitler
+        _kategorileriNormalizeEt(veri, varsayilanKat = null) {
+            const gelenIdler = (veri && Array.isArray(veri.kategoriIdler))
+                ? veri.kategoriIdler.map((id) => String(id || "").trim()).filter(Boolean)
+                : [];
+            const hamTekId = veri && veri.kategoriId ? String(veri.kategoriId).trim() : "";
+            const hamIdler = gelenIdler.length > 0
+                ? gelenIdler
+                : (hamTekId ? [hamTekId] : (varsayilanKat && varsayilanKat.id ? [varsayilanKat.id] : []));
+
+            // Tekrarlayan kategori kimliklerini eler ve her ID için güncel kategori adını çözer
+            const gorulen = new Set();
+            const kategoriIdler = [];
+            const kategoriAdlari = [];
+            const gelenAdlar = (veri && Array.isArray(veri.kategoriAdlari)) ? veri.kategoriAdlari : [];
+
+            hamIdler.forEach((kid, idx) => {
+                if (!kid || gorulen.has(kid)) return;
+                gorulen.add(kid);
+                const katKayit = this.kategoriGetir(kid);
+                const ad = (katKayit && katKayit.ad) ||
+                    (gelenAdlar[idx] ? String(gelenAdlar[idx]).trim() : "") ||
+                    (idx === 0 && veri && veri.kategoriAdi ? String(veri.kategoriAdi).trim() : "") ||
+                    (varsayilanKat && varsayilanKat.id === kid && varsayilanKat.ad ? varsayilanKat.ad : "") ||
+                    "Genel";
+                kategoriIdler.push(kid);
+                kategoriAdlari.push(ad);
+            });
+
+            if (kategoriIdler.length === 0) {
+                const ilkKat = varsayilanKat || this.kategorileriGetir()[0];
+                const kid = (ilkKat && ilkKat.id) || "yapay-zeka";
+                const kad = (ilkKat && ilkKat.ad) || "Yapay Zeka";
+                return { kategoriId: kid, kategoriAdi: kad, kategoriIdler: [kid], kategoriAdlari: [kad] };
+            }
+
+            return {
+                kategoriId: kategoriIdler[0],
+                kategoriAdi: kategoriAdlari[0],
+                kategoriIdler,
+                kategoriAdlari
+            };
+        }
+
+        // Tüm haberleri tarih sırasıyla getirir; sadeceYayinda=true iken yalnızca yayındaki haberler döner
         tumHaberleriGetir(sadeceYayinda = true) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             // Normal sayfalarda yalnızca durumu "yayinda" olan haberleri göster ("onay_bekliyor", "taslak", "reddedildi" hariç)
@@ -614,6 +673,7 @@
             return suzulmus.sort((a, b) => String(b.yayinTarihi || "").localeCompare(String(a.yayinTarihi || "")));
         }
 
+        // ID veya slug değerine göre tek bir haberi (önizleme ve detay sayfası için tüm durumlar dahil) bulur
         haberGetir(idVeyaSlug) {
             const hedef = String(idVeyaSlug || "").trim();
             if (!hedef) return null;
@@ -621,15 +681,19 @@
             return liste.find((h) => h.id === hedef || h.slug === hedef) || null;
         }
 
+        // Haberleri çoklu kategori (kategoriIdler/kategoriAdlari), etiket ve arama metnine göre filtreler
         haberleriFiltrele(filtre = {}) {
             const { kategoriId = "tumu", arama = "", etiket = "", sadeceYayinda = true } = filtre;
             let liste = this.tumHaberleriGetir(sadeceYayinda);
 
+            // Çoklu kategori atanmış haberlerin seçilen herhangi bir kategori filtresinde görünmesini sağlar
             if (kategoriId && kategoriId !== "tumu") {
                 const arananKat = turkceKucult(kategoriId);
                 liste = liste.filter((h) =>
                     turkceKucult(h.kategoriId) === arananKat ||
-                    turkceKucult(h.kategoriAdi) === arananKat
+                    turkceKucult(h.kategoriAdi) === arananKat ||
+                    (Array.isArray(h.kategoriIdler) && h.kategoriIdler.some((kid) => turkceKucult(kid) === arananKat)) ||
+                    (Array.isArray(h.kategoriAdlari) && h.kategoriAdlari.some((kad) => turkceKucult(kad) === arananKat))
                 );
             }
 
@@ -651,6 +715,7 @@
                         h.baslik,
                         h.ozet,
                         h.kategoriAdi,
+                        Array.isArray(h.kategoriAdlari) ? h.kategoriAdlari.join(" ") : "",
                         h.yazar && h.yazar.ad,
                         Array.isArray(h.etiketler) ? h.etiketler.join(" ") : "",
                         blokMetinleri
@@ -695,6 +760,7 @@
             }
         }
 
+        // Yeni haber kaydını tekli/çoklu kategori ve düzenleme onayı alanlarıyla depolar ve olay tetikler
         haberEkle(haberVerisi) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const baslik = String(haberVerisi.baslik || "").trim();
@@ -702,7 +768,10 @@
                 return { basarili: false, mesaj: "Haber başlığı boş olamaz." };
             }
 
-            const kat = this.kategoriGetir(haberVerisi.kategoriId) || this.kategorileriGetir()[0];
+            const ilkKat = this.kategoriGetir(
+                haberVerisi.kategoriId || (Array.isArray(haberVerisi.kategoriIdler) && haberVerisi.kategoriIdler[0])
+            ) || this.kategorileriGetir()[0];
+            const normKat = this._kategorileriNormalizeEt(haberVerisi, ilkKat);
             const aktif = this.aktifKullaniciyiGetir();
             const simdi = new Date();
             const yeniId = haberVerisi.id || ("haber-" + Date.now());
@@ -737,8 +806,10 @@
                 slug: slug,
                 baslik: baslik,
                 ozet: String(haberVerisi.ozet || "").trim(),
-                kategoriId: kat ? kat.id : "yapay-zeka",
-                kategoriAdi: haberVerisi.kategoriAdi || (kat ? kat.ad : "Yapay Zeka"),
+                kategoriId: normKat.kategoriId,
+                kategoriAdi: normKat.kategoriAdi,
+                kategoriIdler: normKat.kategoriIdler,
+                kategoriAdlari: normKat.kategoriAdlari,
                 yazar: secilenYazar,
                 yayinTarihi: haberVerisi.yayinTarihi || isoTarih(simdi),
                 yayinTarihiMetin: haberVerisi.yayinTarihiMetin || bugununTarihiMetin(simdi),
@@ -746,6 +817,8 @@
                 okumaSuresi: haberVerisi.okumaSuresi || "3 dk okuma",
                 goruntulenme: Number(haberVerisi.goruntulenme || 1),
                 durum: haberVerisi.durum || "yayinda",
+                duzenlemeOnayBekliyor: Boolean(haberVerisi.duzenlemeOnayBekliyor),
+                bekleyenDuzenleme: haberVerisi.bekleyenDuzenleme || null,
                 revizeMesaji: String(haberVerisi.revizeMesaji || "").trim(),
                 yerlesim: {
                     manset: Boolean(haberVerisi.yerlesim && haberVerisi.yerlesim.manset),
@@ -778,6 +851,7 @@
             return { basarili: true, veri: yeniHaber };
         }
 
+        // Mevcut haber kaydını güncellerken çoklu kategori ve yerleşim alanlarını tutarlı biçimde birleştirir
         haberGuncelle(id, guncelVeri) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === id);
@@ -786,17 +860,26 @@
             }
 
             const mevcut = liste[indeks];
-            let kategoriAdi = guncelVeri.kategoriAdi || mevcut.kategoriAdi;
-            if (guncelVeri.kategoriId && guncelVeri.kategoriId !== mevcut.kategoriId) {
+            let katGuncel = {};
+            if (Array.isArray(guncelVeri.kategoriIdler) && guncelVeri.kategoriIdler.length > 0) {
+                katGuncel = this._kategorileriNormalizeEt(guncelVeri, { id: mevcut.kategoriId, ad: mevcut.kategoriAdi });
+            } else if (guncelVeri.kategoriId) {
                 const kat = this.kategoriGetir(guncelVeri.kategoriId);
-                if (kat) kategoriAdi = kat.ad;
+                const kategoriAdi = kat ? kat.ad : (guncelVeri.kategoriAdi || mevcut.kategoriAdi);
+                katGuncel = { kategoriId: guncelVeri.kategoriId, kategoriAdi };
+                if (!Array.isArray(mevcut.kategoriIdler) || mevcut.kategoriIdler.length <= 1) {
+                    katGuncel.kategoriIdler = [guncelVeri.kategoriId];
+                    katGuncel.kategoriAdlari = [kategoriAdi];
+                }
+            } else if (guncelVeri.kategoriAdi) {
+                katGuncel = { kategoriAdi: guncelVeri.kategoriAdi };
             }
 
             liste[indeks] = {
                 ...mevcut,
                 ...guncelVeri,
+                ...katGuncel,
                 id: mevcut.id,
-                kategoriAdi: kategoriAdi,
                 yerlesim: {
                     ...mevcut.yerlesim,
                     ...(guncelVeri.yerlesim || {})
@@ -812,6 +895,7 @@
             return { basarili: true, veri: liste[indeks] };
         }
 
+        // Belirtilen ID'ye sahip haberi kalıcı olarak siler ve değişiklik olayı yayınlar
         haberSil(id) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const yeniListe = liste.filter((h) => h.id !== id);
@@ -825,10 +909,14 @@
             return { basarili: true };
         }
 
+        // İlk kez onay bekleyenleri ve yayındayken düzenleme onayı bekleyen haberleri döndürür
         onayBekleyenHaberleriGetir() {
-            return this.tumHaberleriGetir(false).filter((h) => h.durum === "onay_bekliyor");
+            return this.tumHaberleriGetir(false).filter((h) =>
+                h && (h.durum === "onay_bekliyor" || h.duzenlemeOnayBekliyor === true)
+            );
         }
 
+        // Admin onayı: bekleyen düzenleme varsa canlı habere uygular; yeni haber ise yayına alıp okuyuculara bildirim üretir
         haberOnayla(id) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Haber onaylama işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -840,10 +928,57 @@
                 return { basarili: false, mesaj: "Onaylanacak haber bulunamadı." };
             }
 
+            const mevcut = liste[indeks];
             const simdi = new Date();
+
+            // Yayındaki haber için bekleyen düzenleme talebi varsa değişiklikleri ana habere uygula
+            if (mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
+                const bekleyen = { ...mevcut.bekleyenDuzenleme };
+                delete bekleyen.gonderimTarihi;
+                const normKat = this._kategorileriNormalizeEt(bekleyen, { id: mevcut.kategoriId, ad: mevcut.kategoriAdi });
+
+                liste[indeks] = {
+                    ...mevcut,
+                    ...bekleyen,
+                    id: mevcut.id,
+                    kategoriId: normKat.kategoriId,
+                    kategoriAdi: normKat.kategoriAdi,
+                    kategoriIdler: normKat.kategoriIdler,
+                    kategoriAdlari: normKat.kategoriAdlari,
+                    durum: "yayinda",
+                    duzenlemeOnayBekliyor: false,
+                    bekleyenDuzenleme: null,
+                    goreceliTarih: "Güncellendi",
+                    revizeMesaji: "",
+                    onayTarihi: simdi.toISOString(),
+                    yerlesim: {
+                        ...mevcut.yerlesim,
+                        ...(bekleyen.yerlesim || {})
+                    }
+                };
+
+                if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                    return { basarili: false, mesaj: "Depolama hatası nedeniyle düzenleme onaylanamadı." };
+                }
+
+                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                    detail: { id, islem: "duzenlemeOnayla" }
+                }));
+
+                return {
+                    basarili: true,
+                    duzenlemeOnayiMi: true,
+                    veri: liste[indeks],
+                    mesaj: "Haber düzenlemesi onaylandı ve yayına alındı."
+                };
+            }
+
+            // Yeni haber onaylandığında yayına alır ve engelli olmayan okuyuculara yeni haber bildirimi gönderir
             liste[indeks] = {
-                ...liste[indeks],
+                ...mevcut,
                 durum: "yayinda",
+                duzenlemeOnayBekliyor: false,
+                bekleyenDuzenleme: null,
                 yayinTarihi: isoTarih(simdi),
                 yayinTarihiMetin: bugununTarihiMetin(simdi),
                 goreceliTarih: "Az önce",
@@ -855,7 +990,7 @@
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle haber onaylanamadı." };
             }
 
-            // Yayına alınan haber için okuyuculara okunmamış haber bildirimi gönder
+            // Yeni yayına alınan haber için okuyuculara okunmamış haber bildirimi gönder
             this.yeniHaberBildirimiOlustur(liste[indeks]);
 
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
@@ -869,6 +1004,7 @@
             };
         }
 
+        // Admin reddi: düzenleme talebi varsa yayındaki sürümü koruyup talebi temizler; yeni haberde taslağa/reddedildi'ye çeker
         haberReddet(id, ikinciArg = "", ucuncuArg = "") {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Haber reddetme veya revize işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -880,6 +1016,7 @@
                 return { basarili: false, mesaj: "İşlem yapılacak haber bulunamadı." };
             }
 
+            // Parametrelerin nesne veya (id, hedefDurum/revizeMesaji) biçimindeki tüm çağrı şekillerini çözer
             let temizRevize = "";
             let yeniDurum = "taslak";
 
@@ -900,9 +1037,57 @@
                 }
             }
 
+            const mevcut = liste[indeks];
+
+            // Bekleyen düzenleme varsa yalnızca düzenleme talebini temizle ve yayındaki haberi koru
+            if (mevcut.duzenlemeOnayBekliyor) {
+                liste[indeks] = {
+                    ...mevcut,
+                    duzenlemeOnayBekliyor: false,
+                    bekleyenDuzenleme: null,
+                    revizeMesaji: temizRevize,
+                    revizeTarihi: new Date().toISOString()
+                };
+
+                if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                    return { basarili: false, mesaj: "Depolama hatası nedeniyle düzenleme reddedilemedi." };
+                }
+
+                const guncelHaber = liste[indeks];
+                if (temizRevize && guncelHaber.yazar && guncelHaber.yazar.id) {
+                    this.bildirimOlustur({
+                        kullaniciId: guncelHaber.yazar.id,
+                        tur: "revize_istegi",
+                        tip: "revize_istegi",
+                        baslik: `Düzenleme için revize istendi: ${guncelHaber.baslik}`,
+                        mesaj: temizRevize,
+                        ozet: temizRevize,
+                        kategoriAdi: guncelHaber.kategoriAdi || "Revize",
+                        haberId: guncelHaber.id,
+                        haberSlug: guncelHaber.slug || "",
+                        gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
+                        yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                        hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
+                    });
+                }
+
+                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                    detail: { id, islem: "duzenlemeReddet" }
+                }));
+
+                return {
+                    basarili: true,
+                    duzenlemeReddiMi: true,
+                    veri: guncelHaber,
+                    mesaj: "Bekleyen düzenleme reddedildi, yayındaki haber korundu."
+                };
+            }
+
             liste[indeks] = {
-                ...liste[indeks],
+                ...mevcut,
                 durum: yeniDurum,
+                duzenlemeOnayBekliyor: false,
+                bekleyenDuzenleme: null,
                 revizeMesaji: temizRevize,
                 revizeTarihi: new Date().toISOString()
             };
@@ -992,6 +1177,7 @@
 
         // ==================== KULLANICI & OTURUM İŞLEMLERİ ====================
 
+        // Tüm kayıtlı kullanıcıları yazarMi ve engelliMi boolean alanlarını normalize ederek döndürür
         kullanicilariGetir() {
             const liste = this._oku(DEPO_ANAHTARLARI.kullanicilar, this._yedekListeyiAl("kullanicilar", YEDEK_VERILER.kullanicilar));
             return Array.isArray(liste)
@@ -999,6 +1185,7 @@
                 : [];
         }
 
+        // Belirli bir kullanıcının şifresiz güvenli özet nesnesini getirir
         kullaniciGetir(id) {
             const hedef = String(id || "").trim();
             if (!hedef) return null;
@@ -1063,6 +1250,7 @@
             return { basarili: true, veri: this._guvenliKullaniciOzeti(yeniKullanici) };
         }
 
+        // Kullanıcı girişini doğrular; hesabı engelli (engelliMi === true) olanların oturum açmasını engeller
         girisYap(epostaVeyaKullaniciAdi, sifre) {
             const girisMetni = String(epostaVeyaKullaniciAdi || "").trim().toLowerCase();
             const girisSifresi = String(sifre || "");
@@ -1078,6 +1266,7 @@
                 return { basarili: false, mesaj: "E-posta / kullanıcı adı veya şifre hatalı." };
             }
 
+            // Admin tarafından engellenen kullanıcı şifresi doğru olsa bile giriş yapamaz
             if (eslesen.engelliMi === true) {
                 return {
                     basarili: false,
@@ -1091,6 +1280,7 @@
             return { basarili: true, veri: oturumVerisi };
         }
 
+        // Aktif oturumda ve dış API dönüşlerinde şifre alanı hariç güvenli kullanıcı özeti üretir
         _guvenliKullaniciOzeti(k) {
             return {
                 id: k.id,
@@ -1126,11 +1316,13 @@
                 .map((k) => this._guvenliKullaniciOzeti(k));
         }
 
+        // Üyenin profil bilgilerini ve şifresini doğrularak günceller (rol/yazar/engel yetkileri değiştirilemez)
         profilGuncelle(idVeyaVeri, guncelVeri) {
             const aktif = this.aktifKullaniciyiGetir();
             let hedefId = aktif ? aktif.id : null;
             let veri = {};
 
+            // Hem profilGuncelle(id, paket) hem profilGuncelle({ id, ...paket }) çağrı imzalarını destekler
             if (typeof idVeyaVeri === "string") {
                 hedefId = idVeyaVeri;
                 veri = guncelVeri && typeof guncelVeri === "object" ? guncelVeri : {};
@@ -1145,6 +1337,7 @@
                 return { basarili: false, mesaj: "Profil güncellemek için oturum açmanız gerekiyor." };
             }
 
+            // Admin olmayan kullanıcı başkasının profilini güncelleyemez
             if (aktif && aktif.id !== hedefId && aktif.rol !== "admin") {
                 return { basarili: false, mesaj: "Başka bir kullanıcının profilini güncelleme yetkiniz yok." };
             }
@@ -1244,10 +1437,12 @@
             };
         }
 
+        // profil.js uyumluluğu için takma ad (alias) metodu
         kullaniciProfilGuncelle(id, guncelVeri) {
             return this.profilGuncelle(id, guncelVeri);
         }
 
+        // Kullanıcının yazar yetkisini günceller, aktif oturumu eşitler ve yazar atandığında bildirim üretir
         kullaniciYazarDurumuDegistir(id, yazarMi) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Yazar atama veya çıkarma işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -1265,9 +1460,14 @@
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle yazar durumu güncellenemedi." };
             }
 
+            // Değişen kişi açık oturumdaki kullanıcıysa üst menü dropdown ve rozet anında güncellenir
             const aktif = this.aktifKullaniciyiGetir();
+            const guvenliOzet = this._guvenliKullaniciOzeti(liste[indeks]);
             if (aktif && aktif.id === id) {
-                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(liste[indeks]));
+                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, guvenliOzet);
+                if (typeof document !== "undefined") {
+                    document.dispatchEvent(new CustomEvent("tbd:oturumDegisti", { detail: { kullanici: guvenliOzet } }));
+                }
             }
 
             // Kullanıcı yeni yazar olarak atandıysa otomatik bildirim oluştur
@@ -1281,21 +1481,24 @@
 
             return {
                 basarili: true,
-                veri: this._guvenliKullaniciOzeti(liste[indeks]),
+                veri: guvenliOzet,
                 mesaj: yeniDurum
                     ? `${liste[indeks].adSoyad} yazar olarak atandı.`
                     : `${liste[indeks].adSoyad} yazarlıktan çıkarıldı.`
             };
         }
 
+        // Kullanıcıya yazar yetkisi vermek için kısa yardımcı
         yazarOlarakAta(id) {
             return this.kullaniciYazarDurumuDegistir(id, true);
         }
 
+        // Kullanıcının yazar yetkisini kaldırmak için kısa yardımcı
         yazarliktanCikar(id) {
             return this.kullaniciYazarDurumuDegistir(id, false);
         }
 
+        // Kullanıcının admin/üye rolünü değiştirir; adminin kendi yetkisini kaldırmasını engeller
         kullaniciRolDegistir(id, yeniRol) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Rol değişikliği yalnızca admin yetkisiyle yapılabilir." };
@@ -1313,17 +1516,22 @@
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle rol güncellenemedi." };
             }
 
+            const guvenliOzet = this._guvenliKullaniciOzeti(liste[indeks]);
             if (aktif && aktif.id === id) {
-                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, this._guvenliKullaniciOzeti(liste[indeks]));
+                this._yaz(DEPO_ANAHTARLARI.aktifKullanici, guvenliOzet);
+                if (typeof document !== "undefined") {
+                    document.dispatchEvent(new CustomEvent("tbd:oturumDegisti", { detail: { kullanici: guvenliOzet } }));
+                }
             }
 
             global.dispatchEvent(new CustomEvent("tbd:kullanicilarDegisti", {
                 detail: { id, rol: liste[indeks].rol }
             }));
 
-            return { basarili: true, veri: this._guvenliKullaniciOzeti(liste[indeks]) };
+            return { basarili: true, veri: guvenliOzet };
         }
 
+        // Kullanıcının engellenme durumunu değiştirir; yalnızca admin çalışır ve kendi hesabını engellemeye karşı korur
         kullaniciEngelDurumuDegistir(id, engelliMi) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Kullanıcı engelleme veya engel kaldırma işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -1358,14 +1566,17 @@
             };
         }
 
+        // Kullanıcıyı engellemek için kısa yardımcı
         kullaniciEngelle(id) {
             return this.kullaniciEngelDurumuDegistir(id, true);
         }
 
+        // Kullanıcının engelini kaldırmak için kısa yardımcı
         kullaniciEngelKaldir(id) {
             return this.kullaniciEngelDurumuDegistir(id, false);
         }
 
+        // Kullanıcıyı sistemden siler; aktif oturumdaki hesabın silinmesini engeller
         kullaniciSil(id) {
             const aktif = this.aktifKullaniciyiGetir();
             if (aktif && aktif.id === id) {
@@ -1383,6 +1594,7 @@
 
         // ==================== BİLDİRİM İŞLEMLERİ ====================
 
+        // Depodaki tüm bildirim kayıtlarını ham dizi olarak getirir
         tumBildirimleriGetir() {
             const liste = this._oku(
                 DEPO_ANAHTARLARI.bildirimler,
@@ -1391,6 +1603,7 @@
             return Array.isArray(liste) ? liste : [];
         }
 
+        // Belirli kullanıcıya (veya tüm üyelere gönderilen "*" kayıtlarına) ait bildirimleri en yeniden eskiye sıralar
         bildirimleriGetir(kullaniciId = null) {
             const aktif = this.aktifKullaniciyiGetir();
             const hedefId = kullaniciId || (aktif && aktif.id);
@@ -1406,19 +1619,23 @@
                 });
         }
 
+        // Üst menü bildirim rozeti için aktif kullanıcının okunmamış bildirim sayısını hesaplar
         okunmamisBildirimSayisiGetir(kullaniciId = null) {
             return this.bildirimleriGetir(kullaniciId).filter((b) => !b.okundu && !b.okunduMu).length;
         }
 
+        // admin-ortak.js uyumluluğu için okunmamisBildirimSayisiGetir takma adı
         okunmamisBildirimSayisi(kullaniciId = null) {
             return this.okunmamisBildirimSayisiGetir(kullaniciId);
         }
 
+        // Yeni bildirim kaydı oluşturur; 2 saniye içi mükerrer engelleme ve tur/tip alan eşitlemesi uygular
         bildirimOlustur(veri) {
             if (!veri || !veri.kullaniciId) {
                 return { basarili: false, mesaj: "Bildirim için hedef kullanıcı belirtilmelidir." };
             }
 
+            // Farklı modüllerin kullandığı tur (yazar_atama) ve tip (yazar_atandi) isimlerini tek yapıda birleştirir
             const hamTur = String(veri.tur || veri.tip || "genel");
             let tur = hamTur;
             let tip = String(veri.tip || hamTur);
@@ -1488,10 +1705,12 @@
             return { basarili: true, veri: yeniBildirim };
         }
 
+        // admin-ortak.js uyumluluğu için bildirimOlustur takma adı
         bildirimEkle(veri) {
             return this.bildirimOlustur(veri);
         }
 
+        // Kullanıcı yazar olarak atandığında "Yazar olarak atandınız" bildirimi üretir
         yazarAtandiBildirimiOlustur(kullaniciId) {
             return this.bildirimOlustur({
                 kullaniciId,
@@ -1509,6 +1728,7 @@
             });
         }
 
+        // Yeni haber onaylandığında engelli olmayan diğer tüm kullanıcılara toplu okunmamış haber bildirimi gönderir
         yeniHaberBildirimiOlustur(haber) {
             if (!haber || !haber.id) {
                 return { basarili: false, mesaj: "Bildirim oluşturulacak haber geçersiz." };
@@ -1561,6 +1781,7 @@
             return { basarili: true, veri: olusturulanlar };
         }
 
+        // Tek bir bildirimi okundu/okunmadı durumuna çevirir ve rozet sayacını yeniler
         bildirimOkunduIsaretle(bildirimId, okundu = true) {
             const liste = this.tumBildirimleriGetir();
             const indeks = liste.findIndex((b) => b && b.id === bildirimId);
@@ -1584,10 +1805,12 @@
             return { basarili: true, veri: liste[indeks] };
         }
 
+        // Bildirimi yeniden okunmamış (yeni) durumuna döndürür
         bildirimOkunmadiIsaretle(bildirimId) {
             return this.bildirimOkunduIsaretle(bildirimId, false);
         }
 
+        // Kullanıcının tüm bildirimlerini tek seferde okundu olarak işaretler
         tumBildirimleriOkunduIsaretle(kullaniciId = null) {
             const aktif = this.aktifKullaniciyiGetir();
             const hedefId = kullaniciId || (aktif && aktif.id);
@@ -1613,6 +1836,7 @@
             return { basarili: true, adet: guncellenenSayi };
         }
 
+        // Seçilen bildirimi depodan kaldırır ve rozet güncelleme olayını tetikler
         bildirimSil(bildirimId) {
             const liste = this.tumBildirimleriGetir();
             const yeniListe = liste.filter((b) => b && b.id !== bildirimId);
@@ -1626,6 +1850,7 @@
             return { basarili: true };
         }
 
+        // Hedef kullanıcının tüm bildirimlerini temizler
         tumBildirimleriSil(kullaniciId = null) {
             const aktif = this.aktifKullaniciyiGetir();
             const hedefId = kullaniciId || (aktif && aktif.id);
@@ -1644,6 +1869,7 @@
 
         // ==================== ETİKET YÖNETİMİ İŞLEMLERİ ====================
 
+        // Kayıtlı etiketlerle haberlerde geçen etiketleri birleştirip her etiket için kullanım sayısını döndürür
         etiketleriGetir() {
             const kayitliEtiketler = this._oku(
                 DEPO_ANAHTARLARI.etiketler,
@@ -1652,6 +1878,7 @@
             const tumHaberler = this.tumHaberleriGetir(false);
             const etiketHaritasi = new Map();
 
+            // Önce etiketler deposunda tanımlı etiketleri haritaya yerleştirir
             if (Array.isArray(kayitliEtiketler)) {
                 kayitliEtiketler.forEach((oge) => {
                     const hamAd = typeof oge === "string" ? oge : (oge && oge.ad);
@@ -1672,6 +1899,7 @@
                 });
             }
 
+            // Ardından tüm haberlerdeki etiketleri tarayarak kullanım ve yayındaki haber sayılarını artırır
             tumHaberler.forEach((haber) => {
                 if (!haber || !Array.isArray(haber.etiketler)) return;
                 const yayindaMi = (haber.durum || "yayinda") === "yayinda";
@@ -1709,6 +1937,7 @@
             );
         }
 
+        // Yeni etiket ekler; büyük/küçük harf duyarsız mükerrer kontrolü yapar
         etiketEkle(etiketVerisi) {
             const hamAd = typeof etiketVerisi === "string" ? etiketVerisi : (etiketVerisi && etiketVerisi.ad);
             const temizAd = String(hamAd || "").replace(/^#/, "").trim();
@@ -1748,6 +1977,7 @@
             };
         }
 
+        // Etiket adını hem etiket deposunda hem de bu etiketi kullanan tüm haberlerde günceller
         etiketGuncelle(eskiAdVeyaId, yeniAdVeyaVeri) {
             const eskiTemiz = String(eskiAdVeyaId || "").replace(/^#/, "").trim();
             const hamYeni = typeof yeniAdVeyaVeri === "string"
@@ -1847,6 +2077,7 @@
             };
         }
 
+        // Etiketi etiket deposundan ve bağlı olduğu bütün haberlerin etiket listesinden temizler
         etiketSil(etiketAdVeyaId) {
             const temizHedef = String(etiketAdVeyaId || "").replace(/^#/, "").trim();
             if (!temizHedef) {
@@ -1953,6 +2184,7 @@
 
         // ==================== YEDEKLEME / JSON DIŞA-İÇE AKTARMA ====================
 
+        // Bildirim ve etiket depoları dahil tüm uygulama verilerini tek JSON yedek paketinde dışa aktarır
         verileriDisaAktar() {
             const kayitliEtiketler = this._oku(
                 DEPO_ANAHTARLARI.etiketler,
@@ -1970,6 +2202,7 @@
             };
         }
 
+        // JSON yedek paketindeki tüm depoları (bildirimler ve etiketler dahil) localStorage'a geri yükler
         verileriIceAktar(paket) {
             if (!paket || typeof paket !== "object") {
                 return { basarili: false, mesaj: "Geçersiz yedek paketi." };

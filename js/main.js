@@ -162,11 +162,13 @@ function yukariCikButonunuHazirla() {
 function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const elemanlar = [];
 
+    // Aktif kullanıcının okunmamış bildirim sayısını alıp 99 üzerini "99+" olarak sınırlar
     const okunmamisSayi = (window.VeriYoneticisi && typeof window.VeriYoneticisi.okunmamisBildirimSayisiGetir === "function")
         ? window.VeriYoneticisi.okunmamisBildirimSayisiGetir(aktifKullanici.id)
         : 0;
     const rozetMetni = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
 
+    // Mobil menü açıkken dropdown içinden bir bağlantıya basıldığında offcanvas çekmecesini kapatır
     function mobilOffcanvasKapat() {
         if (!mobilMi || typeof bootstrap === "undefined") return;
         const offcanvasEl = document.getElementById("mobil_menu_offcanvas");
@@ -174,13 +176,17 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
         if (inst) inst.hide();
     }
 
+    // Bootstrap açılır menü (dropdown) ana kapsayıcısı
     const dropdownKapsayici = document.createElement("div");
-    dropdownKapsayici.className = "dropdown ProfilDropdownKapsayici";
+    dropdownKapsayici.className = mobilMi
+        ? "dropdown ProfilDropdownKapsayici mw-100"
+        : "dropdown ProfilDropdownKapsayici";
 
+    // Kullanıcının adını, rol rozetini ve sağ üst bildirim rozetini taşıyan profil butonu
     const profilBtn = document.createElement("button");
     profilBtn.type = "button";
     profilBtn.className = mobilMi
-        ? "btn btn-sm rounded-pill px-3 fw-bold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-1"
+        ? "btn btn-sm rounded-pill px-3 fw-bold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-1 mw-100"
         : "btn btn-sm rounded-pill px-3 fw-semibold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-2";
     profilBtn.setAttribute("data-bs-toggle", "dropdown");
     profilBtn.setAttribute("data-bs-auto-close", "true");
@@ -192,11 +198,13 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     ikon.setAttribute("aria-hidden", "true");
     profilBtn.appendChild(ikon);
 
+    // Mobilde uzun isimlerin kapatma butonunu itmesini önlemek için text-truncate kullanılır
     const adSpan = document.createElement("span");
-    adSpan.className = "ProfilKullaniciAd";
+    adSpan.className = mobilMi ? "ProfilKullaniciAd text-truncate" : "ProfilKullaniciAd";
     adSpan.textContent = aktifKullanici.adSoyad;
     profilBtn.appendChild(adSpan);
 
+    // Kullanıcının rolüne göre Admin veya Yazar yetki rozetini ekler
     if (aktifKullanici.rol === "admin") {
         const adminEtiket = document.createElement("span");
         adminEtiket.className = mobilMi ? "badge text-bg-warning text-dark ms-1" : "badge text-bg-warning text-dark";
@@ -222,12 +230,13 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     bildirimRozet.setAttribute("aria-label", "Okunmamış bildirim sayısı");
     profilBtn.appendChild(bildirimRozet);
 
+    // Açılır menü listesi (masaüstünde sağa, mobilde sola hizalanır)
     const menu = document.createElement("ul");
     menu.className = mobilMi
         ? "dropdown-menu dropdown-menu-start ProfilDropdownMenu"
         : "dropdown-menu dropdown-menu-end ProfilDropdownMenu";
 
-    // Kullanıcı bilgi özeti
+    // Dropdown üst bilgi alanı (tam ad, @kullaniciAdi ve e-posta özeti)
     const baslikLi = document.createElement("li");
     baslikLi.className = "ProfilDropdownBaslik px-3 py-2";
     const baslikAd = document.createElement("div");
@@ -244,7 +253,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     ustAyracLi.innerHTML = '<hr class="dropdown-divider SayfalarDropdownAyrac">';
     menu.appendChild(ustAyracLi);
 
-    // 1. Profil bağlantısı
+    // 1. Profil sayfası bağlantısı
     const profilLi = document.createElement("li");
     const profilLink = document.createElement("a");
     profilLink.className = "dropdown-item ProfilDropdownItem";
@@ -260,7 +269,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     profilLi.appendChild(profilLink);
     menu.appendChild(profilLi);
 
-    // 2. Bildirimler bağlantısı (+ okunmamış sayacı)
+    // 2. Bildirimler sayfası bağlantısı ve menü içi canlı sayaç rozeti
     const bildirimLi = document.createElement("li");
     const bildirimLink = document.createElement("a");
     bildirimLink.className = "dropdown-item ProfilDropdownItem d-flex align-items-center justify-content-between gap-3";
@@ -291,7 +300,26 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     bildirimLi.appendChild(bildirimLink);
     menu.appendChild(bildirimLi);
 
-    // 3. Admin ise ek olarak Admin Paneli kısayolu
+    // 3. Yazar veya Admin yetkisine sahip kullanıcılar için Yazar Paneli kısayolu
+    if (aktifKullanici.yazarMi || aktifKullanici.rol === "admin") {
+        const yazarLi = document.createElement("li");
+        yazarLi.className = "YazarPanelDropdownOgesi";
+        const yazarLink = document.createElement("a");
+        yazarLink.className = "dropdown-item ProfilDropdownItem";
+        yazarLink.href = "pages/yazar-panel.html";
+        const yazarIkon = document.createElement("i");
+        yazarIkon.className = "bi bi-pen";
+        yazarIkon.setAttribute("aria-hidden", "true");
+        const yazarMetin = document.createElement("span");
+        yazarMetin.textContent = "Yazar Paneli";
+        yazarLink.appendChild(yazarIkon);
+        yazarLink.appendChild(yazarMetin);
+        yazarLink.addEventListener("click", mobilOffcanvasKapat);
+        yazarLi.appendChild(yazarLink);
+        menu.appendChild(yazarLi);
+    }
+
+    // 4. Yalnızca Admin kullanıcılar için Admin Paneli kısayolu (eski modal yerine panel yönlendirmesi)
     if (aktifKullanici.rol === "admin") {
         const adminLi = document.createElement("li");
         const adminLink = document.createElement("a");
@@ -313,7 +341,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     altAyracLi.innerHTML = '<hr class="dropdown-divider SayfalarDropdownAyrac">';
     menu.appendChild(altAyracLi);
 
-    // 4. Çıkış butonu
+    // 5. Oturumu kapatan Çıkış butonu
     const cikisLi = document.createElement("li");
     const cikisBtn = document.createElement("button");
     cikisBtn.type = "button";
@@ -351,6 +379,7 @@ function bildirimRozetiniGuncelle() {
 
     const metin = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
 
+    // Sayfadaki tüm masaüstü ve mobil rozet öğelerini tek seferde günceller; 0 ise d-none ile gizler
     document.querySelectorAll("[data-bildirim-rozet], [data-bildirim-menu-sayac]").forEach((rozet) => {
         if (okunmamisSayi > 0) {
             rozet.textContent = metin;
@@ -364,6 +393,36 @@ function bildirimRozetiniGuncelle() {
     });
 }
 
+// Oturum açıkken Sayfalar dropdown, mobil offcanvas ve footer'daki Giriş Yap / Kayıt Ol linklerini gizler
+function girisKayitLinkleriniGuncelle(girisYapiliMi) {
+    document.querySelectorAll(".SayfalarDropdownMenu").forEach((menu) => {
+        menu.querySelectorAll('a[href$="giris.html"], a[href$="kayit.html"]').forEach((a) => {
+            const li = a.closest("li");
+            if (li) li.classList.toggle("d-none", girisYapiliMi);
+        });
+        menu.querySelectorAll(".SayfalarDropdownAyrac").forEach((hr) => {
+            const li = hr.closest("li");
+            if (li) li.classList.toggle("d-none", girisYapiliMi);
+        });
+    });
+
+    const mobilSayfalar = document.getElementById("mobil_sayfalar_dropdown");
+    if (mobilSayfalar) {
+        mobilSayfalar.querySelectorAll('a[href$="giris.html"], a[href$="kayit.html"]').forEach((a) => {
+            const li = a.closest("li");
+            if (li) li.classList.toggle("d-none", girisYapiliMi);
+        });
+    }
+
+    const footer = document.querySelector(".SiteFooter");
+    if (footer) {
+        footer.querySelectorAll('a[href$="giris.html"], a[href$="kayit.html"]').forEach((a) => {
+            const li = a.closest("li");
+            if (li) li.classList.toggle("d-none", girisYapiliMi);
+        });
+    }
+}
+
 // Tüm sayfalarda üst çubukta ve mobil menüde oturum butonlarını (Giriş/Kayıt veya Profil Dropdown) günceller
 function oturumArayuzunuGuncelle() {
     const masaustuAlan = document.getElementById("masaustu_oturum_alani");
@@ -373,6 +432,7 @@ function oturumArayuzunuGuncelle() {
         ? window.VeriYoneticisi.aktifKullaniciyiGetir()
         : null;
 
+    // Kullanıcı veritabanında engellenmişse aktif oturumu sonlandır; yetki/isim değişmişse taze kaydı yansıt
     if (aktifKullanici && window.VeriYoneticisi) {
         const guncelKayit = typeof window.VeriYoneticisi.kullaniciGetir === "function"
             ? window.VeriYoneticisi.kullaniciGetir(aktifKullanici.id)
@@ -380,9 +440,12 @@ function oturumArayuzunuGuncelle() {
         if ((guncelKayit && guncelKayit.engelliMi) || aktifKullanici.engelliMi) {
             window.VeriYoneticisi.cikisYap();
             aktifKullanici = null;
+        } else if (guncelKayit) {
+            aktifKullanici = guncelKayit;
         }
     }
 
+    // Masaüstü üst çubuk oturum alanı
     if (masaustuAlan) {
         masaustuAlan.replaceChildren();
         if (aktifKullanici) {
@@ -405,10 +468,11 @@ function oturumArayuzunuGuncelle() {
         }
     }
 
+    // Mobil hamburger menü (offcanvas) oturum alanı — kapatma ikonuyla aynı satırda kompakt kalır
     if (mobilAlan) {
         mobilAlan.replaceChildren();
         const kapsayici = document.createElement("div");
-        kapsayici.className = "d-flex flex-wrap align-items-center gap-2";
+        kapsayici.className = "d-flex flex-wrap align-items-center gap-2 mw-100 min-w-0";
 
         if (aktifKullanici) {
             kullaniciOturumElemanlariniOlustur(aktifKullanici, true).forEach((el) => {
@@ -417,12 +481,12 @@ function oturumArayuzunuGuncelle() {
         } else {
             const girisLink = document.createElement("a");
             girisLink.href = "pages/giris.html";
-            girisLink.className = "btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu";
+            girisLink.className = "btn btn-sm rounded-pill px-2 px-sm-3 fw-bold OffcanvasGirisButonu";
             girisLink.textContent = "GİRİŞ YAP";
 
             const kayitLink = document.createElement("a");
             kayitLink.href = "pages/kayit.html";
-            kayitLink.className = "btn btn-sm rounded-pill px-3 fw-bold KayitButonu";
+            kayitLink.className = "btn btn-sm rounded-pill px-2 px-sm-3 fw-bold KayitButonu";
             kayitLink.textContent = "KAYIT OL";
 
             kapsayici.appendChild(girisLink);
@@ -431,12 +495,15 @@ function oturumArayuzunuGuncelle() {
         mobilAlan.appendChild(kapsayici);
     }
 
+    girisKayitLinkleriniGuncelle(Boolean(aktifKullanici));
     bildirimRozetiniGuncelle();
 }
 
+// Diğer sayfa denetleyicilerinin doğrudan erişebilmesi için global yardımcılar dışa aktarılır
 window.bildirimRozetiniGuncelle = bildirimRozetiniGuncelle;
 window.oturumArayuzunuGuncelle = oturumArayuzunuGuncelle;
 
+// Aktif oturumu sonlandırır ve tüm sayfalardaki oturum dinleyicilerini uyarır
 function cikisIsleminiYap() {
     if (window.VeriYoneticisi) {
         window.VeriYoneticisi.cikisYap();
@@ -606,11 +673,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     oturumArayuzunuGuncelle();
 
+    // Aynı sekmede kategori, kullanıcı, bildirim veya oturum değiştiğinde arayüzü sayfa yenilenmeden tazeler
     window.addEventListener("tbd:kategorilerDegisti", oneCikanKategorileriDoldur);
     window.addEventListener("tbd:kullanicilarDegisti", oturumArayuzunuGuncelle);
     window.addEventListener("tbd:bildirimlerDegisti", bildirimRozetiniGuncelle);
     document.addEventListener("tbd:oturumDegisti", oturumArayuzunuGuncelle);
 
+    // Farklı tarayıcı sekmelerinde localStorage değişirse bildirim rozeti, oturum ve kategorileri eşitler
     window.addEventListener("storage", function (olay) {
         if (!olay) return;
         if (olay.key === "tbd_bildirimler") {
@@ -622,6 +691,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    // Merkezi veri deposu hazırlandıktan sonra oturum/dropdown alanı ve öne çıkan kategoriler tekrar eşitlenir
     if (window.VeriYoneticisi) {
         window.VeriYoneticisi.hazirla().then(() => {
             oturumArayuzunuGuncelle();

@@ -808,15 +808,18 @@ body {
 
 /* ==================== PROFİL DROPDOWN & BİLDİRİM ROZETİ ==================== */
 
+/* Sağ üstteki bildirim rozetinin butona göre konumlanabilmesi için kapsayıcıyı referans yapar */
 .ProfilDropdownKapsayici {
     position: relative;
 }
 
+/* Giriş yapmış kullanıcının üst çubuktaki açılır profil butonu */
 .ProfilDropdownBtn {
     padding-right: 1rem !important;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+/* Profil butonunun üzerine gelindiğinde, odaklanıldığında veya menüsü açıkken kenarlık/zemin vurgusu */
 .ProfilDropdownBtn:hover,
 .ProfilDropdownBtn:focus,
 .ProfilDropdownBtn[aria-expanded="true"] {
@@ -825,7 +828,8 @@ body {
     border-color: var(--vurgu-renk);
 }
 
-/* Profil butonunun sağ üst köşesinde okunmamış bildirim sayacı rozeti */
+/* Profil butonunun sağ üst köşesinde okunmamış bildirim sayacı rozeti;
+   .ProfilDropdownBtn .badge seçicisi Bootstrap'in (.btn .badge) relative konum kuralını geçersiz kılar */
 .ProfilDropdownBtn .badge.BildirimRozetSayac,
 .BildirimRozetSayac {
     position: absolute;
@@ -847,40 +851,52 @@ body {
     z-index: 2;
 }
 
+/* Mobil offcanvas üst başlığında sağ üst bildirim rozetinin kenarlardan kesilmemesi için overflow görünür tutulur */
 .MobilOffcanvas .offcanvas-header {
     overflow: visible;
 }
 
+/* Koyu temada Bootstrap offcanvas kapatma (×) butonunu beyazlaştırarak görünür kılar */
+[data-bs-theme="dark"] #mobil_menu_offcanvas .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Mobil menü zeminiyle uyumlu dış rozet çerçeve rengi */
 .MobilOffcanvas .BildirimRozetSayac {
     border-color: var(--offcanvas-bg);
 }
 
+/* Mobil offcanvas üst satırında oturum alanının × kapatma butonunu sağa itmeden daralabilmesini sağlar */
 .MobilOffcanvas #mobil_oturum_alani {
     min-width: 0;
     flex: 1 1 auto;
 }
 
+/* Mobil dropdown kapsayıcısının ekran genişliğini aşmasını engeller */
 .MobilOffcanvas #mobil_oturum_alani > div,
 .MobilOffcanvas .ProfilDropdownKapsayici {
     max-width: 100%;
     min-width: 0;
 }
 
+/* Mobil profil butonunu kapatma ikonu ile aynı satıra kompakt biçimde sığdırır */
 .MobilOffcanvas .ProfilDropdownBtn {
     max-width: 100%;
     padding-left: 0.7rem !important;
     padding-right: 0.85rem !important;
 }
 
+/* Çok uzun kullanıcı adlarını üç nokta (...) ile kısaltarak mobil taşmayı önler */
 .MobilOffcanvas .ProfilKullaniciAd {
     display: inline-block;
-    max-width: 130px;
+    max-width: 175px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
 }
 
+/* Profil butonuna tıklanınca açılan açılır menü kutusu */
 .ProfilDropdownMenu {
     background-color: var(--header-alt);
     border: 1px solid var(--kenarlik);
@@ -891,15 +907,18 @@ body {
     z-index: 1060;
 }
 
+/* Koyu temada dropdown menü için daha belirgin gölge derinliği */
 [data-bs-theme="dark"] .ProfilDropdownMenu {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
+/* Açılır menünün en üstündeki kullanıcı ad/kullanıcı adı özet alanı */
 .ProfilDropdownBaslik {
     color: var(--metin-ana);
     max-width: 245px;
 }
 
+/* Profil açılır menüsündeki her bir bağlantı/buton satırı */
 .ProfilDropdownItem {
     display: flex;
     align-items: center;
@@ -912,6 +931,7 @@ body {
     transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
 }
 
+/* Menü öğesinin üzerine gelindiğinde vurgu rengi ve hafif sağa kayma efekti */
 .ProfilDropdownItem:hover,
 .ProfilDropdownItem:focus {
     background-color: var(--vurgu-renk);
@@ -919,6 +939,7 @@ body {
     padding-left: 1.05rem;
 }
 
+/* Yalnızca admin kullanıcılarda görünen Admin Paneli bağlantısı vurgusu */
 .ProfilDropdownAdminItem {
     color: var(--vurgu-renk);
 }
@@ -929,12 +950,14 @@ body {
     color: var(--vurgu-metin);
 }
 
+/* Çıkış Yap öğesi için kırmızı tehlike vurgusu */
 .ProfilDropdownCikisItem:hover,
 .ProfilDropdownCikisItem:focus {
     background-color: #dc3545;
     color: #ffffff;
 }
 
+/* Dropdown menü içindeki Bildirimler satırının sağındaki okunmamış sayaç rozeti */
 .BildirimMenuSayac {
     background-color: #dc3545;
     color: #ffffff;
