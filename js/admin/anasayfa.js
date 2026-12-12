@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     function kpiKartlariniGuncelle() {
         const kulEl = document.getElementById("kpi_kullanici_sayisi");
         const onayEl = document.getElementById("kpi_onay_sayisi");
+        const yorumEl = document.getElementById("kpi_yorum_sayisi");
         const katEl = document.getElementById("kpi_kategori_sayisi");
         const etkEl = document.getElementById("kpi_etiket_sayisi");
 
@@ -22,6 +23,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
         if (onayEl) {
             onayEl.textContent = String(window.AdminOrtak.onayBekleyenHaberleriGetir().length);
+        }
+        if (yorumEl) {
+            const aktifYorum = window.AdminOrtak.tumYorumlariGetir().filter((y) => !y.adminTarafindanSilindi).length;
+            yorumEl.textContent = String(aktifYorum);
         }
         if (katEl) {
             katEl.textContent = String(window.VeriYoneticisi.kategorileriGetir().length);
@@ -49,5 +54,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
     if (window.AdminEtiketler) {
         window.AdminEtiketler.bolumCiz("admin_ana_etiketler", { ozetModu: true });
+    }
+    if (window.AdminYorumlar) {
+        window.AdminYorumlar.bolumCiz("admin_ana_yorumlar", { ozetModu: true });
     }
 });

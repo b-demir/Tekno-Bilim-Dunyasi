@@ -77,6 +77,8 @@
         }
     }
 
+    const SAYFA_BOYUTU = 10;
+
     function bolumCiz(hedefId, secenekler = {}) {
         const kapsayici = document.getElementById(hedefId);
         if (!kapsayici || !global.VeriYoneticisi || !global.AdminOrtak) return;
@@ -86,7 +88,7 @@
         const durum = {
             arama: "",
             siralama: "kullanim",
-            tumuGoster: !ozetModu
+            sayfa: 1
         };
 
         kapsayici.innerHTML = `
@@ -137,7 +139,7 @@
                     </table>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 mt-2 border-top" style="border-color: var(--kenarlik) !important;" data-rol="alt-bilgi"></div>
+                <div class="pt-3 mt-2 border-top d-flex flex-column gap-2" style="border-color: var(--kenarlik) !important;" data-rol="alt-bilgi"></div>
             </div>
         `;
 
@@ -176,9 +178,9 @@
                 return e.ad.toLocaleLowerCase("tr-TR").includes(sorgu) || e.slug.includes(sorgu);
             });
 
-            const gosterilecek = (!durum.tumuGoster && ozetModu)
-                ? filtrelenmis.slice(0, 8)
-                : filtrelenmis;
+            const sayfaSonuc = global.AdminOrtak.sayfala(filtrelenmis, durum.sayfa, SAYFA_BOYUTU);
+            durum.sayfa = sayfaSonuc.sayfa;
+            const gosterilecek = sayfaSonuc.parca;
 
             tbody.replaceChildren();
 
@@ -260,26 +262,28 @@
             }
 
             altBilgi.replaceChildren();
-            const bilgi = document.createElement("span");
-            bilgi.className = "small opacity-75";
-            bilgi.textContent = `Gösterilen: ${gosterilecek.length} / ${filtrelenmis.length} etiket`;
-            altBilgi.appendChild(bilgi);
+            const sayfalamaEl = global.AdminOrtak.sayfalamaCubuguOlustur({
+                toplamEleman: filtrelenmis.length,
+                aktifSayfa: durum.sayfa,
+                sayfaBoyutu: SAYFA_BOYUTU,
+                birim: "etiket",
+                onDegis: (yeniSayfa) => {
+                    durum.sayfa = yeniSayfa;
+                    listeyiYenile();
+                }
+            });
+            if (sayfalamaEl) {
+                altBilgi.appendChild(sayfalamaEl);
+            } else {
+                const bosBilgi = document.createElement("span");
+                bosBilgi.className = "small opacity-75";
+                bosBilgi.textContent = "Gösterilecek etiket yok.";
+                altBilgi.appendChild(bosBilgi);
+            }
 
             if (ozetModu) {
                 const sag = document.createElement("div");
-                sag.className = "d-flex flex-wrap gap-2";
-
-                if (filtrelenmis.length > 8) {
-                    const acBtn = document.createElement("button");
-                    acBtn.type = "button";
-                    acBtn.className = "btn btn-sm AdminBtnIkincil rounded-pill px-3";
-                    acBtn.textContent = durum.tumuGoster ? "Daha Az Göster" : `Tümünü Göster (${filtrelenmis.length})`;
-                    acBtn.addEventListener("click", () => {
-                        durum.tumuGoster = !durum.tumuGoster;
-                        listeyiYenile();
-                    });
-                    sag.appendChild(acBtn);
-                }
+                sag.className = "d-flex justify-content-end";
 
                 const sayfaLink = document.createElement("a");
                 sayfaLink.href = "admin/etiketler.html";
@@ -308,6 +312,7 @@
         if (aramaInput) {
             aramaInput.addEventListener("input", () => {
                 durum.arama = aramaInput.value;
+                durum.sayfa = 1;
                 listeyiYenile();
             });
         }
@@ -315,6 +320,7 @@
         if (siralamaSelect) {
             siralamaSelect.addEventListener("change", () => {
                 durum.siralama = siralamaSelect.value;
+                durum.sayfa = 1;
                 listeyiYenile();
             });
         }

@@ -131,79 +131,42 @@
         });
     }
 
-    // Masaüstü navbar ve mobil offcanvas menüsüne "Yazar Paneli" bağlantısını ekler
+    function yazarPanelYetkisiVarMi(kullanici) {
+        if (!kullanici) return false;
+        return Boolean(kullanici.yazarMi || kullanici.rol === "admin");
+    }
+
+    function korumaliSayfadanYonlendir(kullanici) {
+        const yol = (global.location && global.location.pathname) ? global.location.pathname.toLowerCase() : "";
+        const korumaliSayfaMi = /(?:^|\/)(profil|bildirimler|yazar-panel)\.html$/.test(yol);
+        const yazarSayfasiMi = /(?:^|\/)yazar-panel\.html$/.test(yol);
+
+        if (korumaliSayfaMi && !kullanici) {
+            global.location.replace(new URL("index.html", document.baseURI).href);
+            return true;
+        }
+        if (yazarSayfasiMi && !yazarPanelYetkisiVarMi(kullanici)) {
+            global.location.replace(new URL("index.html", document.baseURI).href);
+            return true;
+        }
+        return false;
+    }
+
+    // Masaüstü navbar ve mobil offcanvas menüsünde yalnızca Profil Dropdown içinde Yazar Paneli bırakır;
+    // dış navbar ve mobil Sayfalar listesindeki varsa eski Yazar Paneli öğelerini temizler.
     function yazarMenusunuGuncelle() {
         const kullanici = guncelAktifKullaniciyiAl();
+        if (korumaliSayfadanYonlendir(kullanici)) return;
+
         const girisYapiliMi = Boolean(kullanici);
-        const yetkiliMi = Boolean(kullanici && (kullanici.yazarMi || kullanici.rol === "admin"));
-        const aktifSayfaYazarPaneliMi = global.location.pathname.endsWith("yazar-panel.html");
+        const yetkiliMi = yazarPanelYetkisiVarMi(kullanici);
 
         girisKayitLinkleriniGuncelle(girisYapiliMi);
         profilDropdownGuncelle(yetkiliMi);
         kapatmaButonuTemasiniGuncelle();
 
-        // 1. Masaüstü Navbar
-        const masaustuNav = document.querySelector(".AnaNavbar .navbar-nav");
-        if (masaustuNav) {
-            masaustuNav.querySelectorAll(".YazarPanelNavOgesi").forEach((el) => el.remove());
-
-            if (yetkiliMi) {
-                const li = document.createElement("li");
-                li.className = "nav-item YazarPanelNavOgesi";
-
-                const a = document.createElement("a");
-                a.href = "pages/yazar-panel.html";
-                a.className = `nav-link fw-semibold d-inline-flex align-items-center gap-1${aktifSayfaYazarPaneliMi ? " active" : ""}`;
-                if (aktifSayfaYazarPaneliMi) a.setAttribute("aria-current", "page");
-
-                const ikon = document.createElement("i");
-                ikon.className = "bi bi-pen-fill";
-                const metin = document.createElement("span");
-                metin.textContent = "Yazar Paneli";
-
-                a.appendChild(ikon);
-                a.appendChild(metin);
-                li.appendChild(a);
-
-                const ayrac = masaustuNav.querySelector(".MenuAyraciItem");
-                const dropdown = masaustuNav.querySelector(".dropdown");
-                const referans = dropdown || ayrac;
-                if (referans) {
-                    masaustuNav.insertBefore(li, referans);
-                } else {
-                    masaustuNav.appendChild(li);
-                }
-            }
-        }
-
-        // 2. Mobil Offcanvas Menü (Sayfalar listesinin içine Ana Sayfa'nın hemen altına)
-        const mobilSayfalarListe = document.querySelector("#mobil_sayfalar_dropdown ul");
-        const mobilAnaListe = document.querySelector("#mobil_menu_offcanvas nav > ul");
-        if (mobilAnaListe) {
-            mobilAnaListe.querySelectorAll(".YazarPanelMobilOgesi").forEach((el) => el.remove());
-        }
-
-        if (yetkiliMi && mobilSayfalarListe) {
-            const li = document.createElement("li");
-            li.className = "border-top OffcanvasKenarlik YazarPanelMobilOgesi";
-
-            const a = document.createElement("a");
-            a.href = "pages/yazar-panel.html";
-            a.className = `d-block ps-5 pe-4 py-2 text-decoration-none fw-semibold MobilDropdownAltLink${aktifSayfaYazarPaneliMi ? " active" : ""}`;
-            if (aktifSayfaYazarPaneliMi) a.setAttribute("aria-current", "page");
-            a.textContent = "Yazar Paneli";
-            a.addEventListener("click", mobilOffcanvasKapat);
-
-            li.appendChild(a);
-
-            const anaSayfaLink = mobilSayfalarListe.querySelector('a[href="index.html"]');
-            const anaSayfaLi = anaSayfaLink ? anaSayfaLink.closest("li") : null;
-            if (anaSayfaLi && anaSayfaLi.nextSibling) {
-                mobilSayfalarListe.insertBefore(li, anaSayfaLi.nextSibling);
-            } else {
-                mobilSayfalarListe.appendChild(li);
-            }
-        }
+        document.querySelectorAll(".AnaNavbar .YazarPanelNavOgesi, #mobil_menu_offcanvas .YazarPanelMobilOgesi")
+            .forEach((el) => el.remove());
     }
 
     function oturumGozlemcileriniBaslat() {
@@ -242,5 +205,10 @@
 
         document.addEventListener("tbd:oturumDegisti", yazarMenusunuGuncelle);
         global.addEventListener("tbd:kullanicilarDegisti", yazarMenusunuGuncelle);
+        global.addEventListener("storage", (olay) => {
+            if (!olay || !olay.key || olay.key === "tbd_aktif_kullanici" || olay.key === "tbd_kullanicilar") {
+                yazarMenusunuGuncelle();
+            }
+        });
     });
 })(window);

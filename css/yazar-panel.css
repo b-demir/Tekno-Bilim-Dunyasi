@@ -153,3 +153,73 @@
         height: 180px;
     }
 }
+
+/* Zengin Bileşen Editörü Stilleri */
+.YazarBlokToolbar,
+.YazarBlokAltEkle {
+    background-color: var(--arka-plan);
+    border: 1px dashed var(--kenarlik);
+    border-radius: 14px;
+}
+
+.YazarBlokEkleBtn {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.75rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.YazarBlokEkleBtn:hover {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarBlokKart {
+    background-color: var(--arka-plan);
+    border: 1px solid var(--kenarlik);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.YazarBlokKart:focus-within {
+    border-color: var(--vurgu-renk);
+}
+
+.YazarBlokBaslik {
+    border-bottom: 1px solid var(--kenarlik);
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.75rem;
+}
+
+.YazarBlokOnizlemeImg {
+    width: 100%;
+    max-width: 240px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--kenarlik);
+}
+
+.YazarGaleriOgeKart {
+    background-color: var(--header-alt);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
+    padding: 0.75rem;
+}
+
+.YazarModalIcerik {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 18px;
+}
+
+[data-bs-theme="dark"] .YazarModalIcerik .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}

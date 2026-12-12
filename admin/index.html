@@ -23,6 +23,7 @@
     <script src="js/admin/onay-haberler.js" defer></script>
     <script src="js/admin/kategoriler.js" defer></script>
     <script src="js/admin/etiketler.js" defer></script>
+    <script src="js/admin/yorumlar.js" defer></script>
     <script src="js/admin/anasayfa.js" defer></script>
 </head>
 
@@ -47,9 +48,9 @@
                 </div>
             </div>
 
-            <!-- 4 KPI Özet Kartı (Her biri kendi ayrı sayfasına linkli) -->
-            <section class="row g-3 mb-5" aria-label="Özet İstatistikler">
-                <div class="col-sm-6 col-xl-3">
+            <!-- 5 KPI Özet Kartı (Her biri kendi ayrı sayfasına linkli) -->
+            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-5" aria-label="Özet İstatistikler">
+                <div class="col">
                     <a href="admin/kullanicilar.html" class="text-decoration-none d-block h-100">
                         <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
                             <div>
@@ -64,7 +65,7 @@
                     </a>
                 </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col">
                     <a href="admin/onay-haberler.html" class="text-decoration-none d-block h-100">
                         <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
                             <div>
@@ -79,7 +80,22 @@
                     </a>
                 </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col">
+                    <a href="admin/yorumlar.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Toplam Yorum</div>
+                                <div id="kpi_yorum_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Yorumları denetle <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-chat-dots-fill"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
                     <a href="admin/kategoriler.html" class="text-decoration-none d-block h-100">
                         <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
                             <div>
@@ -94,7 +110,7 @@
                     </a>
                 </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col">
                     <a href="admin/etiketler.html" class="text-decoration-none d-block h-100">
                         <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
                             <div>
@@ -131,9 +147,9 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h2 id="bolum_baslik_onay" class="h5 fw-bold mb-0">
-                            <i class="bi bi-hourglass-split me-2"></i>2. Onay Bekleyen Haberler
+                            <i class="bi bi-newspaper me-2"></i>2. Haber ve Onay Yönetimi
                         </h2>
-                        <p class="small opacity-75 mb-0">Onay bekleyen haberleri önizleyin, düzenleyin, onaylayın veya reddedin.</p>
+                        <p class="small opacity-75 mb-0">Onay bekleyen ve yayınlanmış tüm haberleri yönetin; görünürlük, revize ve silme işlemlerini yapın.</p>
                     </div>
                     <a href="admin/onay-haberler.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
                         Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
@@ -159,7 +175,7 @@
             </section>
 
             <!-- 4. Bölüm: Etiketleri Düzenleme -->
-            <section class="mb-4" aria-labelledby="bolum_baslik_etiketler">
+            <section class="mb-5" aria-labelledby="bolum_baslik_etiketler">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h2 id="bolum_baslik_etiketler" class="h5 fw-bold mb-0">
@@ -172,6 +188,22 @@
                     </a>
                 </div>
                 <div id="admin_ana_etiketler"></div>
+            </section>
+
+            <!-- 5. Bölüm: Yorum Denetimi -->
+            <section class="mb-4" aria-labelledby="bolum_baslik_yorumlar">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_yorumlar" class="h5 fw-bold mb-0">
+                            <i class="bi bi-chat-dots-fill me-2"></i>5. Yorum Denetimi
+                        </h2>
+                        <p class="small opacity-75 mb-0">Haberlerdeki yorumları inceleyin, silin veya geri alın.</p>
+                    </div>
+                    <a href="admin/yorumlar.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_yorumlar"></div>
             </section>
 
         </div>

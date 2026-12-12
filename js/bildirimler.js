@@ -22,8 +22,24 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!aktifKullanici) {
         if (girisUyariEl) girisUyariEl.classList.remove("d-none");
         if (bolumEl) bolumEl.classList.add("d-none");
+        window.location.replace(new URL("index.html", document.baseURI).href);
         return;
     }
+
+    function oturumKontrolEtVeYonlendir() {
+        const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
+        if (!guncel) {
+            if (bolumEl) bolumEl.classList.add("d-none");
+            window.location.replace(new URL("index.html", document.baseURI).href);
+        }
+    }
+
+    document.addEventListener("tbd:oturumDegisti", oturumKontrolEtVeYonlendir);
+    window.addEventListener("storage", (olay) => {
+        if (!olay || !olay.key || olay.key === "tbd_aktif_kullanici") {
+            oturumKontrolEtVeYonlendir();
+        }
+    });
 
     if (girisUyariEl) girisUyariEl.classList.add("d-none");
     if (bolumEl) bolumEl.classList.remove("d-none");
@@ -163,9 +179,75 @@ document.addEventListener("DOMContentLoaded", async function () {
         tumDepoBildirimleriniYaz(yeniListe);
     }
 
-    function haberDetayLinki(bildirim) {
-        if (!bildirim.haberId) return "#";
-        return `pages/haber-detay.html?id=${encodeURIComponent(bildirim.haberId)}`;
+    function bildirimHedefBilgisi(bildirim) {
+        const tur = String((bildirim && (bildirim.tur || bildirim.tip)) || "").toLowerCase();
+        const haberId = bildirim && bildirim.haberId ? String(bildirim.haberId) : "";
+
+        if (tur === "yazar_atama") {
+            return {
+                href: "pages/yazar-panel.html",
+                linkVar: true,
+                butonMetni: "YAZAR PANELİNE GİT",
+                turEtiket: "Yazar Olarak Atandınız",
+                turSinif: "BildirimTurRozetYazar",
+                gorselliMi: false,
+                ikonSinif: "bi-pen-fill",
+                kartEtiket: "Yazar Yetkisi"
+            };
+        }
+
+        if (tur === "yorum_silindi") {
+            return {
+                href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}#yorumlar` : null,
+                linkVar: Boolean(haberId),
+                butonMetni: "HABERE GİT",
+                turEtiket: "Yorum Moderasyonu",
+                turSinif: "text-bg-danger",
+                gorselliMi: Boolean(bildirim && bildirim.gorsel),
+                ikonSinif: "bi-shield-x",
+                kartEtiket: "Moderasyon"
+            };
+        }
+
+        const onayVeyaYayinMi = tur === "haber_onaylandi" || tur === "okunmamis_haber" || tur === "haber_yayinlandi";
+        if (onayVeyaYayinMi) {
+            return {
+                href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}` : null,
+                linkVar: Boolean(haberId),
+                butonMetni: "HABERE GİT",
+                turEtiket: tur === "haber_onaylandi" ? "Haber Onaylandı" : "Okunmamış Haber",
+                turSinif: tur === "haber_onaylandi" ? "text-bg-success" : "BildirimTurRozetHaber",
+                gorselliMi: Boolean(haberId),
+                ikonSinif: "bi-newspaper",
+                kartEtiket: "Haber"
+            };
+        }
+
+        if (haberId) {
+            const revizeMi = tur === "revize_istegi";
+            const redMi = tur.includes("red");
+            return {
+                href: `pages/yazar-panel.html?duzenle=${encodeURIComponent(haberId)}`,
+                linkVar: true,
+                butonMetni: "HABERİ DÜZENLE",
+                turEtiket: revizeMi ? "Revize İstendi" : (redMi ? "Onaylanmadı / Reddedildi" : "Haber Düzenleme"),
+                turSinif: revizeMi ? "text-bg-warning text-dark" : "text-bg-danger",
+                gorselliMi: Boolean(bildirim && bildirim.gorsel),
+                ikonSinif: "bi-pencil-square",
+                kartEtiket: revizeMi ? "Revize" : "Düzenleme"
+            };
+        }
+
+        return {
+            href: null,
+            linkVar: false,
+            butonMetni: "",
+            turEtiket: "Sistem Bildirimi",
+            turSinif: "BildirimTurRozetHaber",
+            gorselliMi: false,
+            ikonSinif: "bi-bell-fill",
+            kartEtiket: "Sistem Bildirimi"
+        };
     }
 
     function tabloSatiriOlustur(bildirim) {
@@ -173,16 +255,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         const tr = document.createElement("tr");
         tr.className = okunduMu ? "BildirimOkunduSatir" : "BildirimOkunmamisSatir";
 
-        const haberMi = bildirim.tur === "okunmamis_haber" || Boolean(bildirim.haberId);
-        const yazarAtamaMi = bildirim.tur === "yazar_atama";
+        const hedef = bildirimHedefBilgisi(bildirim);
 
         // Sol hücre: Görsel (Son Yazılar tablosu ile birebir aynı hücre yapısı)
         const gorselTd = document.createElement("td");
         gorselTd.className = "TabloGorselHucre";
 
-        if (haberMi) {
+        if (hedef.gorselliMi && hedef.linkVar) {
             const gorselLink = document.createElement("a");
-            gorselLink.href = haberDetayLinki(bildirim);
+            gorselLink.href = hedef.href;
             if (!okunduMu) {
                 gorselLink.addEventListener("click", () => bildirimOkunduDegistir(bildirim.id, true));
             }
@@ -200,12 +281,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             const ikonKutu = document.createElement("div");
             ikonKutu.className = "BildirimYazarGorselIkon";
             const ikon = document.createElement("i");
-            ikon.className = yazarAtamaMi ? "bi bi-pen-fill" : "bi bi-bell-fill";
+            ikon.className = `bi ${hedef.ikonSinif}`;
             ikonKutu.appendChild(ikon);
 
             const etiket = document.createElement("span");
             etiket.className = "fw-bold small text-uppercase";
-            etiket.textContent = yazarAtamaMi ? "Yazar Yetkisi" : "Sistem Bildirimi";
+            etiket.textContent = hedef.kartEtiket;
 
             kutu.appendChild(ikonKutu);
             kutu.appendChild(etiket);
@@ -226,14 +307,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         durumBadge.textContent = okunduMu ? "Okundu" : "Yeni";
 
         const turBadge = document.createElement("span");
-        turBadge.className = yazarAtamaMi
-            ? "badge BildirimTurRozetYazar text-uppercase px-2 py-1"
-            : "badge BildirimTurRozetHaber text-uppercase px-2 py-1";
-        turBadge.textContent = yazarAtamaMi ? "Yazar Olarak Atandınız" : "Okunmamış Haber";
+        turBadge.className = `badge ${hedef.turSinif} text-uppercase px-2 py-1`;
+        turBadge.textContent = hedef.turEtiket;
 
         const katBadge = document.createElement("span");
         katBadge.className = "badge EditorRozet text-uppercase px-2 py-1";
-        katBadge.textContent = bildirim.kategoriAdi || (yazarAtamaMi ? "Yetki" : "Genel");
+        katBadge.textContent = bildirim.kategoriAdi || hedef.kartEtiket;
 
         const tarihSpan = document.createElement("span");
         tarihSpan.innerHTML = '<i class="bi bi-clock me-1"></i>';
@@ -246,11 +325,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const h3 = document.createElement("h3");
         h3.className = "h5 fw-bold mb-2";
-        if (haberMi && bildirim.haberId) {
+        if (hedef.linkVar) {
             const baslikLink = document.createElement("a");
-            baslikLink.href = haberDetayLinki(bildirim);
+            baslikLink.href = hedef.href;
             baslikLink.className = "text-decoration-none TabloBaslikLink";
-            baslikLink.textContent = bildirim.baslik || "Yeni Haber";
+            baslikLink.textContent = bildirim.baslik || "Yeni Bildirim";
             if (!okunduMu) {
                 baslikLink.addEventListener("click", () => bildirimOkunduDegistir(bildirim.id, true));
             }
@@ -286,11 +365,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         const aksiyonlar = document.createElement("div");
         aksiyonlar.className = "d-flex flex-wrap align-items-center gap-2";
 
-        if (haberMi && bildirim.haberId) {
+        if (hedef.linkVar) {
             const okuLink = document.createElement("a");
-            okuLink.href = haberDetayLinki(bildirim);
+            okuLink.href = hedef.href;
             okuLink.className = "btn btn-sm px-3 fw-semibold DevaminiOkuBtn";
-            okuLink.textContent = "HABERE GİT";
+            okuLink.textContent = hedef.butonMetni;
             if (!okunduMu) {
                 okuLink.addEventListener("click", () => bildirimOkunduDegistir(bildirim.id, true));
             }

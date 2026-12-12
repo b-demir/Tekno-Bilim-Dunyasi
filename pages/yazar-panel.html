@@ -340,11 +340,46 @@
                                 </div>
                             </div>
 
-                            <!-- İçerik -->
+                            <!-- Zengin İçerik Bileşenleri Editörü -->
                             <div class="col-12">
-                                <label for="yazar_haber_icerik" class="form-label small fw-bold">Haber İçeriği *</label>
-                                <textarea id="yazar_haber_icerik" rows="7" class="form-control YazarInput" required
-                                    placeholder="Haber metninizi yazın. Paragrafları boş satırla ayırabilirsiniz."></textarea>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <label class="form-label small fw-bold mb-0">
+                                        Haber İçeriği (Bileşen Editörü) *
+                                    </label>
+                                    <button type="button" id="yazar_onizleme_btn" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu">
+                                        <i class="bi bi-eye me-1"></i>Canlı Önizleme
+                                    </button>
+                                </div>
+
+                                <div id="yazar_blok_arac_cubugu" class="YazarBlokToolbar p-2 p-md-3 mb-3">
+                                    <div class="small opacity-75 fw-semibold mb-2">
+                                        <i class="bi bi-plus-square me-1"></i>İçeriğe Bileşen Ekle (İstediğiniz sırayla görsel ve blok ekleyin):
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="paragraf"><i class="bi bi-text-paragraph me-1"></i>Paragraf</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alt_baslik"><i class="bi bi-type-h2 me-1"></i>Alt Başlık</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="gorsel"><i class="bi bi-image me-1"></i>Görsel</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="galeri"><i class="bi bi-images me-1"></i>Galeri</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alinti"><i class="bi bi-quote me-1"></i>Alıntı</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="liste"><i class="bi bi-list-ul me-1"></i>Liste</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="bilgi_kutusu"><i class="bi bi-info-square me-1"></i>Bilgi Kutusu</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="kod"><i class="bi bi-code-square me-1"></i>Kod Bloğu</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="tablo"><i class="bi bi-table me-1"></i>Tablo</button>
+                                        <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="ayirici"><i class="bi bi-hr me-1"></i>Ayırıcı</button>
+                                    </div>
+                                </div>
+
+                                <div id="yazar_bloklar_listesi" class="d-flex flex-column gap-3"></div>
+
+                                <div id="yazar_blok_alt_ekle" class="YazarBlokAltEkle d-flex flex-wrap align-items-center gap-2 mt-3 p-2">
+                                    <span class="small fw-semibold opacity-75 me-1">Sona hızlı ekle:</span>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="paragraf">+ Paragraf</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alt_baslik">+ Alt Başlık</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="gorsel">+ Görsel</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="galeri">+ Galeri</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="bilgi_kutusu">+ Bilgi Kutusu</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="tablo">+ Tablo</button>
+                                </div>
                             </div>
                         </div>
 
@@ -371,6 +406,8 @@
                             <button type="button" class="btn YazarFiltreBtn Aktif" data-yazar-filtre="tumu">Tümü</button>
                             <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="onay">Onay Bekleyenler</button>
                             <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="yayinda">Yayında</button>
+                            <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="gizli">Onaylandı (Gizli)</button>
+                            <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="revize">Revize İstendi</button>
                             <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="taslak">Taslak / İptal</button>
                         </div>
 
@@ -435,6 +472,31 @@
         aria-label="Sayfanın en üstüne çık" title="Yukarı Çık">
         <i class="bi bi-arrow-up fs-5"></i>
     </button>
+
+    <!-- Yazar Canlı Önizleme Modalı -->
+    <div class="modal fade" id="yazar_onizleme_modal" tabindex="-1" aria-labelledby="yazar_onizleme_baslik" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content YazarModalIcerik">
+                <div class="modal-header border-bottom YazarAyirac">
+                    <div>
+                        <div id="yazar_onizleme_kategoriler" class="d-flex flex-wrap gap-1 mb-1"></div>
+                        <h2 id="yazar_onizleme_baslik" class="modal-title h5 fw-bold mb-0">Haber Önizleme</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <img id="yazar_onizleme_kapak" src="img/teknoloji_resim1.jpg" alt="Kapak görseli"
+                        class="w-100 rounded-3 border mb-3" style="max-height: 280px; object-fit: cover;">
+                    <p id="yazar_onizleme_ozet" class="fw-semibold mb-3"></p>
+                    <hr class="YazarAyirac">
+                    <div id="yazar_onizleme_bloklar" class="d-flex flex-column gap-3"></div>
+                </div>
+                <div class="modal-footer border-top YazarAyirac">
+                    <button type="button" class="btn btn-sm rounded-pill px-4 fw-semibold KayitButonu" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </body>
 

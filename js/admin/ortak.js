@@ -12,7 +12,8 @@
     const ADMIN_SAYFALARI = [
         { anahtar: "anasayfa", ad: "Ana Sayfa", baslik: "Admin Ana Sayfa", href: "admin/index.html", ikon: "bi-speedometer2", sayacId: null },
         { anahtar: "kullanicilar", ad: "Kullanıcılar", baslik: "Kullanıcıları Düzenleme", href: "admin/kullanicilar.html", ikon: "bi-people-fill", sayacId: "nav_sayac_kullanicilar" },
-        { anahtar: "onay-haberler", ad: "Onay Bekleyenler", baslik: "Onay Bekleyen Haberler", href: "admin/onay-haberler.html", ikon: "bi-hourglass-split", sayacId: "nav_sayac_onay" },
+        { anahtar: "onay-haberler", ad: "Haber & Onay", baslik: "Haber ve Onay Yönetimi", href: "admin/onay-haberler.html", ikon: "bi-newspaper", sayacId: "nav_sayac_onay" },
+        { anahtar: "yorumlar", ad: "Yorumlar", baslik: "Yorum Denetimi", href: "admin/yorumlar.html", ikon: "bi-chat-dots-fill", sayacId: "nav_sayac_yorumlar" },
         { anahtar: "kategoriler", ad: "Kategoriler", baslik: "Kategorileri Düzenleme", href: "admin/kategoriler.html", ikon: "bi-tags-fill", sayacId: "nav_sayac_kategoriler" },
         { anahtar: "etiketler", ad: "Etiketler", baslik: "Etiketleri Düzenleme", href: "admin/etiketler.html", ikon: "bi-hash", sayacId: "nav_sayac_etiketler" }
     ];
@@ -127,12 +128,83 @@
         }
     }
 
+    function _adminProfilDropdownHtml(aktifKullanici, mobilMi) {
+        const adminAdi = aktifKullanici ? aktifKullanici.adSoyad : "Yönetici";
+        const kullaniciAdi = (aktifKullanici && aktifKullanici.kullaniciAdi) || "admin";
+        const eposta = (aktifKullanici && aktifKullanici.eposta) || "";
+        const rozetId = mobilMi ? "nav_sayac_bildirim_mobil" : "nav_sayac_bildirim";
+        const menuRozetId = mobilMi ? "nav_sayac_bildirim_mobil_menu" : "nav_sayac_bildirim_menu";
+        const kapsayiciSinif = mobilMi
+            ? "dropdown ProfilDropdownKapsayici mw-100"
+            : "dropdown ProfilDropdownKapsayici";
+        const btnSinif = mobilMi
+            ? "btn btn-sm rounded-pill px-3 fw-bold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-1 mw-100"
+            : "btn btn-sm rounded-pill px-3 fw-semibold KullaniciRozetButon ProfilDropdownBtn dropdown-toggle position-relative d-inline-flex align-items-center gap-2";
+        const adSinif = mobilMi ? "ProfilKullaniciAd text-truncate" : "ProfilKullaniciAd";
+        const menuSinif = mobilMi
+            ? "dropdown-menu dropdown-menu-start ProfilDropdownMenu"
+            : "dropdown-menu dropdown-menu-end ProfilDropdownMenu";
+
+        return `
+            <div class="${kapsayiciSinif}">
+                <button type="button" class="${btnSinif}" data-bs-toggle="dropdown" data-bs-auto-close="true"
+                    aria-expanded="false" aria-label="Profil menüsü">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    <span class="${adSinif}">${htmlKacir(adminAdi)}</span>
+                    <span class="badge text-bg-warning text-dark">Admin</span>
+                    <span id="${rozetId}" class="badge rounded-pill BildirimRozetSayac d-none" aria-label="Okunmamış bildirim sayısı">0</span>
+                </button>
+
+                <ul class="${menuSinif}">
+                    <li class="ProfilDropdownBaslik px-3 py-2">
+                        <div class="fw-bold small text-truncate">${htmlKacir(adminAdi)}</div>
+                        <div class="small opacity-75 text-truncate">@${htmlKacir(kullaniciAdi)}${eposta ? " • " + htmlKacir(eposta) : ""}</div>
+                    </li>
+                    <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                    <li>
+                        <a class="dropdown-item ProfilDropdownItem" href="index.html">
+                            <i class="bi bi-house-door" aria-hidden="true"></i>
+                            <span>Siteye Dön</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item ProfilDropdownItem" href="pages/profil.html">
+                            <i class="bi bi-person-gear" aria-hidden="true"></i>
+                            <span>Profil</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item ProfilDropdownItem d-flex align-items-center justify-content-between gap-3" href="pages/bildirimler.html">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-bell" aria-hidden="true"></i>
+                                <span>Bildirimler</span>
+                            </span>
+                            <span id="${menuRozetId}" class="badge rounded-pill BildirimMenuSayac d-none">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item ProfilDropdownItem" href="pages/yazar-panel.html">
+                            <i class="bi bi-pen" aria-hidden="true"></i>
+                            <span>Yazar Paneli</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
+                    <li>
+                        <button type="button" class="dropdown-item ProfilDropdownItem ProfilDropdownCikisItem AdminCikisBtn">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            <span>Çıkış</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        `;
+    }
+
     function navbarCiz(aktifSayfa) {
         const header = document.getElementById("admin_navbar_alani");
         if (!header) return;
 
         const aktifKullanici = global.VeriYoneticisi ? global.VeriYoneticisi.aktifKullaniciyiGetir() : null;
-        const adminAdi = aktifKullanici ? aktifKullanici.adSoyad : "Yönetici";
         const aktifTema = document.documentElement.getAttribute("data-bs-theme") || "light";
 
         header.className = "AdminNavbarWrap";
@@ -142,40 +214,17 @@
                 <div class="AdminUstSerit py-2">
                     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="d-flex align-items-center gap-2 small">
-                            <i class="bi bi-shield-lock-fill text-warning"></i>
+                            <i class="bi bi-shield-lock-fill AdminUstIkon"></i>
                             <span class="fw-bold text-uppercase AdminUstEtiket">Yönetim Paneli</span>
-                            <span class="opacity-50">|</span>
-                            <span class="opacity-75">
-                                <i class="bi bi-person-badge me-1"></i>${htmlKacir(adminAdi)}
-                            </span>
                         </div>
 
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <a href="index.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminUstLinkBtn">
-                                <i class="bi bi-house-door me-1"></i>Siteye Dön
-                            </a>
-
-                            <a href="pages/yazar-panel.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminUstLinkBtn">
-                                <i class="bi bi-pen me-1"></i>Yazar Paneli
-                            </a>
-
-                            <a href="pages/profil.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminUstLinkBtn">
-                                <i class="bi bi-person-circle me-1"></i>Profilim
-                            </a>
-
-                            <a href="pages/bildirimler.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminUstLinkBtn position-relative">
-                                <i class="bi bi-bell me-1"></i>Bildirimler
-                                <span id="nav_sayac_bildirim" class="badge rounded-pill AdminBildirimSayac d-none">0</span>
-                            </a>
-
+                        <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm rounded-circle AdminTemaBtn"
                                 aria-label="Temayı değiştir" title="Açık / Koyu Mod">
                                 <i class="bi ${aktifTema === "dark" ? "bi-sun-fill" : "bi-moon-stars-fill"} AdminTemaIkon"></i>
                             </button>
 
-                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold AdminCikisBtn">
-                                <i class="bi bi-box-arrow-right me-1"></i>Çıkış
-                            </button>
+                            ${_adminProfilDropdownHtml(aktifKullanici, false)}
                         </div>
                     </div>
                 </div>
@@ -239,17 +288,13 @@
         offcanvasEl.className = "offcanvas offcanvas-end AdminOffcanvas";
         offcanvasEl.tabIndex = -1;
         offcanvasEl.id = "admin_mobil_offcanvas";
-        offcanvasEl.setAttribute("aria-labelledby", "admin_mobil_baslik");
+        offcanvasEl.setAttribute("aria-label", "Yönetim Paneli Mobil Menüsü");
         offcanvasEl.innerHTML = `
             <div class="offcanvas-header border-bottom" style="border-color: var(--kenarlik) !important;">
-                <div>
-                    <div id="admin_mobil_baslik" class="fw-bold d-flex align-items-center gap-2">
-                        <i class="bi bi-shield-lock-fill text-warning"></i>
-                        <span>Yönetim Paneli</span>
-                    </div>
-                    <div class="small opacity-75">${htmlKacir(adminAdi)}</div>
+                <div style="min-width: 0; flex: 1 1 auto;">
+                    ${_adminProfilDropdownHtml(aktifKullanici, true)}
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
             </div>
 
             <div class="offcanvas-body d-flex flex-column gap-3 p-3">
@@ -271,41 +316,6 @@
                             `).join("")}
                         </ul>
                     </nav>
-                </div>
-
-                <hr class="my-1" style="border-color: var(--kenarlik); opacity: 1;">
-
-                <div>
-                    <div class="small fw-bold text-uppercase opacity-75 mb-2 px-2">Hızlı Bağlantılar</div>
-                    <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
-                        <li>
-                            <a href="index.html" class="AdminOffcanvasLink">
-                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-house-door"></i><span>Siteye Dön</span></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="pages/yazar-panel.html" class="AdminOffcanvasLink">
-                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-pen"></i><span>Yazar Paneli</span></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="pages/profil.html" class="AdminOffcanvasLink">
-                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-person-circle"></i><span>Profilim</span></span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="pages/bildirimler.html" class="AdminOffcanvasLink">
-                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-bell"></i><span>Bildirimler</span></span>
-                                <span id="nav_sayac_bildirim_mobil" class="badge rounded-pill AdminBildirimSayac d-none">0</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="mt-auto pt-2 border-top" style="border-color: var(--kenarlik) !important;">
-                    <button type="button" class="btn w-100 rounded-pill fw-semibold AdminCikisBtn py-2">
-                        <i class="bi bi-box-arrow-right me-1"></i>Çıkış Yap
-                    </button>
                 </div>
             </div>
         `;
@@ -332,9 +342,11 @@
 
         const kulSayi = String(global.VeriYoneticisi.kullanicilariGetir().length);
         const bekleyenSayi = onayBekleyenHaberleriGetir().length;
+        const aktifYorumSayisi = String(tumYorumlariGetir().filter((y) => !y.adminTarafindanSilindi).length);
         const katSayi = String(global.VeriYoneticisi.kategorileriGetir().length);
         const etkSayi = String(etiketleriGetir().length);
         const okunmamisSayi = okunmamisBildirimSayisiGetir();
+        const rozetMetni = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
 
         ["nav_sayac_kullanicilar", "nav_sayac_kullanicilar_mobil"].forEach((id) => {
             const el = document.getElementById(id);
@@ -349,6 +361,11 @@
             }
         });
 
+        ["nav_sayac_yorumlar", "nav_sayac_yorumlar_mobil"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = aktifYorumSayisi;
+        });
+
         ["nav_sayac_kategoriler", "nav_sayac_kategoriler_mobil"].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.textContent = katSayi;
@@ -359,10 +376,10 @@
             if (el) el.textContent = etkSayi;
         });
 
-        ["nav_sayac_bildirim", "nav_sayac_bildirim_mobil"].forEach((id) => {
+        ["nav_sayac_bildirim", "nav_sayac_bildirim_menu", "nav_sayac_bildirim_mobil", "nav_sayac_bildirim_mobil_menu"].forEach((id) => {
             const el = document.getElementById(id);
             if (el) {
-                el.textContent = String(okunmamisSayi);
+                el.textContent = rozetMetni;
                 el.classList.toggle("d-none", okunmamisSayi <= 0);
             }
         });
@@ -397,7 +414,25 @@
                 </div>
             `;
         }
+        global.location.replace(new URL("pages/giris.html", document.baseURI).href);
         return false;
+    }
+
+    function adminOturumIzle() {
+        const kontrolEt = () => {
+            if (!global.VeriYoneticisi || !global.VeriYoneticisi.aktifKullaniciAdminMi()) {
+                const main = document.querySelector("main");
+                if (main) main.classList.add("d-none");
+                global.location.replace(new URL("pages/giris.html", document.baseURI).href);
+            }
+        };
+        document.addEventListener("tbd:oturumDegisti", kontrolEt);
+        global.addEventListener("tbd:kullanicilarDegisti", kontrolEt);
+        global.addEventListener("storage", (olay) => {
+            if (!olay || !olay.key || olay.key === "tbd_aktif_kullanici" || olay.key === "tbd_kullanicilar") {
+                kontrolEt();
+            }
+        });
     }
 
     // ==================== KULLANICI ENGEL İŞLEMLERİ ====================
@@ -588,54 +623,238 @@
         return tum.filter((h) => h.durum === "onay_bekliyor" || Boolean(h.duzenlemeOnayBekliyor && h.bekleyenDuzenleme));
     }
 
+    // ==================== SAYFALAMA (PAGINATION) YARDIMCILARI ====================
+
+    function sayfala(liste, aktifSayfa, sayfaBoyutu = 10) {
+        const kaynak = Array.isArray(liste) ? liste : [];
+        const boyut = Math.max(1, Number(sayfaBoyutu) || 10);
+        const toplam = kaynak.length;
+        const toplamSayfa = Math.max(1, Math.ceil(toplam / boyut));
+        const sayfa = Math.min(Math.max(1, Number(aktifSayfa) || 1), toplamSayfa);
+        const baslangic = (sayfa - 1) * boyut;
+        const parca = kaynak.slice(baslangic, baslangic + boyut);
+        return {
+            parca,
+            sayfa,
+            toplamSayfa,
+            toplam,
+            baslangic,
+            bitis: baslangic + parca.length
+        };
+    }
+
+    function _sayfaDugmeleriDizisi(sayfa, toplamSayfa) {
+        if (toplamSayfa <= 7) {
+            return Array.from({ length: toplamSayfa }, (_, i) => i + 1);
+        }
+        const dugmeler = [1];
+        const sol = Math.max(2, sayfa - 1);
+        const sag = Math.min(toplamSayfa - 1, sayfa + 1);
+        if (sol > 2) dugmeler.push("...");
+        for (let i = sol; i <= sag; i++) dugmeler.push(i);
+        if (sag < toplamSayfa - 1) dugmeler.push("...");
+        dugmeler.push(toplamSayfa);
+        return dugmeler;
+    }
+
+    function sayfalamaCubuguOlustur({ toplamEleman, aktifSayfa = 1, sayfaBoyutu = 10, birim = "kayıt", onDegis }) {
+        const toplam = Number(toplamEleman) || 0;
+        if (toplam <= 0) return null;
+
+        const boyut = Math.max(1, Number(sayfaBoyutu) || 10);
+        const toplamSayfa = Math.max(1, Math.ceil(toplam / boyut));
+        const sayfa = Math.min(Math.max(1, Number(aktifSayfa) || 1), toplamSayfa);
+        const baslangic = (sayfa - 1) * boyut;
+        const bitis = Math.min(toplam, baslangic + boyut);
+
+        const kapsayici = document.createElement("div");
+        kapsayici.className = "AdminSayfalama d-flex flex-wrap justify-content-between align-items-center gap-2";
+
+        const bilgi = document.createElement("span");
+        bilgi.className = "small opacity-75";
+        bilgi.textContent = `${baslangic + 1}–${bitis} / Toplam ${toplam} ${birim} (Sayfa ${sayfa} / ${toplamSayfa})`;
+        kapsayici.appendChild(bilgi);
+
+        if (toplamSayfa > 1) {
+            const nav = document.createElement("nav");
+            nav.className = "d-flex flex-wrap align-items-center gap-1";
+            nav.setAttribute("aria-label", "Sayfa geçişi");
+
+            const dugmeOlustur = (etiketHtml, hedefSayfa, devreDisi, aktifMi, ariaEtiket) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `AdminSayfaBtn ${aktifMi ? "Aktif" : ""}`;
+                btn.innerHTML = etiketHtml;
+                btn.disabled = Boolean(devreDisi);
+                if (ariaEtiket) btn.setAttribute("aria-label", ariaEtiket);
+                if (aktifMi) btn.setAttribute("aria-current", "page");
+                if (!devreDisi && !aktifMi && typeof onDegis === "function") {
+                    btn.addEventListener("click", () => onDegis(hedefSayfa));
+                }
+                return btn;
+            };
+
+            nav.appendChild(dugmeOlustur('<i class="bi bi-chevron-left"></i>', sayfa - 1, sayfa <= 1, false, "Önceki sayfa"));
+
+            _sayfaDugmeleriDizisi(sayfa, toplamSayfa).forEach((oge) => {
+                if (oge === "...") {
+                    const noktalar = document.createElement("span");
+                    noktalar.className = "px-1 small opacity-75";
+                    noktalar.textContent = "…";
+                    nav.appendChild(noktalar);
+                } else {
+                    nav.appendChild(dugmeOlustur(String(oge), oge, false, oge === sayfa, `Sayfa ${oge}`));
+                }
+            });
+
+            nav.appendChild(dugmeOlustur('<i class="bi bi-chevron-right"></i>', sayfa + 1, sayfa >= toplamSayfa, false, "Sonraki sayfa"));
+            kapsayici.appendChild(nav);
+        }
+
+        return kapsayici;
+    }
+
     function haberOnayla(id) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
         const mevcut = global.VeriYoneticisi.haberGetir(id);
+        if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
 
-        if (mevcut && mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
+        let guncellemeVerisi;
+        let duzenlemeOnayiMi = false;
+
+        if (mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
+            duzenlemeOnayiMi = true;
             const bekleyen = mevcut.bekleyenDuzenleme;
             const katIdler = haberKategoriIdleriniAl(bekleyen);
             const katAdlar = haberKategoriAdlariniAl(bekleyen);
-            const guncel = {
-                ...bekleyen,
+            guncellemeVerisi = {
+                baslik: bekleyen.baslik,
+                ozet: bekleyen.ozet,
+                okumaSuresi: bekleyen.okumaSuresi || mevcut.okumaSuresi,
                 kategoriId: katIdler[0] || mevcut.kategoriId,
                 kategoriAdi: katAdlar[0] || mevcut.kategoriAdi,
                 kategoriIdler: katIdler,
                 kategoriAdlari: katAdlar,
-                durum: "yayinda",
+                etiketler: Array.isArray(bekleyen.etiketler) ? bekleyen.etiketler : mevcut.etiketler,
+                kapakGorsel: bekleyen.kapakGorsel || mevcut.kapakGorsel,
+                icerikBloklari: Array.isArray(bekleyen.icerikBloklari) ? bekleyen.icerikBloklari : mevcut.icerikBloklari,
+                durum: "gizli",
+                gorunurMu: false,
+                onaylandiMi: true,
                 duzenlemeOnayBekliyor: false,
                 bekleyenDuzenleme: null,
+                revizeMesaji: "",
                 goreceliTarih: "Güncellendi"
             };
-            delete guncel.gonderimTarihi;
-
-            const sonuc = global.VeriYoneticisi.haberGuncelle(id, guncel);
-            if (sonuc.basarili && sonuc.veri) {
-                _haberEtiketleriniDepoyaSenkronizeEt(sonuc.veri.etiketler);
-                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
-            }
-            return { ...sonuc, duzenlemeOnayiMi: true };
+        } else {
+            // İlk onayda görünürlük kapalı ("gizli") başlar; admin görünürlüğü açınca yayına geçer.
+            guncellemeVerisi = {
+                durum: "gizli",
+                gorunurMu: false,
+                onaylandiMi: true,
+                duzenlemeOnayBekliyor: false,
+                bekleyenDuzenleme: null,
+                revizeMesaji: "",
+                goreceliTarih: mevcut.goreceliTarih || "Az önce",
+                yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin()
+            };
         }
 
-        if (typeof global.VeriYoneticisi.haberOnayla === "function") {
-            const sonuc = global.VeriYoneticisi.haberOnayla(id);
-            if (sonuc && sonuc.basarili) {
-                if (sonuc.veri) _haberEtiketleriniDepoyaSenkronizeEt(sonuc.veri.etiketler);
-                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
-            }
-            return sonuc;
-        }
-        const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
-            durum: "yayinda",
-            goreceliTarih: "Az önce",
-            yayinTarihiMetin: bugununTarihiMetin()
-        });
-        if (sonuc.basarili && sonuc.veri) {
+        const sonuc = global.VeriYoneticisi.haberGuncelle(id, guncellemeVerisi);
+        if (sonuc && sonuc.basarili && sonuc.veri) {
             _haberEtiketleriniDepoyaSenkronizeEt(sonuc.veri.etiketler);
-            tumKullanicilaraHaberBildirimiGonder(sonuc.veri);
+            if (mevcut.yazar && mevcut.yazar.id) {
+                bildirimEkle({
+                    kullaniciId: mevcut.yazar.id,
+                    tur: "haber_onaylandi",
+                    baslik: `"${sonuc.veri.baslik}" onaylandı`,
+                    ozet: "Haberiniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.",
+                    kategoriAdi: (haberKategoriAdlariniAl(sonuc.veri)[0]) || "Haber",
+                    haberId: sonuc.veri.id,
+                    gorsel: global.VeriYoneticisi.gorselUrlCoz(sonuc.veri.kapakGorsel),
+                    goreceliTarih: "Az önce"
+                });
+            }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        }
+        return { ...sonuc, duzenlemeOnayiMi };
+    }
+
+    function haberGorunurlukDegistir(id, gorunurMu) {
+        if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        const mevcut = global.VeriYoneticisi.haberGetir(id);
+        if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
+
+        const acik = Boolean(gorunurMu);
+        const ilkYayinMi = acik && !mevcut.bildirimGonderildiMi;
+
+        const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
+            durum: acik ? "yayinda" : "gizli",
+            gorunurMu: acik,
+            onaylandiMi: true,
+            revizeMesaji: acik ? "" : (mevcut.revizeMesaji || ""),
+            bildirimGonderildiMi: acik ? true : Boolean(mevcut.bildirimGonderildiMi),
+            yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin()
+        });
+
+        if (sonuc && sonuc.basarili && sonuc.veri) {
+            if (ilkYayinMi) {
+                tumKullanicilaraHaberBildirimiGonder(sonuc.veri);
+            }
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
         }
         return sonuc;
+    }
+
+    function haberRevizeVer(id, revizeMesaji) {
+        if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        const temizMesaj = String(revizeMesaji || "").trim();
+        if (temizMesaj.length < 3) {
+            return { basarili: false, mesaj: "Lütfen en az 3 karakterlik bir revize açıklaması girin." };
+        }
+        const mevcut = global.VeriYoneticisi.haberGetir(id);
+        if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
+
+        const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
+            durum: "revize",
+            gorunurMu: false,
+            revizeMesaji: temizMesaj,
+            duzenlemeOnayBekliyor: false,
+            bekleyenDuzenleme: null
+        });
+
+        if (sonuc && sonuc.basarili && sonuc.veri) {
+            if (mevcut.yazar && mevcut.yazar.id) {
+                bildirimEkle({
+                    kullaniciId: mevcut.yazar.id,
+                    tur: "revize_istegi",
+                    baslik: `"${sonuc.veri.baslik}" için revize istendi`,
+                    ozet: temizMesaj,
+                    kategoriAdi: (haberKategoriAdlariniAl(sonuc.veri)[0]) || "Editör Notu",
+                    haberId: sonuc.veri.id,
+                    gorsel: global.VeriYoneticisi.gorselUrlCoz(sonuc.veri.kapakGorsel),
+                    goreceliTarih: "Az önce"
+                });
+            }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        }
+        return sonuc;
+    }
+
+    function _redBildirimiGonder(haber, duzenlemeReddiMi) {
+        if (!haber || !haber.yazar || !haber.yazar.id || !global.VeriYoneticisi) return;
+        bildirimEkle({
+            kullaniciId: haber.yazar.id,
+            tur: duzenlemeReddiMi ? "duzenleme_reddedildi" : "haber_reddedildi",
+            baslik: duzenlemeReddiMi
+                ? `"${haber.baslik}" düzenleme talebi reddedildi`
+                : `"${haber.baslik}" onaylanmadı (taslağa çekildi)`,
+            ozet: "Haberi yazar panelinde düzenleyip tekrar onaya gönderebilirsiniz.",
+            kategoriAdi: (haberKategoriAdlariniAl(haber)[0]) || "Haber",
+            haberId: haber.id,
+            gorsel: global.VeriYoneticisi.gorselUrlCoz(haber.kapakGorsel),
+            goreceliTarih: "Az önce"
+        });
     }
 
     function haberReddet(id, hedefDurum) {
@@ -648,6 +867,7 @@
                 bekleyenDuzenleme: null
             });
             if (sonuc.basarili) {
+                _redBildirimiGonder(sonuc.veri || mevcut, true);
                 global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
             }
             return { ...sonuc, duzenlemeReddiMi: true };
@@ -657,12 +877,114 @@
         if (typeof global.VeriYoneticisi.haberReddet === "function") {
             const sonuc = global.VeriYoneticisi.haberReddet(id, durum);
             if (sonuc && sonuc.basarili) {
+                _redBildirimiGonder(sonuc.veri || mevcut, false);
                 global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
             }
             return sonuc;
         }
         const sonuc = global.VeriYoneticisi.haberGuncelle(id, { durum });
         if (sonuc.basarili) {
+            _redBildirimiGonder(sonuc.veri || mevcut, false);
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        }
+        return sonuc;
+    }
+
+    // ==================== YORUM DENETİMİ YARDIMCILARI ====================
+
+    function tumYorumlariGetir() {
+        if (!global.VeriYoneticisi) return [];
+        const haberler = global.VeriYoneticisi.tumHaberleriGetir(false);
+        const hepsi = [];
+
+        haberler.forEach((h) => {
+            const kat = haberKategoriAdlariniAl(h)[0] || "Genel";
+            (Array.isArray(h.yorumlar) ? h.yorumlar : []).forEach((y) => {
+                if (!y || !y.id) return;
+                hepsi.push({
+                    ...y,
+                    haberId: h.id,
+                    haberBaslik: h.baslik || "Haber",
+                    haberDurum: h.durum || "yayinda",
+                    haberKategori: kat
+                });
+            });
+        });
+
+        return hepsi;
+    }
+
+    function adminYorumSil(haberId, yorumId, neden = "") {
+        if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        const haber = global.VeriYoneticisi.haberGetir(haberId);
+        if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
+
+        const yorumlar = Array.isArray(haber.yorumlar) ? [...haber.yorumlar] : [];
+        const indeks = yorumlar.findIndex((y) => y && y.id === yorumId);
+        if (indeks === -1) return { basarili: false, mesaj: "Yorum bulunamadı." };
+
+        const temizNeden = String(neden || "").trim();
+        const mevcutYorum = yorumlar[indeks];
+        yorumlar[indeks] = {
+            ...mevcutYorum,
+            adminTarafindanSilindi: true,
+            silinmeTarihi: bugununTarihiMetin(),
+            silinmeNedeni: temizNeden,
+            silinenOncekiMetin: mevcutYorum.silinenOncekiMetin || mevcutYorum.metin || ""
+        };
+
+        const sonuc = global.VeriYoneticisi.haberGuncelle(haberId, { yorumlar });
+        if (sonuc && sonuc.basarili) {
+            if (mevcutYorum.kullaniciId) {
+                bildirimEkle({
+                    kullaniciId: mevcutYorum.kullaniciId,
+                    tur: "yorum_silindi",
+                    baslik: `"${haber.baslik}" haberindeki yorumunuz admin tarafından silindi`,
+                    ozet: temizNeden
+                        ? `Gerekçe: ${temizNeden}`
+                        : "Yorumunuz topluluk kuralları kapsamında admin tarafından kaldırıldı.",
+                    kategoriAdi: "Moderasyon",
+                    haberId: haber.id,
+                    goreceliTarih: "Az önce"
+                });
+            }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        }
+        return sonuc;
+    }
+
+    function adminYorumGeriAl(haberId, yorumId) {
+        if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        const haber = global.VeriYoneticisi.haberGetir(haberId);
+        if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
+
+        const yorumlar = Array.isArray(haber.yorumlar) ? [...haber.yorumlar] : [];
+        const indeks = yorumlar.findIndex((y) => y && y.id === yorumId);
+        if (indeks === -1) return { basarili: false, mesaj: "Yorum bulunamadı." };
+
+        const mevcutYorum = yorumlar[indeks];
+        yorumlar[indeks] = {
+            ...mevcutYorum,
+            adminTarafindanSilindi: false,
+            metin: mevcutYorum.silinenOncekiMetin || mevcutYorum.metin || "",
+            silinmeNedeni: ""
+        };
+
+        const sonuc = global.VeriYoneticisi.haberGuncelle(haberId, { yorumlar });
+        if (sonuc && sonuc.basarili) {
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        }
+        return sonuc;
+    }
+
+    function yorumKaliciSil(haberId, yorumId) {
+        if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        const haber = global.VeriYoneticisi.haberGetir(haberId);
+        if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
+
+        const yorumlar = (Array.isArray(haber.yorumlar) ? haber.yorumlar : []).filter((y) => y && y.id !== yorumId);
+        const sonuc = global.VeriYoneticisi.haberGuncelle(haberId, { yorumlar });
+        if (sonuc && sonuc.basarili) {
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
         }
         return sonuc;
@@ -965,6 +1287,7 @@
     function baslat(aktifSayfa) {
         temayiBaslat();
         navbarCiz(aktifSayfa);
+        adminOturumIzle();
 
         ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti", "tbd:bildirimlerDegisti"]
             .forEach((olayAdi) => {
@@ -980,6 +1303,8 @@
         toastGoster,
         htmlKacir,
         slugOlustur,
+        sayfala,
+        sayfalamaCubuguOlustur,
         kullaniciEngelDurumuDegistir,
         bildirimEkle,
         tumKullanicilaraHaberBildirimiGonder,
@@ -987,8 +1312,14 @@
         haberKategoriIdleriniAl,
         haberKategoriAdlariniAl,
         haberOnayla,
+        haberGorunurlukDegistir,
+        haberRevizeVer,
         haberReddet,
         ornekOnayBekleyenHaberlerOlustur,
+        tumYorumlariGetir,
+        adminYorumSil,
+        adminYorumGeriAl,
+        yorumKaliciSil,
         etiketleriGetir,
         etiketEkle,
         etiketGuncelle,

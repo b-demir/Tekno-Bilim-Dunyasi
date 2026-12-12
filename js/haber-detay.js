@@ -30,6 +30,34 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
+    const haberDurumu = haber.durum || "yayinda";
+    if (haberDurumu !== "yayinda") {
+        const aktifKullanici = window.VeriYoneticisi.aktifKullaniciyiGetir();
+        const adminMi = Boolean(aktifKullanici && aktifKullanici.rol === "admin");
+        const kendiYazariMi = Boolean(aktifKullanici && haber.yazar && haber.yazar.id === aktifKullanici.id);
+
+        if (!adminMi && !kendiYazariMi) {
+            const baslikEl = document.getElementById("detay_baslik");
+            const ozetEl = document.getElementById("detay_ozet");
+            const icerikEl = document.getElementById("detay_icerik");
+            const gorselEl = document.getElementById("detay_kapak_gorsel");
+            if (baslikEl) baslikEl.textContent = "Bu haber şu anda yayında değil";
+            if (ozetEl) ozetEl.textContent = "Bu içerik henüz yayınlanmamış, görünürlüğü kapatılmış veya inceleme aşamasındadır.";
+            if (icerikEl) icerikEl.replaceChildren();
+            if (gorselEl) gorselEl.classList.add("d-none");
+            return;
+        }
+
+        document.addEventListener("tbd:oturumDegisti", () => {
+            const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
+            const guncelAdmin = Boolean(guncel && guncel.rol === "admin");
+            const guncelYazar = Boolean(guncel && haber.yazar && haber.yazar.id === guncel.id);
+            if (!guncelAdmin && !guncelYazar) {
+                window.location.reload();
+            }
+        });
+    }
+
     // Oturum başına 1 kez görüntülenme sayısını artır
     const okumaOturumAnahtari = `tbd_okundu_${haber.id}`;
     if (!sessionStorage.getItem(okumaOturumAnahtari)) {
@@ -274,6 +302,73 @@ document.addEventListener("DOMContentLoaded", async function () {
                     kapsayici.appendChild(row);
                     break;
                 }
+
+                case "tablo": {
+                    const basliklar = Array.isArray(blok.basliklar) ? blok.basliklar : [];
+                    const satirlar = Array.isArray(blok.satirlar) ? blok.satirlar : [];
+                    if (basliklar.length === 0 && satirlar.length === 0) break;
+
+                    const tabloSarmal = document.createElement("div");
+                    tabloSarmal.className = "my-4";
+                    tabloSarmal.style.clear = "both";
+
+                    if (blok.baslik) {
+                        const baslikEl = document.createElement("div");
+                        baslikEl.className = "small fw-bold mb-2 opacity-75";
+                        baslikEl.textContent = blok.baslik;
+                        tabloSarmal.appendChild(baslikEl);
+                    }
+
+                    const resp = document.createElement("div");
+                    resp.className = "table-responsive";
+                    const table = document.createElement("table");
+                    table.className = "table table-bordered table-striped align-middle small mb-0";
+
+                    if (basliklar.length > 0) {
+                        const thead = document.createElement("thead");
+                        const tr = document.createElement("tr");
+                        basliklar.forEach((b) => {
+                            const th = document.createElement("th");
+                            th.textContent = String(b || "");
+                            tr.appendChild(th);
+                        });
+                        thead.appendChild(tr);
+                        table.appendChild(thead);
+                    }
+
+                    if (satirlar.length > 0) {
+                        const tbody = document.createElement("tbody");
+                        satirlar.forEach((satir) => {
+                            if (!Array.isArray(satir)) return;
+                            const tr = document.createElement("tr");
+                            satir.forEach((hucre) => {
+                                const td = document.createElement("td");
+                                td.textContent = String(hucre || "");
+                                tr.appendChild(td);
+                            });
+                            tbody.appendChild(tr);
+                        });
+                        table.appendChild(tbody);
+                    }
+
+                    resp.appendChild(table);
+                    tabloSarmal.appendChild(resp);
+                    kapsayici.appendChild(tabloSarmal);
+                    break;
+                }
+
+                case "ayirici": {
+                    const bolum = document.createElement("div");
+                    bolum.className = "hd-ayirici my-4";
+                    if (blok.etiket) {
+                        const span = document.createElement("span");
+                        span.className = "hd-ayirici-etiket";
+                        span.textContent = blok.etiket;
+                        bolum.appendChild(span);
+                    }
+                    kapsayici.appendChild(bolum);
+                    break;
+                }
             }
         });
     }
@@ -340,8 +435,43 @@ document.addEventListener("DOMContentLoaded", async function () {
     const yorumEpostaInput = document.getElementById("yorum_eposta");
     const yorumMetinInput = document.getElementById("yorum_metin");
 
+    function yorumBildirimiGonder(hedefKullaniciId, baslik, ozet) {
+        if (!hedefKullaniciId) return;
+        const paket = {
+            kullaniciId: hedefKullaniciId,
+            tur: "yorum_silindi",
+            tip: "yorum_silindi",
+            baslik,
+            ozet,
+            mesaj: ozet,
+            kategoriAdi: "Moderasyon",
+            haberId: haber.id,
+            goreceliTarih: "Az önce"
+        };
+        if (typeof window.VeriYoneticisi.bildirimOlustur === "function") {
+            window.VeriYoneticisi.bildirimOlustur(paket);
+            return;
+        }
+        try {
+            const ham = localStorage.getItem("tbd_bildirimler");
+            const liste = ham ? JSON.parse(ham) : [];
+            const guncel = Array.isArray(liste) ? liste : [];
+            guncel.unshift({
+                id: "bildirim-" + Date.now(),
+                ...paket,
+                okundu: false,
+                tarih: "Bugün"
+            });
+            localStorage.setItem("tbd_bildirimler", JSON.stringify(guncel));
+            window.dispatchEvent(new CustomEvent("tbd:bildirimlerDegisti"));
+        } catch {
+            // sessiz geç
+        }
+    }
+
     function yorumlariCiz(yorumlar) {
         const liste = Array.isArray(yorumlar) ? yorumlar : [];
+        haber.yorumlar = liste;
         if (yorumBaslik) {
             yorumBaslik.textContent = `Yorumlar (${liste.length})`;
         }
@@ -356,32 +486,161 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
+        const aktif = window.VeriYoneticisi.aktifKullaniciyiGetir();
+        const adminMi = Boolean(aktif && aktif.rol === "admin");
+
         liste.forEach((yorum) => {
+            if (!yorum) return;
+            const silindiMi = Boolean(yorum.adminTarafindanSilindi);
             const kart = document.createElement("div");
-            kart.className = "bg-body-tertiary border rounded-3 p-3 mb-3";
+            kart.className = silindiMi
+                ? "hd-yorum-silindi border rounded-3 p-3 mb-3"
+                : "bg-body-tertiary border rounded-3 p-3 mb-3";
 
             const ust = document.createElement("div");
-            ust.className = "d-flex justify-content-between mb-1";
+            ust.className = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2";
+
+            const solBilgi = document.createElement("div");
+            solBilgi.className = "d-flex flex-wrap align-items-center gap-2";
 
             const yazar = document.createElement("span");
             yazar.className = "fw-semibold text-primary-emphasis";
             yazar.textContent = yorum.yazar || "Okuyucu";
+            solBilgi.appendChild(yazar);
+
+            if (silindiMi) {
+                const silindiRozet = document.createElement("span");
+                silindiRozet.className = "badge text-bg-danger";
+                silindiRozet.textContent = "Admin Tarafından Silindi";
+                solBilgi.appendChild(silindiRozet);
+            }
+
+            const sagAlan = document.createElement("div");
+            sagAlan.className = "d-flex align-items-center gap-2";
 
             const tarih = document.createElement("span");
             tarih.className = "small text-body-secondary";
             tarih.textContent = yorum.tarih || "Az önce";
+            sagAlan.appendChild(tarih);
 
-            ust.appendChild(yazar);
-            ust.appendChild(tarih);
+            const kendiYorumuMu = Boolean(
+                aktif && (
+                    (yorum.kullaniciId && yorum.kullaniciId === aktif.id) ||
+                    (yorum.eposta && aktif.eposta && String(yorum.eposta).toLowerCase() === String(aktif.eposta).toLowerCase())
+                )
+            );
 
-            const metin = document.createElement("p");
-            metin.className = "small mb-0";
-            metin.textContent = yorum.metin || "";
+            if (silindiMi) {
+                if (adminMi) {
+                    const geriAlBtn = document.createElement("button");
+                    geriAlBtn.type = "button";
+                    geriAlBtn.className = "btn btn-sm btn-outline-success rounded-pill px-2 py-0";
+                    geriAlBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i>Geri Al';
+                    geriAlBtn.addEventListener("click", () => {
+                        const guncelYorumlar = liste.map((y) => y.id === yorum.id
+                            ? {
+                                ...y,
+                                adminTarafindanSilindi: false,
+                                metin: y.silinenOncekiMetin || y.metin || "",
+                                silinmeNedeni: ""
+                            }
+                            : y
+                        );
+                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
+                        if (res && res.basarili) {
+                            yorumlariCiz(guncelYorumlar);
+                            toastGoster("Yorum geri alındı.");
+                        }
+                    });
+                    sagAlan.appendChild(geriAlBtn);
+                }
+            } else {
+                if (kendiYorumuMu) {
+                    const kendiSilBtn = document.createElement("button");
+                    kendiSilBtn.type = "button";
+                    kendiSilBtn.className = "btn btn-sm btn-outline-danger rounded-pill px-2 py-0";
+                    kendiSilBtn.innerHTML = '<i class="bi bi-trash3 me-1"></i>Sil';
+                    kendiSilBtn.addEventListener("click", () => {
+                        if (!window.confirm("Bu yorumunuzu silmek istiyor musunuz?")) return;
+                        const kalanlar = liste.filter((y) => y.id !== yorum.id);
+                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: kalanlar });
+                        if (res && res.basarili) {
+                            yorumlariCiz(kalanlar);
+                            toastGoster("Yorumunuz silindi.");
+                        }
+                    });
+                    sagAlan.appendChild(kendiSilBtn);
+                }
 
+                if (adminMi && !kendiYorumuMu) {
+                    const adminSilBtn = document.createElement("button");
+                    adminSilBtn.type = "button";
+                    adminSilBtn.className = "btn btn-sm btn-outline-danger rounded-pill px-2 py-0";
+                    adminSilBtn.innerHTML = '<i class="bi bi-shield-x me-1"></i>Admin Olarak Sil';
+                    adminSilBtn.addEventListener("click", () => {
+                        const neden = window.prompt("Yorumu admin olarak silme gerekçesi (isteğe bağlı):", "Topluluk kurallarına aykırı içerik");
+                        if (neden === null) return;
+                        const temizNeden = String(neden || "").trim();
+                        const guncelYorumlar = liste.map((y) => y.id === yorum.id
+                            ? {
+                                ...y,
+                                adminTarafindanSilindi: true,
+                                silinmeNedeni: temizNeden,
+                                silinmeTarihi: "Bugün",
+                                silinenOncekiMetin: y.silinenOncekiMetin || y.metin || ""
+                            }
+                            : y
+                        );
+                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
+                        if (res && res.basarili) {
+                            yorumBildirimiGonder(
+                                yorum.kullaniciId,
+                                `"${haber.baslik}" haberindeki yorumunuz admin tarafından silindi`,
+                                temizNeden
+                                    ? `Gerekçe: ${temizNeden}`
+                                    : "Yorumunuz topluluk kuralları kapsamında admin tarafından kaldırıldı."
+                            );
+                            yorumlariCiz(guncelYorumlar);
+                            toastGoster("Yorum admin tarafından silindi.");
+                        }
+                    });
+                    sagAlan.appendChild(adminSilBtn);
+                }
+            }
+
+            ust.appendChild(solBilgi);
+            ust.appendChild(sagAlan);
             kart.appendChild(ust);
-            kart.appendChild(metin);
+
+            if (silindiMi) {
+                const silindiMesaj = document.createElement("p");
+                silindiMesaj.className = "small fst-italic opacity-75 mb-0";
+                const kalkanIkon = document.createElement("i");
+                kalkanIkon.className = "bi bi-shield-x me-1";
+                silindiMesaj.appendChild(kalkanIkon);
+                silindiMesaj.appendChild(document.createTextNode("Bu yorum admin tarafından silindi."));
+                kart.appendChild(silindiMesaj);
+
+                if (yorum.silinmeNedeni) {
+                    const nedenP = document.createElement("div");
+                    nedenP.className = "small text-body-secondary mt-1";
+                    nedenP.textContent = `Gerekçe: ${yorum.silinmeNedeni}`;
+                    kart.appendChild(nedenP);
+                }
+            } else {
+                const metin = document.createElement("p");
+                metin.className = "small mb-0";
+                metin.textContent = yorum.metin || "";
+                kart.appendChild(metin);
+            }
+
             yorumListesi.appendChild(kart);
         });
+    }
+
+    function enGuncelYorumlariCiz() {
+        const guncelHaber = window.VeriYoneticisi ? window.VeriYoneticisi.haberGetir(haber.id) : null;
+        yorumlariCiz(guncelHaber ? guncelHaber.yorumlar : haber.yorumlar);
     }
 
     function yorumFormunuOturumlaDoldur() {
@@ -394,7 +653,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     yorumlariCiz(haber.yorumlar);
     yorumFormunuOturumlaDoldur();
-    document.addEventListener("tbd:oturumDegisti", yorumFormunuOturumlaDoldur);
+    document.addEventListener("tbd:oturumDegisti", () => {
+        yorumFormunuOturumlaDoldur();
+        enGuncelYorumlariCiz();
+    });
+    window.addEventListener("tbd:haberlerDegisti", enGuncelYorumlariCiz);
 
     if (yorumFormu) {
         yorumFormu.addEventListener("submit", function (olay) {

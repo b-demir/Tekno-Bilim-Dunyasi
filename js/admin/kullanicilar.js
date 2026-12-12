@@ -4,6 +4,8 @@
 (function (global) {
     "use strict";
 
+    const SAYFA_BOYUTU = 10;
+
     function bolumCiz(hedefId, secenekler = {}) {
         const kapsayici = document.getElementById(hedefId);
         if (!kapsayici || !global.VeriYoneticisi || !global.AdminOrtak) return;
@@ -12,7 +14,7 @@
         const durum = {
             filtre: "tumu",
             arama: "",
-            tumuGoster: !ozetModu
+            sayfa: 1
         };
 
         kapsayici.innerHTML = `
@@ -51,7 +53,7 @@
                     </table>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 mt-2 border-top" style="border-color: var(--kenarlik) !important;" data-rol="alt-bilgi"></div>
+                <div class="pt-3 mt-2 border-top d-flex flex-column gap-2" style="border-color: var(--kenarlik) !important;" data-rol="alt-bilgi"></div>
             </div>
         `;
 
@@ -96,9 +98,9 @@
                 return birlesik.includes(sorgu);
             });
 
-            const gosterilecek = (!durum.tumuGoster && ozetModu)
-                ? filtrelenmis.slice(0, 6)
-                : filtrelenmis;
+            const sayfaSonuc = global.AdminOrtak.sayfala(filtrelenmis, durum.sayfa, SAYFA_BOYUTU);
+            durum.sayfa = sayfaSonuc.sayfa;
+            const gosterilecek = sayfaSonuc.parca;
 
             tbody.replaceChildren();
 
@@ -300,28 +302,30 @@
                 });
             }
 
-            // Alt bilgi
+            // Sayfalama + Alt bilgi
             altBilgi.replaceChildren();
-            const sayiBilgisi = document.createElement("span");
-            sayiBilgisi.className = "small opacity-75";
-            sayiBilgisi.textContent = `Gösterilen: ${gosterilecek.length} / ${filtrelenmis.length} kullanıcı`;
-            altBilgi.appendChild(sayiBilgisi);
+            const sayfalamaEl = global.AdminOrtak.sayfalamaCubuguOlustur({
+                toplamEleman: filtrelenmis.length,
+                aktifSayfa: durum.sayfa,
+                sayfaBoyutu: SAYFA_BOYUTU,
+                birim: "kullanıcı",
+                onDegis: (yeniSayfa) => {
+                    durum.sayfa = yeniSayfa;
+                    listeyiYenile();
+                }
+            });
+            if (sayfalamaEl) {
+                altBilgi.appendChild(sayfalamaEl);
+            } else {
+                const bosBilgi = document.createElement("span");
+                bosBilgi.className = "small opacity-75";
+                bosBilgi.textContent = "Gösterilecek kullanıcı yok.";
+                altBilgi.appendChild(bosBilgi);
+            }
 
             if (ozetModu) {
                 const sagAlan = document.createElement("div");
-                sagAlan.className = "d-flex flex-wrap gap-2";
-
-                if (filtrelenmis.length > 6) {
-                    const acBtn = document.createElement("button");
-                    acBtn.type = "button";
-                    acBtn.className = "btn btn-sm AdminBtnIkincil rounded-pill px-3";
-                    acBtn.textContent = durum.tumuGoster ? "Daha Az Göster" : `Tümünü Göster (${filtrelenmis.length})`;
-                    acBtn.addEventListener("click", () => {
-                        durum.tumuGoster = !durum.tumuGoster;
-                        listeyiYenile();
-                    });
-                    sagAlan.appendChild(acBtn);
-                }
+                sagAlan.className = "d-flex justify-content-end";
 
                 const sayfaLink = document.createElement("a");
                 sayfaLink.href = "admin/kullanicilar.html";
@@ -335,6 +339,7 @@
         if (aramaInput) {
             aramaInput.addEventListener("input", () => {
                 durum.arama = aramaInput.value;
+                durum.sayfa = 1;
                 listeyiYenile();
             });
         }
@@ -342,6 +347,7 @@
         filtreBtnler.forEach((btn) => {
             btn.addEventListener("click", () => {
                 durum.filtre = btn.getAttribute("data-filtre") || "tumu";
+                durum.sayfa = 1;
                 filtreBtnler.forEach((b) => b.classList.toggle("Aktif", b === btn));
                 listeyiYenile();
             });

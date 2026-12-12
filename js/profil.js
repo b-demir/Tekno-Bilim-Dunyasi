@@ -331,7 +331,27 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
+    let cikisYapiliyor = false;
+
+    function oturumKontrolEtVeYonlendir() {
+        const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
+        if (!guncel) {
+            cikisYapiliyor = true;
+            if (icerikEl) icerikEl.classList.add("d-none");
+            window.location.replace(new URL("index.html", document.baseURI).href);
+        }
+    }
+
+    document.addEventListener("tbd:oturumDegisti", oturumKontrolEtVeYonlendir);
+    window.addEventListener("storage", (olay) => {
+        if (!olay || !olay.key || olay.key === "tbd_aktif_kullanici") {
+            oturumKontrolEtVeYonlendir();
+        }
+    });
+
     window.addEventListener("beforeunload", (olay) => {
+        const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
+        if (cikisYapiliyor || !guncel) return;
         if (degisiklikVarMi()) {
             olay.preventDefault();
             olay.returnValue = "";
