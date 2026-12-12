@@ -177,7 +177,7 @@
             <nav class="navbar navbar-expand-lg py-2 AdminAnaNavbar" aria-label="Admin Paneli Menüsü">
                 <div class="container">
                     <a class="navbar-brand fw-bold d-flex align-items-center gap-2 AdminMarka mb-0" href="admin/index.html">
-                        <span>Tekno Bilim</span>
+                        <span>Tekno Bilim Dünyası</span>
                         <span class="badge rounded-pill text-uppercase px-2 py-1 AdminMarkaRozet">Admin</span>
                     </a>
 
