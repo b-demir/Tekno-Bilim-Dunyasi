@@ -30,7 +30,7 @@ function aramaKutusunuHazirla() {
     });
 }
 
-// Arama metnini kullanıcı arama.html üzerindeyse canlı filtreye gönderir, diğer sayfalarda arama.html?q=... adresine yönlendirir
+// Arama metnini kullanıcı arama.html üzerindeyse canlı filtreye gönderir, diğer sayfalarda pages/arama.html?q=... adresine yönlendirir
 function aramaYonlendirVeyaFiltrele(sorgu) {
     const temizSorgu = String(sorgu || "").trim();
     const aramaSayfasiInput = document.getElementById("arama_ana_input");
@@ -53,9 +53,9 @@ function aramaYonlendirVeyaFiltrele(sorgu) {
     }
 
     const hedef = temizSorgu
-        ? `arama.html?q=${encodeURIComponent(temizSorgu)}`
-        : "arama.html";
-    window.location.href = hedef;
+        ? `pages/arama.html?q=${encodeURIComponent(temizSorgu)}`
+        : "pages/arama.html";
+    window.location.href = new URL(hedef, document.baseURI).href;
 }
 
 // Masaüstü ve mobil arama formlarının submit olaylarını yönetir
@@ -248,7 +248,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const profilLi = document.createElement("li");
     const profilLink = document.createElement("a");
     profilLink.className = "dropdown-item ProfilDropdownItem";
-    profilLink.href = "profil.html";
+    profilLink.href = "pages/profil.html";
     const profilIkon = document.createElement("i");
     profilIkon.className = "bi bi-person-gear";
     profilIkon.setAttribute("aria-hidden", "true");
@@ -264,7 +264,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const bildirimLi = document.createElement("li");
     const bildirimLink = document.createElement("a");
     bildirimLink.className = "dropdown-item ProfilDropdownItem d-flex align-items-center justify-content-between gap-3";
-    bildirimLink.href = "bildirimler.html";
+    bildirimLink.href = "pages/bildirimler.html";
 
     const bildirimSol = document.createElement("span");
     bildirimSol.className = "d-inline-flex align-items-center gap-2";
@@ -296,7 +296,7 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
         const adminLi = document.createElement("li");
         const adminLink = document.createElement("a");
         adminLink.className = "dropdown-item ProfilDropdownItem ProfilDropdownAdminItem";
-        adminLink.href = "admin.html";
+        adminLink.href = "admin/index.html";
         const adminIkon = document.createElement("i");
         adminIkon.className = "bi bi-shield-lock";
         adminIkon.setAttribute("aria-hidden", "true");
@@ -391,12 +391,12 @@ function oturumArayuzunuGuncelle() {
             });
         } else {
             const girisLink = document.createElement("a");
-            girisLink.href = "giris.html";
+            girisLink.href = "pages/giris.html";
             girisLink.className = "btn btn-sm rounded-pill px-3 fw-semibold GirisButonu";
             girisLink.textContent = "GİRİŞ YAP";
 
             const kayitLink = document.createElement("a");
-            kayitLink.href = "kayit.html";
+            kayitLink.href = "pages/kayit.html";
             kayitLink.className = "btn btn-sm rounded-pill px-3 fw-semibold KayitButonu";
             kayitLink.textContent = "KAYIT OL";
 
@@ -416,12 +416,12 @@ function oturumArayuzunuGuncelle() {
             });
         } else {
             const girisLink = document.createElement("a");
-            girisLink.href = "giris.html";
+            girisLink.href = "pages/giris.html";
             girisLink.className = "btn btn-sm rounded-pill px-3 fw-bold OffcanvasGirisButonu";
             girisLink.textContent = "GİRİŞ YAP";
 
             const kayitLink = document.createElement("a");
-            kayitLink.href = "kayit.html";
+            kayitLink.href = "pages/kayit.html";
             kayitLink.className = "btn btn-sm rounded-pill px-3 fw-bold KayitButonu";
             kayitLink.textContent = "KAYIT OL";
 
@@ -491,7 +491,7 @@ function oneCikanKategorileriDoldur() {
                 a.classList.add("active");
             }
             a.setAttribute("data-nav-kategori", kat.id);
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.textContent = kat.ad;
 
             li.appendChild(a);
@@ -515,7 +515,7 @@ function oneCikanKategorileriDoldur() {
             li.className = "border-bottom OffcanvasKenarlik MobilOneCikanKategori";
 
             const a = document.createElement("a");
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.className = "d-block px-4 py-3 text-decoration-none fw-bold OffcanvasLink";
             a.textContent = kat.ad;
 
@@ -531,7 +531,7 @@ function oneCikanKategorileriDoldur() {
         oneCikanlar.forEach((kat) => {
             const li = document.createElement("li");
             const a = document.createElement("a");
-            a.href = `kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
+            a.href = `pages/kategoriler.html?kategori=${encodeURIComponent(kat.id)}`;
             a.className = "FooterLink";
             a.textContent = kat.ad;
             li.appendChild(a);

@@ -528,7 +528,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // ==================== SONUÇ KARTLARI & SAYFALAMA ====================
     function sonucKartiOlustur(haber, gridMi) {
-        const detayUrl = `haber-detay.html?id=${encodeURIComponent(haber.id)}`;
+        const detayUrl = `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`;
 
         // IZGARA (GRID) GÖRÜNÜMÜ: Ana sayfa Carousel kartlarıyla uyumlu tam arka plan görselli kart
         if (gridMi) {

@@ -1,0 +1,53 @@
+// Admin Paneli Ana Sayfa Denetleyicisi:
+// KPI kartlarını doldurur ve 4 yönetim modülünü (Kullanıcılar, Onay Bekleyen Haberler, Kategoriler, Etiketler)
+// sırasıyla ana sayfaya bağlar.
+
+document.addEventListener("DOMContentLoaded", async function () {
+    "use strict";
+
+    if (!window.VeriYoneticisi || !window.AdminOrtak) return;
+
+    await window.VeriYoneticisi.hazirla();
+    window.AdminOrtak.baslat("anasayfa");
+    if (!window.AdminOrtak.yetkiKontrolEt()) return;
+
+    function kpiKartlariniGuncelle() {
+        const kulEl = document.getElementById("kpi_kullanici_sayisi");
+        const onayEl = document.getElementById("kpi_onay_sayisi");
+        const katEl = document.getElementById("kpi_kategori_sayisi");
+        const etkEl = document.getElementById("kpi_etiket_sayisi");
+
+        if (kulEl) {
+            kulEl.textContent = String(window.VeriYoneticisi.kullanicilariGetir().length);
+        }
+        if (onayEl) {
+            onayEl.textContent = String(window.AdminOrtak.onayBekleyenHaberleriGetir().length);
+        }
+        if (katEl) {
+            katEl.textContent = String(window.VeriYoneticisi.kategorileriGetir().length);
+        }
+        if (etkEl) {
+            etkEl.textContent = String(window.AdminOrtak.etiketleriGetir().length);
+        }
+    }
+
+    kpiKartlariniGuncelle();
+
+    ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti"]
+        .forEach((olay) => {
+            window.addEventListener(olay, kpiKartlariniGuncelle);
+        });
+
+    if (window.AdminKullanicilar) {
+        window.AdminKullanicilar.bolumCiz("admin_ana_kullanicilar", { ozetModu: true });
+    }
+    if (window.AdminOnayHaberler) {
+        window.AdminOnayHaberler.bolumCiz("admin_ana_onay_haberler", { ozetModu: true });
+    }
+    if (window.AdminKategoriler) {
+        window.AdminKategoriler.bolumCiz("admin_ana_kategoriler", { ozetModu: true });
+    }
+    if (window.AdminEtiketler) {
+        window.AdminEtiketler.bolumCiz("admin_ana_etiketler", { ozetModu: true });
+    }
+});

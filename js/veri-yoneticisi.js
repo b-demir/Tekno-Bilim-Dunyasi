@@ -169,33 +169,43 @@
             {
                 id: "bildirim-yedek-1",
                 kullaniciId: "kullanici-uye-1",
+                tur: "okunmamis_haber",
                 tip: "yeni_haber",
                 baslik: "Kuantum Destekli Yapay Zeka Modelleri Bilimsel Keşifleri Hızlandırıyor",
+                ozet: "Yeni haber yayınlandı — okumak için tıklayın.",
                 mesaj: "Yeni haber yayınlandı — okumak için tıklayın.",
                 kategoriAdi: "Yapay Zeka",
                 haberId: "haber-001",
                 haberSlug: "kuantum-destekli-yapay-zeka-modelleri",
-                hedefUrl: "haber-detay.html?id=haber-001",
+                gorsel: "img/teknoloji_resim1.jpg",
+                yazar: { ad: "Buğra Demir Cihangir", basHarf: "BDC" },
+                hedefUrl: "pages/haber-detay.html?id=haber-001",
                 tarih: "2026-12-12",
                 tarihMetin: "12 Aralık 2026",
                 goreceliTarih: "1 saat önce",
                 olusturmaZamani: "2026-12-12T06:00:00.000Z",
+                _olusturmaMs: 1797055200000,
                 okundu: false
             },
             {
                 id: "bildirim-yedek-2",
                 kullaniciId: "kullanici-uye-1",
+                tur: "yazar_atama",
                 tip: "yazar_atandi",
                 baslik: "Yazar olarak atandınız",
+                ozet: "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
                 mesaj: "Yönetici tarafından Tekno Bilim Dünyası yazarı olarak atandınız.",
                 kategoriAdi: "Yazarlık",
                 haberId: null,
                 haberSlug: "",
-                hedefUrl: "profil.html",
+                gorsel: null,
+                yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                hedefUrl: "pages/profil.html",
                 tarih: "2026-12-11",
                 tarihMetin: "11 Aralık 2026",
                 goreceliTarih: "1 gün önce",
                 olusturmaZamani: "2026-12-11T11:30:00.000Z",
+                _olusturmaMs: 1796988600000,
                 okundu: false
             }
         ],
@@ -859,7 +869,7 @@
             };
         }
 
-        haberReddet(id, revizeMesaji = "", hedefDurum = "taslak") {
+        haberReddet(id, ikinciArg = "", ucuncuArg = "") {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Haber reddetme veya revize işlemi yalnızca admin yetkisiyle yapılabilir." };
             }
@@ -870,8 +880,25 @@
                 return { basarili: false, mesaj: "İşlem yapılacak haber bulunamadı." };
             }
 
-            const temizRevize = String(revizeMesaji || "").trim();
-            const yeniDurum = hedefDurum === "reddedildi" ? "reddedildi" : "taslak";
+            let temizRevize = "";
+            let yeniDurum = "taslak";
+
+            if (ikinciArg && typeof ikinciArg === "object") {
+                const secilenDurum = String(ikinciArg.hedefDurum || ikinciArg.durum || "taslak").trim().toLowerCase();
+                yeniDurum = secilenDurum === "reddedildi" ? "reddedildi" : "taslak";
+                temizRevize = String(ikinciArg.revizeMesaji || "").trim();
+            } else {
+                const arg2Str = String(ikinciArg || "").trim();
+                const arg2Kucuk = arg2Str.toLowerCase();
+                if (arg2Kucuk === "taslak" || arg2Kucuk === "reddedildi") {
+                    yeniDurum = arg2Kucuk;
+                    temizRevize = String(ucuncuArg || "").trim();
+                } else {
+                    temizRevize = arg2Str;
+                    const arg3Kucuk = String(ucuncuArg || "").trim().toLowerCase();
+                    yeniDurum = arg3Kucuk === "reddedildi" ? "reddedildi" : "taslak";
+                }
+            }
 
             liste[indeks] = {
                 ...liste[indeks],
@@ -889,13 +916,17 @@
             if (temizRevize && guncelHaber.yazar && guncelHaber.yazar.id) {
                 this.bildirimOlustur({
                     kullaniciId: guncelHaber.yazar.id,
+                    tur: "revize_istegi",
                     tip: "revize_istegi",
                     baslik: `Revize istendi: ${guncelHaber.baslik}`,
                     mesaj: temizRevize,
+                    ozet: temizRevize,
                     kategoriAdi: guncelHaber.kategoriAdi || "Revize",
                     haberId: guncelHaber.id,
                     haberSlug: guncelHaber.slug || "",
-                    hedefUrl: `haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
+                    gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
                 });
             }
 
@@ -906,7 +937,9 @@
             return {
                 basarili: true,
                 veri: guncelHaber,
-                mesaj: temizRevize ? "Haber için revize mesajı gönderildi." : "Haber taslağa çekildi."
+                mesaj: temizRevize
+                    ? "Haber için revize mesajı gönderildi."
+                    : (yeniDurum === "reddedildi" ? "Haber reddedildi." : "Haber taslağa çekildi.")
             };
         }
 
@@ -1366,14 +1399,15 @@
             return this.tumBildirimleriGetir()
                 .filter((b) => b && (b.kullaniciId === hedefId || b.kullaniciId === "*"))
                 .sort((a, b) => {
-                    const tB = String(b.olusturmaZamani || b.tarih || "");
-                    const tA = String(a.olusturmaZamani || a.tarih || "");
-                    return tB.localeCompare(tA);
+                    const zB = Number(b._olusturmaMs || (b.olusturmaZamani ? Date.parse(b.olusturmaZamani) : 0) || 0);
+                    const zA = Number(a._olusturmaMs || (a.olusturmaZamani ? Date.parse(a.olusturmaZamani) : 0) || 0);
+                    if (zB !== zA) return zB - zA;
+                    return String(b.olusturmaZamani || b.tarih || "").localeCompare(String(a.olusturmaZamani || a.tarih || ""));
                 });
         }
 
         okunmamisBildirimSayisiGetir(kullaniciId = null) {
-            return this.bildirimleriGetir(kullaniciId).filter((b) => !b.okundu).length;
+            return this.bildirimleriGetir(kullaniciId).filter((b) => !b.okundu && !b.okunduMu).length;
         }
 
         okunmamisBildirimSayisi(kullaniciId = null) {
@@ -1385,25 +1419,60 @@
                 return { basarili: false, mesaj: "Bildirim için hedef kullanıcı belirtilmelidir." };
             }
 
+            const hamTur = String(veri.tur || veri.tip || "genel");
+            let tur = hamTur;
+            let tip = String(veri.tip || hamTur);
+            if (hamTur === "yazar_atama" || veri.tip === "yazar_atandi") {
+                tur = "yazar_atama";
+                tip = "yazar_atandi";
+            } else if (hamTur === "okunmamis_haber" || veri.tip === "yeni_haber") {
+                tur = "okunmamis_haber";
+                tip = "yeni_haber";
+            }
+
             const simdi = new Date();
+            const simdiMs = Number(veri._olusturmaMs || simdi.getTime());
             const liste = this.tumBildirimleriGetir();
+
+            // Aynı kullanıcıya 2 saniye içinde aynı tür/haber için mükerrer bildirim oluşmasını önle
+            const mukerrer = liste.find((b) =>
+                b &&
+                b.kullaniciId === String(veri.kullaniciId) &&
+                (b.tur || b.tip) === tur &&
+                (b.haberId || null) === (veri.haberId || null) &&
+                Number(b._olusturmaMs || 0) > simdiMs - 2000
+            );
+            if (mukerrer) {
+                return { basarili: true, tekrarEngellendi: true, veri: mukerrer };
+            }
+
+            const ozetMetni = String(veri.ozet !== undefined ? veri.ozet : (veri.mesaj || "")).trim();
+            const mesajMetni = String(veri.mesaj !== undefined ? veri.mesaj : ozetMetni).trim();
+            const varsayilanHedef = tur === "yazar_atama"
+                ? "pages/profil.html"
+                : (veri.haberId ? `pages/haber-detay.html?id=${encodeURIComponent(veri.haberId)}` : "pages/bildirimler.html");
+
             const yeniBildirim = {
-                id: veri.id || (`bildirim-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+                id: veri.id || (`bildirim-${simdiMs}-${Math.random().toString(36).slice(2, 6)}`),
                 kullaniciId: String(veri.kullaniciId),
-                tip: String(veri.tip || "genel"),
+                tur: tur,
+                tip: tip,
                 baslik: String(veri.baslik || "Yeni Bildirim").trim(),
-                mesaj: String(veri.mesaj || "").trim(),
-                kategoriAdi: String(veri.kategoriAdi || "Bildirim").trim(),
+                ozet: ozetMetni,
+                mesaj: mesajMetni,
+                kategoriAdi: String(veri.kategoriAdi || (tur === "yazar_atama" ? "Yazarlık" : "Bildirim")).trim(),
                 haberId: veri.haberId || null,
                 haberSlug: String(veri.haberSlug || ""),
-                hedefUrl: String(
-                    veri.hedefUrl ||
-                    (veri.haberId ? `haber-detay.html?id=${encodeURIComponent(veri.haberId)}` : "bildirimler.html")
-                ),
+                gorsel: veri.gorsel !== undefined ? veri.gorsel : (veri.haberId ? VARSAYILAN_GORSEL : null),
+                yazar: veri.yazar || (tur === "yazar_atama"
+                    ? { ad: "Site Yönetimi", basHarf: "SY" }
+                    : { ad: "Tekno Bilim Dünyası", basHarf: "TB" }),
+                hedefUrl: String(veri.hedefUrl || varsayilanHedef),
                 tarih: veri.tarih || isoTarih(simdi),
                 tarihMetin: veri.tarihMetin || bugununTarihiMetin(simdi),
                 goreceliTarih: veri.goreceliTarih || "Az önce",
                 olusturmaZamani: veri.olusturmaZamani || simdi.toISOString(),
+                _olusturmaMs: simdiMs,
                 okundu: Boolean(veri.okundu)
             };
 
@@ -1426,13 +1495,17 @@
         yazarAtandiBildirimiOlustur(kullaniciId) {
             return this.bildirimOlustur({
                 kullaniciId,
+                tur: "yazar_atama",
                 tip: "yazar_atandi",
                 baslik: "Yazar olarak atandınız",
+                ozet: "Tebrikler! Yönetici tarafından yazar olarak atandınız. Artık içerik oluşturabilirsiniz.",
                 mesaj: "Tebrikler! Yönetici tarafından yazar olarak atandınız. Artık içerik oluşturabilirsiniz.",
                 kategoriAdi: "Yazarlık",
                 haberId: null,
                 haberSlug: "",
-                hedefUrl: "profil.html"
+                gorsel: null,
+                yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                hedefUrl: "pages/profil.html"
             });
         }
 
@@ -1450,21 +1523,29 @@
             }
 
             const simdi = new Date();
+            const simdiMs = simdi.getTime();
+            const gorselUrl = this.gorselUrlCoz(haber.kapakGorsel);
+            const ozetMetni = haber.ozet || "Yeni bir haber yayınlandı — okumak için tıklayın.";
             const liste = this.tumBildirimleriGetir();
             const olusturulanlar = hedefKullanicilar.map((k, indeks) => ({
-                id: `bildirim-${Date.now()}-${indeks}-${Math.random().toString(36).slice(2, 6)}`,
+                id: `bildirim-${simdiMs}-${indeks}-${Math.random().toString(36).slice(2, 6)}`,
                 kullaniciId: k.id,
+                tur: "okunmamis_haber",
                 tip: "yeni_haber",
                 baslik: haber.baslik || "Yeni Haber Yayında",
-                mesaj: haber.ozet || "Yeni bir haber yayınlandı — okumak için tıklayın.",
+                ozet: ozetMetni,
+                mesaj: ozetMetni,
                 kategoriAdi: haber.kategoriAdi || "Genel",
                 haberId: haber.id,
                 haberSlug: haber.slug || "",
-                hedefUrl: `haber-detay.html?id=${encodeURIComponent(haber.id)}`,
+                gorsel: gorselUrl,
+                yazar: haber.yazar || { ad: "Tekno Bilim", basHarf: "TB" },
+                hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`,
                 tarih: isoTarih(simdi),
                 tarihMetin: bugununTarihiMetin(simdi),
                 goreceliTarih: "Az önce",
                 olusturmaZamani: simdi.toISOString(),
+                _olusturmaMs: simdiMs,
                 okundu: false
             }));
 
@@ -1503,6 +1584,10 @@
             return { basarili: true, veri: liste[indeks] };
         }
 
+        bildirimOkunmadiIsaretle(bildirimId) {
+            return this.bildirimOkunduIsaretle(bildirimId, false);
+        }
+
         tumBildirimleriOkunduIsaretle(kullaniciId = null) {
             const aktif = this.aktifKullaniciyiGetir();
             const hedefId = kullaniciId || (aktif && aktif.id);
@@ -1513,7 +1598,7 @@
             const liste = this.tumBildirimleriGetir();
             let guncellenenSayi = 0;
             const guncelListe = liste.map((b) => {
-                if (b && (b.kullaniciId === hedefId || b.kullaniciId === "*") && !b.okundu) {
+                if (b && (b.kullaniciId === hedefId || b.kullaniciId === "*") && !b.okundu && !b.okunduMu) {
                     guncellenenSayi += 1;
                     return { ...b, okundu: true };
                 }
@@ -1574,10 +1659,13 @@
                     if (!temizAd) return;
                     const anahtar = turkceKucult(temizAd);
                     if (!etiketHaritasi.has(anahtar)) {
+                        const slug = (oge && oge.slug) || slugOlustur(temizAd);
                         etiketHaritasi.set(anahtar, {
-                            id: (oge && oge.id) || slugOlustur(temizAd),
+                            id: (oge && oge.id) || slug,
                             ad: temizAd,
+                            slug: slug,
                             haberSayisi: 0,
+                            kullanimSayisi: 0,
                             yayindaHaberSayisi: 0
                         });
                     }
@@ -1597,15 +1685,19 @@
                     haberdekiTekil.add(anahtar);
 
                     if (!etiketHaritasi.has(anahtar)) {
+                        const slug = slugOlustur(temizAd);
                         etiketHaritasi.set(anahtar, {
-                            id: slugOlustur(temizAd),
+                            id: slug,
                             ad: temizAd,
+                            slug: slug,
                             haberSayisi: 0,
+                            kullanimSayisi: 0,
                             yayindaHaberSayisi: 0
                         });
                     }
                     const kayit = etiketHaritasi.get(anahtar);
                     kayit.haberSayisi += 1;
+                    kayit.kullanimSayisi = kayit.haberSayisi;
                     if (yayindaMi) {
                         kayit.yayindaHaberSayisi += 1;
                     }
