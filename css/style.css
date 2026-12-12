@@ -826,6 +826,7 @@ body {
 }
 
 /* Profil butonunun sağ üst köşesinde okunmamış bildirim sayacı rozeti */
+.ProfilDropdownBtn .badge.BildirimRozetSayac,
 .BildirimRozetSayac {
     position: absolute;
     top: -7px;
@@ -852,6 +853,32 @@ body {
 
 .MobilOffcanvas .BildirimRozetSayac {
     border-color: var(--offcanvas-bg);
+}
+
+.MobilOffcanvas #mobil_oturum_alani {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.MobilOffcanvas #mobil_oturum_alani > div,
+.MobilOffcanvas .ProfilDropdownKapsayici {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.MobilOffcanvas .ProfilDropdownBtn {
+    max-width: 100%;
+    padding-left: 0.7rem !important;
+    padding-right: 0.85rem !important;
+}
+
+.MobilOffcanvas .ProfilKullaniciAd {
+    display: inline-block;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
 }
 
 .ProfilDropdownMenu {
