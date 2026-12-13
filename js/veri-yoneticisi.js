@@ -916,7 +916,7 @@
             );
         }
 
-        // Admin onayı: bekleyen düzenleme varsa canlı habere uygular; yeni haber ise yayına alıp okuyuculara bildirim üretir
+        // Admin onayı: haberi ya da bekleyen düzenlemeyi "gizli" olarak onaylar; görünürlük açılınca yayına alınır
         haberOnayla(id) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Haber onaylama işlemi yalnızca admin yetkisiyle yapılabilir." };
@@ -930,14 +930,16 @@
 
             const mevcut = liste[indeks];
             const simdi = new Date();
+            const duzenlemeOnayiMi = Boolean(mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme);
 
-            // Yayındaki haber için bekleyen düzenleme talebi varsa değişiklikleri ana habere uygula
-            if (mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
+            let guncelHaber;
+            if (duzenlemeOnayiMi) {
+                // Yayındaki/kayıtlı haber için bekleyen düzenleme varsa değişiklikleri uygulayıp görünürlüğü gizli başlat
                 const bekleyen = { ...mevcut.bekleyenDuzenleme };
                 delete bekleyen.gonderimTarihi;
                 const normKat = this._kategorileriNormalizeEt(bekleyen, { id: mevcut.kategoriId, ad: mevcut.kategoriAdi });
 
-                liste[indeks] = {
+                guncelHaber = {
                     ...mevcut,
                     ...bekleyen,
                     id: mevcut.id,
@@ -945,7 +947,9 @@
                     kategoriAdi: normKat.kategoriAdi,
                     kategoriIdler: normKat.kategoriIdler,
                     kategoriAdlari: normKat.kategoriAdlari,
-                    durum: "yayinda",
+                    durum: "gizli",
+                    gorunurMu: false,
+                    onaylandiMi: true,
                     duzenlemeOnayBekliyor: false,
                     bekleyenDuzenleme: null,
                     goreceliTarih: "Güncellendi",
@@ -956,51 +960,118 @@
                         ...(bekleyen.yerlesim || {})
                     }
                 };
-
-                if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
-                    return { basarili: false, mesaj: "Depolama hatası nedeniyle düzenleme onaylanamadı." };
-                }
-
-                global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
-                    detail: { id, islem: "duzenlemeOnayla" }
-                }));
-
-                return {
-                    basarili: true,
-                    duzenlemeOnayiMi: true,
-                    veri: liste[indeks],
-                    mesaj: "Haber düzenlemesi onaylandı ve yayına alındı."
+            } else {
+                // İlk onayda haber "gizli" durumda başlar; görünürlük admin tarafından açıldığında yayına geçer
+                guncelHaber = {
+                    ...mevcut,
+                    durum: "gizli",
+                    gorunurMu: false,
+                    onaylandiMi: true,
+                    duzenlemeOnayBekliyor: false,
+                    bekleyenDuzenleme: null,
+                    yayinTarihi: mevcut.yayinTarihi || isoTarih(simdi),
+                    yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin(simdi),
+                    goreceliTarih: mevcut.goreceliTarih || "Az önce",
+                    revizeMesaji: "",
+                    onayTarihi: simdi.toISOString()
                 };
             }
 
-            // Yeni haber onaylandığında yayına alır ve engelli olmayan okuyuculara yeni haber bildirimi gönderir
+            liste[indeks] = guncelHaber;
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return {
+                    basarili: false,
+                    mesaj: duzenlemeOnayiMi
+                        ? "Depolama hatası nedeniyle düzenleme onaylanamadı."
+                        : "Depolama hatası nedeniyle haber onaylanamadı."
+                };
+            }
+
+            // Onaylanan haber gizli başladığı için okuyucular yerine yalnızca haberi yazan üyeye onay bildirimi gönderilir
+            if (guncelHaber.yazar && guncelHaber.yazar.id) {
+                const onayMesaji = duzenlemeOnayiMi
+                    ? "Haber düzenlemeniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır."
+                    : "Haberiniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.";
+                this.bildirimOlustur({
+                    kullaniciId: guncelHaber.yazar.id,
+                    tur: "haber_onaylandi",
+                    tip: "haber_onaylandi",
+                    baslik: `"${guncelHaber.baslik}" onaylandı`,
+                    mesaj: onayMesaji,
+                    ozet: onayMesaji,
+                    kategoriAdi: guncelHaber.kategoriAdi || "Haber",
+                    haberId: guncelHaber.id,
+                    haberSlug: guncelHaber.slug || "",
+                    gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/yazar-panel.html?duzenle=${encodeURIComponent(guncelHaber.id)}`
+                });
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: duzenlemeOnayiMi ? "duzenlemeOnayla" : "onayla" }
+            }));
+
+            return duzenlemeOnayiMi
+                ? {
+                    basarili: true,
+                    duzenlemeOnayiMi: true,
+                    veri: guncelHaber,
+                    mesaj: "Haber düzenlemesi onaylandı ve gizli olarak kaydedildi."
+                }
+                : {
+                    basarili: true,
+                    veri: guncelHaber,
+                    mesaj: "Haber onaylandı ve gizli olarak kaydedildi. Görünürlüğü açıldığında yayına alınacaktır."
+                };
+        }
+
+        // Onaylı haberin görünürlüğünü açar ("yayinda") veya kapatır ("gizli"); ilk kez açıldığında okuyuculara bildirim üretir
+        haberGorunurlukDegistir(id, gorunurMu) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Haber görünürlüğü yalnızca admin yetkisiyle değiştirilebilir." };
+            }
+
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            const indeks = liste.findIndex((h) => h.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Görünürlüğü güncellenecek haber bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            const simdi = new Date();
+            const acik = Boolean(gorunurMu);
+            const ilkYayinMi = acik && !mevcut.bildirimGonderildiMi;
+
             liste[indeks] = {
                 ...mevcut,
-                durum: "yayinda",
-                duzenlemeOnayBekliyor: false,
-                bekleyenDuzenleme: null,
-                yayinTarihi: isoTarih(simdi),
-                yayinTarihiMetin: bugununTarihiMetin(simdi),
-                goreceliTarih: "Az önce",
-                revizeMesaji: "",
-                onayTarihi: simdi.toISOString()
+                durum: acik ? "yayinda" : "gizli",
+                gorunurMu: acik,
+                onaylandiMi: true,
+                revizeMesaji: acik ? "" : (mevcut.revizeMesaji || ""),
+                bildirimGonderildiMi: acik ? true : Boolean(mevcut.bildirimGonderildiMi),
+                yayinTarihi: mevcut.yayinTarihi || isoTarih(simdi),
+                yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin(simdi),
+                goreceliTarih: ilkYayinMi ? "Az önce" : (mevcut.goreceliTarih || "Az önce")
             };
 
             if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
-                return { basarili: false, mesaj: "Depolama hatası nedeniyle haber onaylanamadı." };
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle haber görünürlüğü güncellenemedi." };
             }
 
-            // Yeni yayına alınan haber için okuyuculara okunmamış haber bildirimi gönder
-            this.yeniHaberBildirimiOlustur(liste[indeks]);
+            // İlk kez görünür yapıldığında engelli olmayan tüm okuyuculara yeni haber bildirimi gönder
+            if (ilkYayinMi) {
+                this.yeniHaberBildirimiOlustur(liste[indeks]);
+            }
 
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
-                detail: { id, islem: "onayla" }
+                detail: { id, islem: "gorunurluk", gorunurMu: acik }
             }));
 
             return {
                 basarili: true,
                 veri: liste[indeks],
-                mesaj: "Haber onaylandı ve yayına alındı."
+                mesaj: acik ? "Haber görünürlüğü açıldı ve yayına alındı." : "Haber gizlendi."
             };
         }
 
@@ -1039,6 +1110,26 @@
 
             const mevcut = liste[indeks];
 
+            // Revize mesajı girildiğinde yazarın doğrudan ilgili düzenleme formuna gidebilmesi için yazar-panel linki üretir
+            const revizeBildirimiGonder = (haber, baslikMetni) => {
+                if (temizRevize && haber.yazar && haber.yazar.id) {
+                    this.bildirimOlustur({
+                        kullaniciId: haber.yazar.id,
+                        tur: "revize_istegi",
+                        tip: "revize_istegi",
+                        baslik: baslikMetni,
+                        mesaj: temizRevize,
+                        ozet: temizRevize,
+                        kategoriAdi: haber.kategoriAdi || "Revize",
+                        haberId: haber.id,
+                        haberSlug: haber.slug || "",
+                        gorsel: this.gorselUrlCoz(haber.kapakGorsel),
+                        yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                        hedefUrl: `pages/yazar-panel.html?duzenle=${encodeURIComponent(haber.id)}`
+                    });
+                }
+            };
+
             // Bekleyen düzenleme varsa yalnızca düzenleme talebini temizle ve yayındaki haberi koru
             if (mevcut.duzenlemeOnayBekliyor) {
                 liste[indeks] = {
@@ -1054,22 +1145,7 @@
                 }
 
                 const guncelHaber = liste[indeks];
-                if (temizRevize && guncelHaber.yazar && guncelHaber.yazar.id) {
-                    this.bildirimOlustur({
-                        kullaniciId: guncelHaber.yazar.id,
-                        tur: "revize_istegi",
-                        tip: "revize_istegi",
-                        baslik: `Düzenleme için revize istendi: ${guncelHaber.baslik}`,
-                        mesaj: temizRevize,
-                        ozet: temizRevize,
-                        kategoriAdi: guncelHaber.kategoriAdi || "Revize",
-                        haberId: guncelHaber.id,
-                        haberSlug: guncelHaber.slug || "",
-                        gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
-                        yazar: { ad: "Site Yönetimi", basHarf: "SY" },
-                        hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
-                    });
-                }
+                revizeBildirimiGonder(guncelHaber, `Düzenleme için revize istendi: ${guncelHaber.baslik}`);
 
                 global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
                     detail: { id, islem: "duzenlemeReddet" }
@@ -1098,22 +1174,7 @@
 
             // Revize notu yazıldıysa yazar kullanıcıya bildirim gönder
             const guncelHaber = liste[indeks];
-            if (temizRevize && guncelHaber.yazar && guncelHaber.yazar.id) {
-                this.bildirimOlustur({
-                    kullaniciId: guncelHaber.yazar.id,
-                    tur: "revize_istegi",
-                    tip: "revize_istegi",
-                    baslik: `Revize istendi: ${guncelHaber.baslik}`,
-                    mesaj: temizRevize,
-                    ozet: temizRevize,
-                    kategoriAdi: guncelHaber.kategoriAdi || "Revize",
-                    haberId: guncelHaber.id,
-                    haberSlug: guncelHaber.slug || "",
-                    gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
-                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
-                    hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
-                });
-            }
+            revizeBildirimiGonder(guncelHaber, `Revize istendi: ${guncelHaber.baslik}`);
 
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
                 detail: { id, islem: "reddet", durum: yeniDurum }
@@ -1162,17 +1223,137 @@
             return { basarili: true, veri: yeniYorum, yorumlar: liste[indeks].yorumlar };
         }
 
+        // Yorum silme: yalnızca yorum sahibi veya admin kendi/uygun yorumu kalıcı olarak kaldırabilir
         yorumSil(haberId, yorumId) {
+            const aktif = this.aktifKullaniciyiGetir();
+            if (!aktif) {
+                return { basarili: false, mesaj: "Yorum silmek için giriş yapmalısınız." };
+            }
+
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
             const indeks = liste.findIndex((h) => h.id === haberId);
             if (indeks === -1) return { basarili: false, mesaj: "Haber bulunamadı." };
-            const oncekiSayi = (liste[indeks].yorumlar || []).length;
-            liste[indeks].yorumlar = (liste[indeks].yorumlar || []).filter((y) => y.id !== yorumId);
-            if (liste[indeks].yorumlar.length === oncekiSayi) {
+
+            const yorumlar = Array.isArray(liste[indeks].yorumlar) ? liste[indeks].yorumlar : [];
+            const hedefYorum = yorumlar.find((y) => y && y.id === yorumId);
+            if (!hedefYorum) {
                 return { basarili: false, mesaj: "Yorum bulunamadı." };
             }
-            this._yaz(DEPO_ANAHTARLARI.haberler, liste);
-            return { basarili: true };
+
+            const adminMi = aktif.rol === "admin";
+            const kendiYorumuMu = Boolean(
+                (hedefYorum.kullaniciId && hedefYorum.kullaniciId === aktif.id) ||
+                (hedefYorum.eposta && aktif.eposta && String(hedefYorum.eposta).toLowerCase() === String(aktif.eposta).toLowerCase())
+            );
+            if (!kendiYorumuMu && !adminMi) {
+                return { basarili: false, mesaj: "Yalnızca kendi yorumunuzu silebilirsiniz." };
+            }
+
+            liste[indeks].yorumlar = yorumlar.filter((y) => y && y.id !== yorumId);
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle yorum silinemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id: haberId, islem: "yorumSil", yorumId }
+            }));
+
+            return { basarili: true, yorumlar: liste[indeks].yorumlar };
+        }
+
+        // Ortak admin yorum moderasyon güncelleyicisi (soft-delete ve geri alma akışlarında kullanılır)
+        _adminYorumModerasyonGuncelle(haberId, yorumId, islem, donusturucuFn) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Bu yorum işlemi yalnızca admin yetkisiyle yapılabilir." };
+            }
+
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            const haberIndeks = liste.findIndex((h) => h.id === haberId);
+            if (haberIndeks === -1) {
+                return { basarili: false, mesaj: "Haber bulunamadı." };
+            }
+
+            const haber = liste[haberIndeks];
+            const yorumlar = Array.isArray(haber.yorumlar) ? [...haber.yorumlar] : [];
+            const yorumIndeks = yorumlar.findIndex((y) => y && y.id === yorumId);
+            if (yorumIndeks === -1) {
+                return { basarili: false, mesaj: "Yorum bulunamadı." };
+            }
+
+            const guncelYorum = donusturucuFn(yorumlar[yorumIndeks], haber);
+            yorumlar[yorumIndeks] = guncelYorum;
+            liste[haberIndeks] = { ...haber, yorumlar };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle yorum güncellenemedi." };
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id: haberId, islem, yorumId }
+            }));
+
+            return { basarili: true, veri: guncelYorum, yorumlar, haber };
+        }
+
+        // Admin yorum kaldırma (soft-delete): yorum kaydını koruyup adminTarafindanSilindi, silinmeNedeni ve silinmeTarihi alanlarını işler
+        adminYorumSil(haberId, yorumId, neden = "") {
+            const temizNeden = String(neden || "").trim();
+            let oncekiYorum = null;
+
+            const sonuc = this._adminYorumModerasyonGuncelle(haberId, yorumId, "adminYorumSil", (mevcutYorum) => {
+                oncekiYorum = mevcutYorum;
+                return {
+                    ...mevcutYorum,
+                    adminTarafindanSilindi: true,
+                    silinmeNedeni: temizNeden,
+                    silinmeTarihi: bugununTarihiMetin(new Date()),
+                    silinenOncekiMetin: mevcutYorum.silinenOncekiMetin || mevcutYorum.metin || ""
+                };
+            });
+
+            if (!sonuc.basarili) {
+                return sonuc;
+            }
+
+            // Yorum sahibi kayıtlı kullanıcıysa moderasyon gerekçesini içeren bildirim oluştur
+            if (oncekiYorum && oncekiYorum.kullaniciId && sonuc.haber) {
+                const bildirimMesaji = temizNeden
+                    ? `Gerekçe: ${temizNeden}`
+                    : "Yorumunuz topluluk kuralları kapsamında admin tarafından kaldırıldı.";
+                this.bildirimOlustur({
+                    kullaniciId: oncekiYorum.kullaniciId,
+                    tur: "yorum_silindi",
+                    tip: "yorum_silindi",
+                    baslik: `"${sonuc.haber.baslik}" haberindeki yorumunuz admin tarafından silindi`,
+                    mesaj: bildirimMesaji,
+                    ozet: bildirimMesaji,
+                    kategoriAdi: "Moderasyon",
+                    haberId: sonuc.haber.id,
+                    haberSlug: sonuc.haber.slug || "",
+                    gorsel: this.gorselUrlCoz(sonuc.haber.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(sonuc.haber.id)}`
+                });
+            }
+
+            return { basarili: true, veri: sonuc.veri, yorumlar: sonuc.yorumlar };
+        }
+
+        // Admin tarafından silinmiş yorumu eski metniyle geri yükler ve silinme metadata alanlarını temizler
+        adminYorumGeriAl(haberId, yorumId) {
+            const sonuc = this._adminYorumModerasyonGuncelle(haberId, yorumId, "adminYorumGeriAl", (mevcutYorum) => ({
+                ...mevcutYorum,
+                adminTarafindanSilindi: false,
+                metin: mevcutYorum.silinenOncekiMetin || mevcutYorum.metin || "",
+                silinmeNedeni: "",
+                silinmeTarihi: ""
+            }));
+
+            if (!sonuc.basarili) {
+                return sonuc;
+            }
+
+            return { basarili: true, veri: sonuc.veri, yorumlar: sonuc.yorumlar };
         }
 
         // ==================== KULLANICI & OTURUM İŞLEMLERİ ====================
