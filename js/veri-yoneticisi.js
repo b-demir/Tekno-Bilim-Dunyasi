@@ -1004,7 +1004,7 @@
                     haberSlug: guncelHaber.slug || "",
                     gorsel: this.gorselUrlCoz(guncelHaber.kapakGorsel),
                     yazar: { ad: "Site Yönetimi", basHarf: "SY" },
-                    hedefUrl: `pages/yazar-panel.html?duzenle=${encodeURIComponent(guncelHaber.id)}`
+                    hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncelHaber.id)}`
                 });
             }
 
@@ -1219,7 +1219,12 @@
                 liste[indeks].yorumlar = [];
             }
             liste[indeks].yorumlar.unshift(yeniYorum);
-            this._yaz(DEPO_ANAHTARLARI.haberler, liste);
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle yorum eklenemedi." };
+            }
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id: haberId, islem: "yorumEkle", yorumId: yeniYorum.id }
+            }));
             return { basarili: true, veri: yeniYorum, yorumlar: liste[indeks].yorumlar };
         }
 
@@ -1847,7 +1852,7 @@
             const ozetMetni = String(veri.ozet !== undefined ? veri.ozet : (veri.mesaj || "")).trim();
             const mesajMetni = String(veri.mesaj !== undefined ? veri.mesaj : ozetMetni).trim();
             const varsayilanHedef = tur === "yazar_atama"
-                ? "pages/profil.html"
+                ? "pages/yazar-panel.html"
                 : (veri.haberId ? `pages/haber-detay.html?id=${encodeURIComponent(veri.haberId)}` : "pages/bildirimler.html");
 
             const yeniBildirim = {
@@ -1905,7 +1910,7 @@
                 haberSlug: "",
                 gorsel: null,
                 yazar: { ad: "Site Yönetimi", basHarf: "SY" },
-                hedefUrl: "pages/profil.html"
+                hedefUrl: "pages/yazar-panel.html"
             });
         }
 
