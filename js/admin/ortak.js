@@ -335,6 +335,158 @@
         });
 
         navbarSayaclariniGuncelle();
+        adminDinamikNavbarIzlemeyiBaslat();
+    }
+
+    let adminNavbarRaf = 0;
+    let adminNavbarGozlemci = null;
+    let adminNavbarResizeGozlemci = null;
+    let adminNavbarOlaylariBagli = false;
+
+    function adminMobilOffcanvasKapat() {
+        if (typeof global.bootstrap === "undefined") return;
+        const offcanvasEl = document.getElementById("admin_mobil_offcanvas");
+        const inst = offcanvasEl ? global.bootstrap.Offcanvas.getInstance(offcanvasEl) : null;
+        if (inst) inst.hide();
+    }
+
+    function adminNavbarSigiyorMuKontrolEt() {
+        const header = document.getElementById("admin_navbar_alani");
+        if (!header) return;
+
+        const masaustuBlok = Array.from(header.children).find(
+            (el) => el.classList.contains("d-none") && el.classList.contains("d-xl-block")
+        );
+        const nav = masaustuBlok ? masaustuBlok.querySelector(".AdminAnaNavbar") : null;
+        const container = nav ? nav.querySelector(".container") : null;
+        const brand = container ? container.querySelector(".AdminMarka") : null;
+        const navList = container ? container.querySelector(".navbar-nav") : null;
+
+        if (!masaustuBlok || !nav || !container || !brand || !navList) return;
+
+        if (global.innerWidth < 1200) {
+            header.classList.remove("NavbarDinamikMobil", "NavbarOlcumModu");
+            return;
+        }
+
+        const oncekiDinamikMobil = header.classList.contains("NavbarDinamikMobil");
+        if (oncekiDinamikMobil) {
+            header.classList.add("NavbarOlcumModu");
+        }
+
+        void masaustuBlok.offsetWidth;
+
+        let tasmaVarMi = false;
+        try {
+            const cs = global.getComputedStyle(container);
+            const padSol = parseFloat(cs.paddingLeft) || 0;
+            const padSag = parseFloat(cs.paddingRight) || 0;
+            const containerRect = container.getBoundingClientRect();
+            const icGenislik = container.clientWidth - padSol - padSag;
+            const brandRect = brand.getBoundingClientRect();
+            const navRect = navList.getBoundingClientRect();
+            const tampon = oncekiDinamikMobil ? 32 : 20;
+
+            if (nav.scrollWidth > nav.clientWidth + 1 ||
+                container.scrollWidth > container.clientWidth + 1 ||
+                navList.scrollWidth > navList.clientWidth + 1) {
+                tasmaVarMi = true;
+            }
+
+            if (!tasmaVarMi && brandRect.width + navList.scrollWidth + tampon > icGenislik) {
+                tasmaVarMi = true;
+            }
+
+            if (!tasmaVarMi && (navRect.left < brandRect.right + 12 || Math.abs(navRect.top - brandRect.top) > 16)) {
+                tasmaVarMi = true;
+            }
+
+            if (!tasmaVarMi) {
+                const ogeler = Array.from(navList.children).filter(
+                    (el) => el.classList.contains("nav-item") && global.getComputedStyle(el).display !== "none"
+                );
+                let ilkTop = null;
+                for (const oge of ogeler) {
+                    const r = oge.getBoundingClientRect();
+                    if (r.width === 0 && r.height === 0) continue;
+                    if (ilkTop === null) ilkTop = r.top;
+                    if (Math.abs(r.top - ilkTop) > 6 || r.right > containerRect.right - padSag + 1) {
+                        tasmaVarMi = true;
+                        break;
+                    }
+                    const link = oge.querySelector(".AdminNavLink");
+                    if (link) {
+                        const lr = link.getBoundingClientRect();
+                        if (link.scrollWidth > link.clientWidth + 1 || lr.height > 48) {
+                            tasmaVarMi = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!tasmaVarMi) {
+                const ustContainer = masaustuBlok.querySelector(".AdminUstSerit .container");
+                if (ustContainer && ustContainer.scrollWidth > ustContainer.clientWidth + 1) {
+                    tasmaVarMi = true;
+                }
+            }
+        } finally {
+            header.classList.remove("NavbarOlcumModu");
+        }
+
+        header.classList.toggle("NavbarDinamikMobil", tasmaVarMi);
+        if (oncekiDinamikMobil && !tasmaVarMi) {
+            adminMobilOffcanvasKapat();
+        }
+    }
+
+    function adminNavbarKontrolPlanla() {
+        if (adminNavbarRaf) {
+            global.cancelAnimationFrame(adminNavbarRaf);
+        }
+        adminNavbarRaf = global.requestAnimationFrame(() => {
+            adminNavbarRaf = 0;
+            adminNavbarSigiyorMuKontrolEt();
+        });
+    }
+
+    function adminDinamikNavbarIzlemeyiBaslat() {
+        const header = document.getElementById("admin_navbar_alani");
+        if (!header) return;
+
+        const navList = header.querySelector(".AdminAnaNavbar .navbar-nav");
+        const ustSerit = header.querySelector(".AdminUstSerit");
+
+        if (typeof MutationObserver !== "undefined") {
+            if (adminNavbarGozlemci) adminNavbarGozlemci.disconnect();
+            adminNavbarGozlemci = new MutationObserver(adminNavbarKontrolPlanla);
+            [navList, ustSerit].forEach((hedef) => {
+                if (hedef) {
+                    adminNavbarGozlemci.observe(hedef, {
+                        childList: true,
+                        subtree: true,
+                        characterData: true,
+                        attributes: true
+                    });
+                }
+            });
+        }
+
+        if (typeof ResizeObserver !== "undefined" && !adminNavbarResizeGozlemci) {
+            adminNavbarResizeGozlemci = new ResizeObserver(adminNavbarKontrolPlanla);
+            adminNavbarResizeGozlemci.observe(header);
+        }
+
+        if (!adminNavbarOlaylariBagli) {
+            adminNavbarOlaylariBagli = true;
+            global.addEventListener("resize", adminNavbarKontrolPlanla);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(adminNavbarKontrolPlanla).catch(() => {});
+            }
+        }
+
+        adminNavbarKontrolPlanla();
     }
 
     function navbarSayaclariniGuncelle() {
@@ -383,6 +535,8 @@
                 el.classList.toggle("d-none", okunmamisSayi <= 0);
             }
         });
+
+        adminNavbarKontrolPlanla();
     }
 
     function yetkiKontrolEt() {
@@ -454,9 +608,6 @@
             }
             if (typeof global.VeriYoneticisi.kullaniciEngelKaldir === "function") {
                 return global.VeriYoneticisi.kullaniciEngelKaldir(id);
-            }
-            if (typeof global.VeriYoneticisi.kullaniciEngeliniKaldir === "function") {
-                return global.VeriYoneticisi.kullaniciEngeliniKaldir(id);
             }
         }
         if (!global.VeriYoneticisi.aktifKullaniciAdminMi()) {
@@ -716,6 +867,14 @@
 
     function haberOnayla(id) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.haberOnayla === "function") {
+            const sonuc = global.VeriYoneticisi.haberOnayla(id);
+            if (sonuc && sonuc.basarili && sonuc.veri) {
+                _haberEtiketleriniDepoyaSenkronizeEt(sonuc.veri.etiketler);
+            }
+            return sonuc;
+        }
+
         const mevcut = global.VeriYoneticisi.haberGetir(id);
         if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
 
@@ -782,6 +941,9 @@
 
     function haberGorunurlukDegistir(id, gorunurMu) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.haberGorunurlukDegistir === "function") {
+            return global.VeriYoneticisi.haberGorunurlukDegistir(id, gorunurMu);
+        }
         const mevcut = global.VeriYoneticisi.haberGetir(id);
         if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
 
@@ -916,6 +1078,9 @@
 
     function adminYorumSil(haberId, yorumId, neden = "") {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.adminYorumSil === "function") {
+            return global.VeriYoneticisi.adminYorumSil(haberId, yorumId, neden);
+        }
         const haber = global.VeriYoneticisi.haberGetir(haberId);
         if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
 
@@ -955,6 +1120,9 @@
 
     function adminYorumGeriAl(haberId, yorumId) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.adminYorumGeriAl === "function") {
+            return global.VeriYoneticisi.adminYorumGeriAl(haberId, yorumId);
+        }
         const haber = global.VeriYoneticisi.haberGetir(haberId);
         if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
 
@@ -979,6 +1147,9 @@
 
     function yorumKaliciSil(haberId, yorumId) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.yorumSil === "function") {
+            return global.VeriYoneticisi.yorumSil(haberId, yorumId);
+        }
         const haber = global.VeriYoneticisi.haberGetir(haberId);
         if (!haber) return { basarili: false, mesaj: "Haber bulunamadı." };
 

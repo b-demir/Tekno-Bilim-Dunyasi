@@ -78,6 +78,29 @@
     box-shadow: none;
 }
 
+.AdminAnaNavbar .container,
+.AdminAnaNavbar .navbar-nav {
+    flex-wrap: nowrap;
+}
+
+.AdminNavbarWrap.NavbarDinamikMobil > .d-none.d-xl-block {
+    display: none !important;
+}
+
+.AdminNavbarWrap.NavbarDinamikMobil > .d-xl-none.AdminMobilBar {
+    display: block !important;
+}
+
+.AdminNavbarWrap.NavbarOlcumModu > .d-none.d-xl-block {
+    display: block !important;
+    visibility: hidden !important;
+    position: absolute !important;
+    left: 0;
+    right: 0;
+    top: 0;
+    pointer-events: none !important;
+}
+
 .AdminMarka {
     color: var(--metin-ana) !important;
     letter-spacing: 0.02em;

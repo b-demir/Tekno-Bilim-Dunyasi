@@ -391,7 +391,7 @@
                         kategoriAdi: kategoriAdlari[0],
                         ozet,
                         etiketler,
-                        durum: "onay_bekliyor",
+                        durum: "gizli",
                         yerlesim: { manset, editorSecimi, sonYazilar: true },
                         icerikBloklari: bloklar
                     });
@@ -401,11 +401,13 @@
                     }
                     global.VeriYoneticisi.haberGuncelle(ekleSonuc.veri.id, {
                         kategoriIdler,
-                        kategoriAdlari
+                        kategoriAdlari,
+                        gorunurMu: false,
+                        onaylandiMi: true
                     });
                     global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
                     global.dispatchEvent(new CustomEvent("tbd:etiketlerDegisti"));
-                    global.AdminOrtak.toastGoster("success", "Haber onay kuyruğuna eklendi.");
+                    global.AdminOrtak.toastGoster("success", "Haber eklendi (görünürlük ilk başta kapalı). Tüm Haberler'den yayına alabilirsiniz.");
                 }
 
                 const inst = global.bootstrap ? global.bootstrap.Modal.getInstance(duzenleModal) : null;
@@ -674,7 +676,7 @@
 
         document.getElementById("duzenle_modal_baslik").textContent = haber
             ? (haber.duzenlemeOnayBekliyor ? "Düzenleme Talebini İncele / Güncelle" : "Haberi Düzenle")
-            : "Onaya Yeni Haber Ekle";
+            : "Yeni Haber Ekle";
 
         document.getElementById("duzenle_haber_baslik").value = gosterilen ? (gosterilen.baslik || "") : "";
         kategoriCheckboxlariniDoldur(gosterilen ? global.AdminOrtak.haberKategoriIdleriniAl(gosterilen) : []);
@@ -737,7 +739,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div class="d-flex flex-wrap gap-2" data-rol="ozet-cipler"></div>
                     <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold AdminBtnBirincil" data-rol="yeni-haber-btn">
-                        <i class="bi bi-plus-circle me-1"></i>Onaya Haber Ekle
+                        <i class="bi bi-plus-circle me-1"></i>Haber Ekle
                     </button>
                 </div>
 

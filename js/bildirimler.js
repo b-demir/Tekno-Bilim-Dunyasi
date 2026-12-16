@@ -127,10 +127,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 window.VeriYoneticisi.bildirimOkunduIsaretle(id);
                 return;
             }
-            if (typeof window.VeriYoneticisi.bildirimOkunduYap === "function") {
-                window.VeriYoneticisi.bildirimOkunduYap(id);
-                return;
-            }
         }
         if (!okunduMu && typeof window.VeriYoneticisi.bildirimOkunmadiIsaretle === "function") {
             window.VeriYoneticisi.bildirimOkunmadiIsaretle(id);
@@ -434,9 +430,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (okunanlariSilBtn) okunanlariSilBtn.disabled = okunanSayisi === 0;
 
         const suzulmus = tumBildirimler.filter((b) => {
+            const tur = String((b && (b.tur || b.tip)) || "").toLowerCase();
             if (aktifFiltre === "okunmamis") return !b.okundu && !b.okunduMu;
-            if (aktifFiltre === "okunmamis_haber") return b.tur === "okunmamis_haber" || Boolean(b.haberId);
-            if (aktifFiltre === "yazar_atama") return b.tur === "yazar_atama";
+            if (aktifFiltre === "okunmamis_haber") {
+                return tur === "okunmamis_haber" || tur === "haber_onaylandi" || tur === "haber_yayinlandi";
+            }
+            if (aktifFiltre === "yazar_atama") return tur === "yazar_atama";
             return true;
         });
 

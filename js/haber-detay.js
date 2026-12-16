@@ -39,12 +39,20 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!adminMi && !kendiYazariMi) {
             const baslikEl = document.getElementById("detay_baslik");
             const ozetEl = document.getElementById("detay_ozet");
-            const icerikEl = document.getElementById("detay_icerik");
-            const gorselEl = document.getElementById("detay_kapak_gorsel");
+            const icerikEl = document.getElementById("detay_icerik_bloklari");
+            const kapakFigureEl = document.getElementById("detay_kapak_figure");
+            const etiketlerEl = document.getElementById("detay_etiketler");
+            const katRozetEl = document.getElementById("detay_kategori_rozetler");
+            const yorumBolumEl = document.getElementById("yorum_baslik")
+                ? document.getElementById("yorum_baslik").closest("section")
+                : null;
             if (baslikEl) baslikEl.textContent = "Bu haber şu anda yayında değil";
             if (ozetEl) ozetEl.textContent = "Bu içerik henüz yayınlanmamış, görünürlüğü kapatılmış veya inceleme aşamasındadır.";
             if (icerikEl) icerikEl.replaceChildren();
-            if (gorselEl) gorselEl.classList.add("d-none");
+            if (kapakFigureEl) kapakFigureEl.classList.add("d-none");
+            if (etiketlerEl) etiketlerEl.classList.add("d-none");
+            if (katRozetEl) katRozetEl.classList.add("d-none");
+            if (yorumBolumEl) yorumBolumEl.classList.add("d-none");
             return;
         }
 
@@ -537,18 +545,23 @@ document.addEventListener("DOMContentLoaded", async function () {
                     geriAlBtn.className = "btn btn-sm btn-outline-success rounded-pill px-2 py-0";
                     geriAlBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i>Geri Al';
                     geriAlBtn.addEventListener("click", () => {
-                        const guncelYorumlar = liste.map((y) => y.id === yorum.id
-                            ? {
-                                ...y,
-                                adminTarafindanSilindi: false,
-                                metin: y.silinenOncekiMetin || y.metin || "",
-                                silinmeNedeni: ""
-                            }
-                            : y
-                        );
-                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
+                        let res;
+                        if (typeof window.VeriYoneticisi.adminYorumGeriAl === "function") {
+                            res = window.VeriYoneticisi.adminYorumGeriAl(haber.id, yorum.id);
+                        } else {
+                            const guncelYorumlar = liste.map((y) => y.id === yorum.id
+                                ? {
+                                    ...y,
+                                    adminTarafindanSilindi: false,
+                                    metin: y.silinenOncekiMetin || y.metin || "",
+                                    silinmeNedeni: ""
+                                }
+                                : y
+                            );
+                            res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
+                        }
                         if (res && res.basarili) {
-                            yorumlariCiz(guncelYorumlar);
+                            yorumlariCiz(res.yorumlar || (window.VeriYoneticisi.haberGetir(haber.id) || {}).yorumlar || []);
                             toastGoster("Yorum geri alındı.");
                         }
                     });
@@ -562,11 +575,18 @@ document.addEventListener("DOMContentLoaded", async function () {
                     kendiSilBtn.innerHTML = '<i class="bi bi-trash3 me-1"></i>Sil';
                     kendiSilBtn.addEventListener("click", () => {
                         if (!window.confirm("Bu yorumunuzu silmek istiyor musunuz?")) return;
-                        const kalanlar = liste.filter((y) => y.id !== yorum.id);
-                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: kalanlar });
+                        let res;
+                        if (typeof window.VeriYoneticisi.yorumSil === "function") {
+                            res = window.VeriYoneticisi.yorumSil(haber.id, yorum.id);
+                        } else {
+                            const kalanlar = liste.filter((y) => y.id !== yorum.id);
+                            res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: kalanlar });
+                        }
                         if (res && res.basarili) {
-                            yorumlariCiz(kalanlar);
+                            yorumlariCiz(res.yorumlar || (window.VeriYoneticisi.haberGetir(haber.id) || {}).yorumlar || []);
                             toastGoster("Yorumunuz silindi.");
+                        } else if (res && res.mesaj) {
+                            toastGoster(res.mesaj);
                         }
                     });
                     sagAlan.appendChild(kendiSilBtn);
@@ -576,31 +596,38 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const adminSilBtn = document.createElement("button");
                     adminSilBtn.type = "button";
                     adminSilBtn.className = "btn btn-sm btn-outline-danger rounded-pill px-2 py-0";
-                    adminSilBtn.innerHTML = '<i class="bi bi-shield-x me-1"></i>Admin Olarak Sil';
+                    adminSilBtn.innerHTML = '<i class="bi bi-trash3 me-1"></i>Yorumu Kaldır';
                     adminSilBtn.addEventListener("click", () => {
-                        const neden = window.prompt("Yorumu admin olarak silme gerekçesi (isteğe bağlı):", "Topluluk kurallarına aykırı içerik");
+                        const neden = window.prompt("Yorumu kaldırma gerekçesi (isteğe bağlı):", "Topluluk kurallarına aykırı içerik");
                         if (neden === null) return;
                         const temizNeden = String(neden || "").trim();
-                        const guncelYorumlar = liste.map((y) => y.id === yorum.id
-                            ? {
-                                ...y,
-                                adminTarafindanSilindi: true,
-                                silinmeNedeni: temizNeden,
-                                silinmeTarihi: "Bugün",
-                                silinenOncekiMetin: y.silinenOncekiMetin || y.metin || ""
-                            }
-                            : y
-                        );
-                        const res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
-                        if (res && res.basarili) {
-                            yorumBildirimiGonder(
-                                yorum.kullaniciId,
-                                `"${haber.baslik}" haberindeki yorumunuz admin tarafından silindi`,
-                                temizNeden
-                                    ? `Gerekçe: ${temizNeden}`
-                                    : "Yorumunuz topluluk kuralları kapsamında admin tarafından kaldırıldı."
+                        let res;
+                        if (typeof window.VeriYoneticisi.adminYorumSil === "function") {
+                            res = window.VeriYoneticisi.adminYorumSil(haber.id, yorum.id, temizNeden);
+                        } else {
+                            const guncelYorumlar = liste.map((y) => y.id === yorum.id
+                                ? {
+                                    ...y,
+                                    adminTarafindanSilindi: true,
+                                    silinmeNedeni: temizNeden,
+                                    silinmeTarihi: "Bugün",
+                                    silinenOncekiMetin: y.silinenOncekiMetin || y.metin || ""
+                                }
+                                : y
                             );
-                            yorumlariCiz(guncelYorumlar);
+                            res = window.VeriYoneticisi.haberGuncelle(haber.id, { yorumlar: guncelYorumlar });
+                            if (res && res.basarili) {
+                                yorumBildirimiGonder(
+                                    yorum.kullaniciId,
+                                    `"${haber.baslik}" haberindeki yorumunuz admin tarafından silindi`,
+                                    temizNeden
+                                        ? `Gerekçe: ${temizNeden}`
+                                        : "Yorumunuz topluluk kuralları kapsamında admin tarafından kaldırıldı."
+                                );
+                            }
+                        }
+                        if (res && res.basarili) {
+                            yorumlariCiz(res.yorumlar || (window.VeriYoneticisi.haberGetir(haber.id) || {}).yorumlar || []);
                             toastGoster("Yorum admin tarafından silindi.");
                         }
                     });

@@ -304,7 +304,26 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
             if (!sorguKucuk) return true;
             const blokMetin = Array.isArray(h.icerikBloklari)
-                ? h.icerikBloklari.map((b) => [b.metin, b.baslik, ...(b.ogeler || [])].join(" ")).join(" ")
+                ? h.icerikBloklari.map((b) => {
+                    if (!b || typeof b !== "object") return "";
+                    const parcalar = [b.metin, b.baslik, b.kaynak, b.icerik, b.etiket];
+                    if (b.gorsel && typeof b.gorsel === "object") {
+                        parcalar.push(b.gorsel.alt, b.gorsel.aciklama);
+                    }
+                    if (Array.isArray(b.ogeler)) {
+                        b.ogeler.forEach((o) => {
+                            if (typeof o === "string") parcalar.push(o);
+                            else if (o && typeof o === "object") parcalar.push(o.alt, o.aciklama);
+                        });
+                    }
+                    if (Array.isArray(b.basliklar)) parcalar.push(...b.basliklar);
+                    if (Array.isArray(b.satirlar)) {
+                        b.satirlar.forEach((s) => {
+                            if (Array.isArray(s)) parcalar.push(...s);
+                        });
+                    }
+                    return parcalar.filter(Boolean).join(" ");
+                }).join(" ")
                 : "";
             const aranacak = [
                 h.baslik,

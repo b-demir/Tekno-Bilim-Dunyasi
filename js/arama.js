@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const SAYFA_BOYUTU = 10;
     const SON_ARAMALAR_ANAHTARI = "tbd_son_aramalar";
-    const REFERANS_BUGUN = new Date("2026-12-08T23:59:59");
 
     // DOM Referansları
     const heroForm = document.getElementById("arama_hero_formu");
@@ -71,8 +70,32 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!yayinTarihiStr) return 9999;
         const dt = new Date(yayinTarihiStr + "T12:00:00");
         if (Number.isNaN(dt.getTime())) return 9999;
-        const farkMs = REFERANS_BUGUN.getTime() - dt.getTime();
+        const farkMs = Date.now() - dt.getTime();
         return Math.max(0, Math.floor(farkMs / (1000 * 60 * 60 * 24)));
+    }
+
+    function icerikBlokMetniniCoz(bloklar) {
+        if (!Array.isArray(bloklar)) return "";
+        return bloklar.map((b) => {
+            if (!b || typeof b !== "object") return "";
+            const parcalar = [b.metin, b.baslik, b.kaynak, b.icerik, b.etiket];
+            if (b.gorsel && typeof b.gorsel === "object") {
+                parcalar.push(b.gorsel.alt, b.gorsel.aciklama);
+            }
+            if (Array.isArray(b.ogeler)) {
+                b.ogeler.forEach((o) => {
+                    if (typeof o === "string") parcalar.push(o);
+                    else if (o && typeof o === "object") parcalar.push(o.alt, o.aciklama);
+                });
+            }
+            if (Array.isArray(b.basliklar)) parcalar.push(...b.basliklar);
+            if (Array.isArray(b.satirlar)) {
+                b.satirlar.forEach((s) => {
+                    if (Array.isArray(s)) parcalar.push(...s);
+                });
+            }
+            return parcalar.filter(Boolean).join(" ");
+        }).join(" ");
     }
 
     function kodVeyaBilgiVarMi(haber) {
@@ -285,9 +308,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
         const yazar = turkceKucult(haber.yazar && haber.yazar.ad);
         const etiketler = turkceKucult((haber.etiketler || []).join(" "));
-        const blokMetin = turkceKucult(
-            (haber.icerikBloklari || []).map((b) => [b.metin, b.baslik, ...(b.ogeler || [])].join(" ")).join(" ")
-        );
+        const blokMetin = turkceKucult(icerikBlokMetniniCoz(haber.icerikBloklari));
 
         let toplamPuan = 0;
         for (const kelime of kelimeler) {
@@ -352,7 +373,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             // 5. Özel içerik switchleri
             if (durum.sadeceManset && !(haber.yerlesim && haber.yerlesim.manset)) continue;
             if (durum.editorSecimi && !(haber.yerlesim && haber.yerlesim.editorSecimi)) continue;
-            if (durum.yorumlu && (!Array.isArray(haber.yorumlar) || haber.yorumlar.length === 0)) continue;
+            if (durum.yorumlu && (!Array.isArray(haber.yorumlar) || !haber.yorumlar.some((y) => y && !y.adminTarafindanSilindi))) continue;
             if (durum.kodVeyaBilgi && !kodVeyaBilgiVarMi(haber)) continue;
 
             // 6. Çoklu etiket filtresi (seçili etiketlerden en az birini içerenler)

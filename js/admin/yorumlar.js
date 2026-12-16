@@ -21,7 +21,7 @@
                 <form id="admin_yorum_sil_form" class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title h5 fw-bold mb-0">
-                            <i class="bi bi-shield-x me-2 text-danger"></i>Yorumu Admin Olarak Sil
+                            <i class="bi bi-trash3 me-2 text-danger"></i>Yorumu Kaldır
                         </h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                     </div>
@@ -42,7 +42,7 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm rounded-pill px-3 AdminBtnIkincil" data-bs-dismiss="modal">Vazgeç</button>
                         <button type="submit" class="btn btn-sm rounded-pill px-4 fw-semibold AdminBtnTehlike">
-                            <i class="bi bi-trash3 me-1"></i>Yorumu Sil
+                            <i class="bi bi-trash3 me-1"></i>Yorumu Kaldır
                         </button>
                     </div>
                 </form>
@@ -116,7 +116,7 @@
                     <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Yorum durumu filtresi">
                         <button type="button" class="btn AdminFiltreBtn Aktif" data-filtre="tumu">Tümü</button>
                         <button type="button" class="btn AdminFiltreBtn" data-filtre="aktif">Aktif</button>
-                        <button type="button" class="btn AdminFiltreBtn" data-filtre="silindi">Admin Sildi</button>
+                        <button type="button" class="btn AdminFiltreBtn" data-filtre="silindi">Kaldırılanlar</button>
                     </div>
                 </div>
 
@@ -153,7 +153,7 @@
             [
                 `Toplam Yorum: ${yorumlar.length}`,
                 `Aktif: ${aktifSayisi}`,
-                `Admin Sildi: ${silinenSayisi}`
+                `Kaldırılan: ${silinenSayisi}`
             ].forEach((yazi) => {
                 const cip = document.createElement("span");
                 cip.className = "badge rounded-pill px-3 py-2 AdminOzetCip";
@@ -203,7 +203,7 @@
                     const tdYorum = document.createElement("td");
                     const durumBadge = document.createElement("span");
                     durumBadge.className = silindiMi ? "badge text-bg-danger mb-1" : "badge text-bg-success mb-1";
-                    durumBadge.textContent = silindiMi ? "Admin Sildi" : "Aktif";
+                    durumBadge.textContent = silindiMi ? "Kaldırıldı" : "Aktif";
                     tdYorum.appendChild(durumBadge);
 
                     if (silindiMi) {
@@ -276,7 +276,7 @@
                         const silBtn = document.createElement("button");
                         silBtn.type = "button";
                         silBtn.className = "btn btn-sm AdminBtnTehlike";
-                        silBtn.innerHTML = '<i class="bi bi-shield-x me-1"></i>Admin Sil';
+                        silBtn.innerHTML = '<i class="bi bi-trash3 me-1"></i>Yorumu Kaldır';
                         silBtn.addEventListener("click", () => silModaliniAc(y));
                         btnGrup.appendChild(silBtn);
                     } else {
