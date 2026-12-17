@@ -889,11 +889,18 @@ body {
 /* Çok uzun kullanıcı adlarını üç nokta (...) ile kısaltarak mobil taşmayı önler */
 .MobilOffcanvas .ProfilKullaniciAd {
     display: inline-block;
-    max-width: 175px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: clamp(80px, 34vw, 165px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+}
+
+.MobilOffcanvas .ProfilDropdownMenu {
+    min-width: min(235px, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
 }
 
 /* Profil butonuna tıklanınca açılan açılır menü kutusu */
@@ -933,7 +940,8 @@ body {
 
 /* Menü öğesinin üzerine gelindiğinde vurgu rengi ve hafif sağa kayma efekti */
 .ProfilDropdownItem:hover,
-.ProfilDropdownItem:focus {
+.ProfilDropdownItem:focus,
+.ProfilDropdownItem.active {
     background-color: var(--vurgu-renk);
     color: var(--vurgu-metin);
     padding-left: 1.05rem;
@@ -945,7 +953,8 @@ body {
 }
 
 .ProfilDropdownAdminItem:hover,
-.ProfilDropdownAdminItem:focus {
+.ProfilDropdownAdminItem:focus,
+.ProfilDropdownAdminItem.active {
     background-color: var(--vurgu-renk);
     color: var(--vurgu-metin);
 }
@@ -964,4 +973,28 @@ body {
     font-size: 0.72rem;
     font-weight: 700;
     padding: 0.25em 0.55em;
+}
+
+/* Mobilde satıra sarmalanan filtre buton gruplarında yuvarlak köşe ve aralık uyumu */
+.btn-group.flex-wrap {
+    gap: 0.35rem;
+}
+
+.btn-group.flex-wrap > .btn {
+    border-radius: 999px !important;
+    margin-left: 0 !important;
+    flex: 0 0 auto;
+}
+
+.toast-container {
+    max-width: 100vw;
+}
+
+@media (max-width: 575.98px) {
+    .YukariCikBtn {
+        bottom: 16px;
+        right: 16px;
+        width: 42px;
+        height: 42px;
+    }
 }

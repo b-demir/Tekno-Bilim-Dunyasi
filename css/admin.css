@@ -214,11 +214,18 @@
 
 #admin_mobil_offcanvas .ProfilKullaniciAd {
     display: inline-block;
-    max-width: 155px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: clamp(76px, 32vw, 155px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+}
+
+#admin_mobil_offcanvas .ProfilDropdownMenu {
+    min-width: min(235px, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
 }
 
 [data-bs-theme="dark"] .AdminOffcanvas .btn-close {
@@ -548,6 +555,19 @@
     border-left-color: #f59e0b;
 }
 
+[data-bs-theme="dark"] .AdminToastKutu .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+@media (max-width: 575.98px) {
+    .AdminToastKapsayici {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+    }
+}
+
 /* Sayfalama ve Sekme Stilleri */
 .AdminSayfalama {
     padding-top: 0.75rem;
@@ -577,7 +597,7 @@
 .AdminSayfaBtn.Aktif {
     background-color: var(--vurgu-renk);
     border-color: var(--vurgu-renk);
-    color: #ffffff;
+    color: var(--vurgu-metin);
 }
 
 .AdminSayfaBtn:disabled {
@@ -603,7 +623,7 @@
 .AdminSekmeBtn.Aktif {
     background-color: var(--vurgu-renk);
     border-color: var(--vurgu-renk);
-    color: #ffffff;
+    color: var(--vurgu-metin);
 }
 
 /* Footer */

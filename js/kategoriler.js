@@ -19,8 +19,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     const sayfaBaslikEl = document.getElementById("kategori_sayfa_baslik");
     const sayfaAciklamaEl = document.getElementById("kategori_sayfa_aciklama");
     const sonucRozetiEl = document.getElementById("kategori_sonuc_rozeti");
-    const bcAyracEl = document.getElementById("kategori_breadcrumb_ayrac");
-    const bcSeciliEl = document.getElementById("kategori_breadcrumb_secili");
     const anaNavbar = document.querySelector(".AnaNavbar");
 
     let aktifKategori = "tumu";
@@ -71,21 +69,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (sayfaAciklamaEl) {
                 sayfaAciklamaEl.textContent = seciliKat.aciklama || `${seciliKat.ad} kategorisindeki güncel haberler ve analizler.`;
             }
-            if (bcAyracEl && bcSeciliEl) {
-                bcAyracEl.classList.remove("d-none");
-                bcSeciliEl.classList.remove("d-none");
-                bcSeciliEl.textContent = seciliKat.ad;
-            }
         } else {
             document.title = "Kategoriler | Tekno Bilim Dünyası";
             if (sayfaBaslikEl) sayfaBaslikEl.textContent = "Tüm Kategoriler ve Haberler";
             if (sayfaAciklamaEl) {
                 sayfaAciklamaEl.textContent = "İlgilendiğiniz kategoriye göre haberleri filtreleyebilir, başlık veya etiketlerde anlık arama yapabilirsiniz.";
-            }
-            if (bcAyracEl && bcSeciliEl) {
-                bcAyracEl.classList.add("d-none");
-                bcSeciliEl.classList.add("d-none");
-                bcSeciliEl.textContent = "";
             }
         }
 

@@ -24,6 +24,7 @@
     <script src="js/admin/kategoriler.js" defer></script>
     <script src="js/admin/etiketler.js" defer></script>
     <script src="js/admin/yorumlar.js" defer></script>
+    <script src="js/admin/iletisim.js" defer></script>
     <script src="js/admin/anasayfa.js" defer></script>
 </head>
 
@@ -48,8 +49,8 @@
                 </div>
             </div>
 
-            <!-- 5 KPI Özet Kartı (Her biri kendi ayrı sayfasına linkli) -->
-            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-5" aria-label="Özet İstatistikler">
+            <!-- 6 KPI Özet Kartı (Her biri kendi ayrı sayfasına linkli) -->
+            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-5" aria-label="Özet İstatistikler">
                 <div class="col">
                     <a href="admin/kullanicilar.html" class="text-decoration-none d-block h-100">
                         <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
@@ -124,6 +125,21 @@
                         </div>
                     </a>
                 </div>
+
+                <div class="col">
+                    <a href="admin/iletisim.html" class="text-decoration-none d-block h-100">
+                        <div class="AdminKpiKart p-3 p-md-4 h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="small opacity-75 fw-semibold">Bekleyen İletişim</div>
+                                <div id="kpi_iletisim_sayisi" class="h3 fw-bold mb-0">-</div>
+                                <div class="small opacity-75 mt-1">Talepleri yönet <i class="bi bi-arrow-right"></i></div>
+                            </div>
+                            <div class="AdminKpiIkon">
+                                <i class="bi bi-envelope-fill"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
             </section>
 
             <!-- 1. Bölüm: Kullanıcıları Düzenleme -->
@@ -191,7 +207,7 @@
             </section>
 
             <!-- 5. Bölüm: Yorum Denetimi -->
-            <section class="mb-4" aria-labelledby="bolum_baslik_yorumlar">
+            <section class="mb-5" aria-labelledby="bolum_baslik_yorumlar">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h2 id="bolum_baslik_yorumlar" class="h5 fw-bold mb-0">
@@ -206,15 +222,26 @@
                 <div id="admin_ana_yorumlar"></div>
             </section>
 
+            <!-- 6. Bölüm: İletişim Talepleri -->
+            <section class="mb-4" aria-labelledby="bolum_baslik_iletisim">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 id="bolum_baslik_iletisim" class="h5 fw-bold mb-0">
+                            <i class="bi bi-envelope-fill me-2"></i>6. İletişim Talepleri
+                        </h2>
+                        <p class="small opacity-75 mb-0">Ziyaretçi ve üyelerden gelen iletişim taleplerini inceleyin ve yanıtlayın.</p>
+                    </div>
+                    <a href="admin/iletisim.html" class="btn btn-sm rounded-pill px-3 fw-semibold AdminAyrıSayfaLink">
+                        Ayrı Sayfada Aç <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+                <div id="admin_ana_iletisim"></div>
+            </section>
+
         </div>
     </main>
 
-    <footer class="AdminFooter py-3 mt-4 small">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-            <span>Tekno Bilim Dünyası — Admin Paneli</span>
-            <span class="opacity-75">Genel Bakış</span>
-        </div>
-    </footer>
+    <footer id="admin_footer_alani"></footer>
 
 </body>
 

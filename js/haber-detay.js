@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const idVeyaSlug = params.get("id") || params.get("slug");
 
     let haber = idVeyaSlug ? window.VeriYoneticisi.haberGetir(idVeyaSlug) : null;
-    if (!haber) {
+    if (!idVeyaSlug && !haber) {
         const tum = window.VeriYoneticisi.tumHaberleriGetir(true);
         haber = tum[0] || null;
     }
@@ -24,51 +24,128 @@ document.addEventListener("DOMContentLoaded", async function () {
         bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3800 }).show();
     }
 
+    function kisitliGorunumGoster(baslik, ozet) {
+        const baslikEl = document.getElementById("detay_baslik");
+        const ozetEl = document.getElementById("detay_ozet");
+        const icerikEl = document.getElementById("detay_icerik_bloklari");
+        const kapakFigureEl = document.getElementById("detay_kapak_figure");
+        const etiketlerEl = document.getElementById("detay_etiketler");
+        const katRozetEl = document.getElementById("detay_kategori_rozetler");
+        const metaEl = document.getElementById("detay_meta_satiri");
+        const onizlemeUyariEl = document.getElementById("detay_onizleme_uyari");
+        const yorumBolumEl = document.getElementById("yorum_baslik")
+            ? document.getElementById("yorum_baslik").closest("section")
+            : null;
+
+        document.title = `${baslik} | Tekno Bilim Dünyası`;
+        if (onizlemeUyariEl) onizlemeUyariEl.classList.add("d-none");
+        if (baslikEl) baslikEl.textContent = baslik;
+        if (ozetEl) ozetEl.textContent = ozet;
+        if (kapakFigureEl) kapakFigureEl.classList.add("d-none");
+        if (etiketlerEl) etiketlerEl.classList.add("d-none");
+        if (katRozetEl) katRozetEl.classList.add("d-none");
+        if (metaEl) metaEl.classList.add("d-none");
+        if (yorumBolumEl) yorumBolumEl.classList.add("d-none");
+
+        if (icerikEl) {
+            icerikEl.replaceChildren();
+            const aksiyon = document.createElement("div");
+            aksiyon.className = "mt-3";
+            const anaSayfaBtn = document.createElement("a");
+            anaSayfaBtn.href = "index.html";
+            anaSayfaBtn.className = "btn btn-sm rounded-pill px-4 fw-semibold GirisButonu";
+            anaSayfaBtn.innerHTML = '<i class="bi bi-house-door me-1"></i>Ana Sayfaya Dön';
+            aksiyon.appendChild(anaSayfaBtn);
+            icerikEl.appendChild(aksiyon);
+        }
+    }
+
     if (!haber) {
-        document.getElementById("detay_baslik").textContent = "Haber bulunamadı";
-        document.getElementById("detay_ozet").textContent = "Aradığınız içerik kaldırılmış veya mevcut değil.";
+        kisitliGorunumGoster(
+            "Haber bulunamadı",
+            "Aradığınız içerik kaldırılmış veya mevcut değil."
+        );
         return;
     }
 
-    const haberDurumu = haber.durum || "yayinda";
-    if (haberDurumu !== "yayinda") {
-        const aktifKullanici = window.VeriYoneticisi.aktifKullaniciyiGetir();
-        const adminMi = Boolean(aktifKullanici && aktifKullanici.rol === "admin");
-        const kendiYazariMi = Boolean(aktifKullanici && haber.yazar && haber.yazar.id === aktifKullanici.id);
+    const yayindaMi = (haber.durum || "yayinda") === "yayinda" && haber.gorunurMu !== false;
+    if (!yayindaMi) {
+        const erisimVarMi = typeof window.VeriYoneticisi.haberErisimYetkisiVarMi === "function"
+            ? window.VeriYoneticisi.haberErisimYetkisiVarMi(haber)
+            : (() => {
+                const aktif = window.VeriYoneticisi.aktifKullaniciyiGetir();
+                return Boolean(aktif && (aktif.rol === "admin" || (haber.yazar && haber.yazar.id === aktif.id)));
+            })();
 
-        if (!adminMi && !kendiYazariMi) {
-            const baslikEl = document.getElementById("detay_baslik");
-            const ozetEl = document.getElementById("detay_ozet");
-            const icerikEl = document.getElementById("detay_icerik_bloklari");
-            const kapakFigureEl = document.getElementById("detay_kapak_figure");
-            const etiketlerEl = document.getElementById("detay_etiketler");
-            const katRozetEl = document.getElementById("detay_kategori_rozetler");
-            const yorumBolumEl = document.getElementById("yorum_baslik")
-                ? document.getElementById("yorum_baslik").closest("section")
-                : null;
-            if (baslikEl) baslikEl.textContent = "Bu haber şu anda yayında değil";
-            if (ozetEl) ozetEl.textContent = "Bu içerik henüz yayınlanmamış, görünürlüğü kapatılmış veya inceleme aşamasındadır.";
-            if (icerikEl) icerikEl.replaceChildren();
-            if (kapakFigureEl) kapakFigureEl.classList.add("d-none");
-            if (etiketlerEl) etiketlerEl.classList.add("d-none");
-            if (katRozetEl) katRozetEl.classList.add("d-none");
-            if (yorumBolumEl) yorumBolumEl.classList.add("d-none");
+        if (!erisimVarMi) {
+            kisitliGorunumGoster(
+                "Bu habere erişim yetkiniz yok",
+                "Bu haber henüz yayına alınmamıştır. Yayında olmayan içerikleri yalnızca haberin yazarı ve yöneticiler görüntüleyebilir."
+            );
             return;
         }
 
-        document.addEventListener("tbd:oturumDegisti", () => {
-            const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
-            const guncelAdmin = Boolean(guncel && guncel.rol === "admin");
-            const guncelYazar = Boolean(guncel && haber.yazar && haber.yazar.id === guncel.id);
-            if (!guncelAdmin && !guncelYazar) {
+        const onizlemeUyariEl = document.getElementById("detay_onizleme_uyari");
+        if (onizlemeUyariEl) {
+            const durumEtiketleri = {
+                onay_bekliyor: "Onay Bekliyor",
+                gizli: "Gizli",
+                revize: "Revize İstendi",
+                taslak: "Taslak",
+                reddedildi: "İptal Edildi"
+            };
+            const durumMetni = durumEtiketleri[haber.durum] || "Yayında Değil";
+
+            onizlemeUyariEl.classList.remove("d-none");
+            onizlemeUyariEl.replaceChildren();
+
+            const satir = document.createElement("div");
+            satir.className = "d-flex flex-wrap justify-content-between align-items-center gap-2 small";
+
+            const sol = document.createElement("div");
+            const ikon = document.createElement("i");
+            ikon.className = "bi bi-eye-slash me-2";
+            const bas = document.createElement("strong");
+            bas.textContent = `Önizleme Modu (${durumMetni}): `;
+            const aciklama = document.createElement("span");
+            aciklama.textContent = "Bu haber henüz yayında değil; yalnızca siz (yazar) ve yöneticiler görüntüleyebilir.";
+            sol.appendChild(ikon);
+            sol.appendChild(bas);
+            sol.appendChild(aciklama);
+
+            const duzenleLink = document.createElement("a");
+            duzenleLink.href = `pages/yazar-panel.html?duzenle=${encodeURIComponent(haber.id)}`;
+            duzenleLink.className = "btn btn-sm btn-warning text-dark rounded-pill px-3 fw-semibold";
+            duzenleLink.innerHTML = '<i class="bi bi-pencil-square me-1"></i>Yazar Panelinde Düzenle';
+
+            satir.appendChild(sol);
+            satir.appendChild(duzenleLink);
+            onizlemeUyariEl.appendChild(satir);
+        }
+
+        const erisimiYenidenDogrula = () => {
+            const guncelHaber = window.VeriYoneticisi ? (window.VeriYoneticisi.haberGetir(haber.id) || haber) : haber;
+            const guncelErisim = window.VeriYoneticisi && typeof window.VeriYoneticisi.haberErisimYetkisiVarMi === "function"
+                ? window.VeriYoneticisi.haberErisimYetkisiVarMi(guncelHaber)
+                : false;
+            if (!guncelErisim) {
                 window.location.reload();
+            }
+        };
+
+        document.addEventListener("tbd:oturumDegisti", erisimiYenidenDogrula);
+        window.addEventListener("tbd:kullanicilarDegisti", erisimiYenidenDogrula);
+        window.addEventListener("tbd:haberlerDegisti", erisimiYenidenDogrula);
+        window.addEventListener("storage", (olay) => {
+            if (!olay || !olay.key || ["tbd_aktif_kullanici", "tbd_kullanicilar", "tbd_haberler"].includes(olay.key)) {
+                erisimiYenidenDogrula();
             }
         });
     }
 
-    // Oturum başına 1 kez görüntülenme sayısını artır
+    // Yalnızca yayındaki haberlerde oturum başına 1 kez görüntülenme sayısını artır
     const okumaOturumAnahtari = `tbd_okundu_${haber.id}`;
-    if (!sessionStorage.getItem(okumaOturumAnahtari)) {
+    if (yayindaMi && !sessionStorage.getItem(okumaOturumAnahtari)) {
         const guncelSayi = window.VeriYoneticisi.goruntulenmeArtir(haber.id);
         if (guncelSayi !== null) {
             haber.goruntulenme = guncelSayi;
@@ -76,17 +153,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         sessionStorage.setItem(okumaOturumAnahtari, "1");
     }
 
-    // Sayfa başlığı ve breadcrumb
+    // Sayfa başlığı
     document.title = `${haber.baslik} | Tekno Bilim Dünyası`;
-    const bcKat = document.getElementById("detay_breadcrumb_kategori");
-    const bcBaslik = document.getElementById("detay_breadcrumb_baslik");
-    if (bcKat) {
-        bcKat.textContent = haber.kategoriAdi || "Haberler";
-        bcKat.href = `pages/kategoriler.html?kategori=${encodeURIComponent(haber.kategoriId)}`;
-    }
-    if (bcBaslik) {
-        bcBaslik.textContent = haber.baslik.length > 48 ? haber.baslik.slice(0, 48) + "..." : haber.baslik;
-    }
 
     // Üst makale bilgileri (çoklu kategori desteği)
     const katRozetlerKapsayici = document.getElementById("detay_kategori_rozetler");

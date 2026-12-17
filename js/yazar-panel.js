@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const onizlemeBtn = document.getElementById("yazar_onizleme_btn");
 
     const formTemizleBtn = document.getElementById("yazar_form_temizle_btn");
+    const formTaslakBtn = document.getElementById("yazar_form_taslak_btn");
     const formGonderBtn = document.getElementById("yazar_form_gonder_btn");
 
     const listeSayacEl = document.getElementById("yazar_liste_sayac");
@@ -978,7 +979,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    function bloklariTemizleVeDogrula() {
+    function bloklariTemizleVeDogrula(zorunluMu = true) {
         const temiz = [];
         (icerikBloklari || []).forEach((b) => {
             if (!b || !b.tip) return;
@@ -1072,7 +1073,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
 
         const gercekIcerikVarMi = temiz.some((b) => b.tip !== "ayirici");
-        if (!gercekIcerikVarMi) {
+        if (zorunluMu && !gercekIcerikVarMi) {
             return { gecerli: false, mesaj: "Lütfen en az bir paragraf, görsel veya içerik bileşeni doldurun." };
         }
         return { gecerli: true, bloklar: temiz };
@@ -1247,8 +1248,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             formBaslikEl.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Yeni Haber Yaz';
         }
         if (formAltBilgiEl) {
-            formAltBilgiEl.textContent = "Gönderdiğiniz yeni haberler ve yaptığınız her düzenleme yayınlanmadan önce admin onayına gönderilir.";
+            formAltBilgiEl.textContent = "Yeni haberinizi henüz hazır değilse taslak olarak kaydedebilir veya doğrudan admin onayına gönderebilirsiniz. Yapılan her düzenleme yayınlanmadan önce admin onayından geçer.";
         }
+        if (formTaslakBtn) formTaslakBtn.classList.remove("d-none");
         if (formGonderBtn) {
             formGonderBtn.innerHTML = '<i class="bi bi-send-check me-1"></i>Onaya Gönder';
         }
@@ -1318,7 +1320,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (formAltBilgiEl) {
             formAltBilgiEl.textContent = (haber.durum === "yayinda" || haber.durum === "gizli")
                 ? "Bu haber onaylı durumda. Yaptığınız değişiklikler admin onayına gidecek, onaylanana kadar mevcut sürüm korunacaktır."
-                : "Yaptığınız düzenlemeler kaydedilip tekrar admin onayına gönderilecektir.";
+                : "Değişiklikleri taslak olarak kaydedebilir veya doğrudan admin onayına gönderebilirsiniz.";
+        }
+        if (formTaslakBtn) {
+            formTaslakBtn.classList.toggle("d-none", haber.durum === "yayinda" || haber.durum === "gizli");
         }
         if (formGonderBtn) {
             formGonderBtn.innerHTML = '<i class="bi bi-send-check me-1"></i>Düzenlemeyi Onaya Gönder';
@@ -1341,6 +1346,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const gizli = yazarHaberleri.filter((h) => h.durum === "gizli").length;
         const revize = yazarHaberleri.filter((h) => h.durum === "revize").length;
         const taslak = yazarHaberleri.filter((h) => h.durum === "taslak").length;
+        const iptal = yazarHaberleri.filter((h) => h.durum === "reddedildi").length;
 
         if (ozetAlani) {
             ozetAlani.replaceChildren();
@@ -1348,9 +1354,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                 `Toplam Haberim: ${yazarHaberleri.length}`,
                 `Onay Bekleyen: ${bekleyenYeni + bekleyenDuzenleme}`,
                 `Yayında: ${yayinda}`,
-                `Onaylandı (Gizli): ${gizli}`,
+                `Gizli: ${gizli}`,
                 `Revize İstendi: ${revize}`,
-                `Taslak / İptal: ${taslak}`
+                `Taslak: ${taslak}`,
+                `İptal Edildi: ${iptal}`
             ].forEach((metin) => {
                 const cip = document.createElement("span");
                 cip.className = "badge rounded-pill px-3 py-2 YazarOzetCip";
@@ -1367,6 +1374,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (aktifFiltre === "gizli" && h.durum !== "gizli") return false;
             if (aktifFiltre === "revize" && h.durum !== "revize") return false;
             if (aktifFiltre === "taslak" && h.durum !== "taslak") return false;
+            if (aktifFiltre === "reddedildi" && h.durum !== "reddedildi") return false;
             if (!sorgu) return true;
             const birlesik = [
                 h.baslik,
@@ -1427,13 +1435,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                 durumRozet.textContent = "Yayında";
             } else if (haber.durum === "gizli") {
                 durumRozet.className = "badge text-bg-info text-dark";
-                durumRozet.textContent = "Onaylandı (Görünürlük Kapalı)";
+                durumRozet.textContent = "Gizli";
             } else if (haber.durum === "revize") {
                 durumRozet.className = "badge text-bg-danger";
                 durumRozet.textContent = "Revize İstendi";
+            } else if (haber.durum === "reddedildi") {
+                durumRozet.className = "badge text-bg-dark";
+                durumRozet.textContent = "İptal Edildi";
             } else {
                 durumRozet.className = "badge text-bg-secondary";
-                durumRozet.textContent = "Taslak / İptal Edildi";
+                durumRozet.textContent = "Taslak";
             }
             ustRozetler.appendChild(durumRozet);
 
@@ -1502,19 +1513,21 @@ document.addEventListener("DOMContentLoaded", async function () {
                 const iptalBtn = document.createElement("button");
                 iptalBtn.type = "button";
                 iptalBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold btn-outline-warning";
-                iptalBtn.innerHTML = '<i class="bi bi-x-circle me-1"></i>Onayı İptal Et';
+                iptalBtn.innerHTML = haber.duzenlemeOnayBekliyor
+                    ? '<i class="bi bi-x-circle me-1"></i>Düzenlemeyi Geri Çek'
+                    : '<i class="bi bi-arrow-counterclockwise me-1"></i>Onaydan Geri Çek';
                 iptalBtn.addEventListener("click", () => {
                     if (haber.duzenlemeOnayBekliyor) {
                         window.VeriYoneticisi.haberGuncelle(haber.id, {
                             duzenlemeOnayBekliyor: false,
                             bekleyenDuzenleme: null
                         });
-                        mesajGoster("info", `"${haber.baslik}" için düzenleme onayı iptal edildi. Yayındaki sürüm korundu.`);
+                        mesajGoster("info", `"${haber.baslik}" için düzenleme onayı geri çekildi. Yayındaki sürüm korundu.`);
                     } else {
                         window.VeriYoneticisi.haberGuncelle(haber.id, {
                             durum: "taslak"
                         });
-                        mesajGoster("info", `"${haber.baslik}" onay kuyruğundan geri çekildi (Taslak).`);
+                        mesajGoster("info", `"${haber.baslik}" onay kuyruğundan geri çekildi ve Taslak bölümüne alındı.`);
                     }
                     window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
                     ozetVeListeyiCiz();
@@ -1522,18 +1535,37 @@ document.addEventListener("DOMContentLoaded", async function () {
                 aksiyonlar.appendChild(iptalBtn);
             }
 
-            if (haber.durum === "taslak" || haber.durum === "revize") {
+            if (haber.durum === "taslak" || haber.durum === "revize" || haber.durum === "reddedildi") {
                 const tekrarBtn = document.createElement("button");
                 tekrarBtn.type = "button";
                 tekrarBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold GirisButonu";
-                tekrarBtn.innerHTML = '<i class="bi bi-send me-1"></i>Tekrar Onaya Gönder';
+                tekrarBtn.innerHTML = haber.durum === "taslak"
+                    ? '<i class="bi bi-send me-1"></i>Onaya Gönder'
+                    : '<i class="bi bi-send me-1"></i>Tekrar Onaya Gönder';
                 tekrarBtn.addEventListener("click", () => {
+                    const baslikGecerli = String(haber.baslik || "").trim().length >= 5;
+                    const ozetGecerli = String(haber.ozet || "").trim().length >= 10;
+                    const katGecerli = haberKategoriIdleriniAl(haber).length > 0;
+                    const icerikGecerli = Array.isArray(haber.icerikBloklari) && haber.icerikBloklari.some((b) => {
+                        if (!b || !b.tip || b.tip === "ayirici") return false;
+                        if (b.tip === "gorsel") return Boolean(b.gorsel && String(b.gorsel.deger || "").trim());
+                        if (b.tip === "galeri" || b.tip === "liste") return Array.isArray(b.ogeler) && b.ogeler.length > 0;
+                        if (b.tip === "tablo") return (Array.isArray(b.basliklar) && b.basliklar.length > 0) || (Array.isArray(b.satirlar) && b.satirlar.length > 0);
+                        return Boolean(String(b.metin || b.icerik || b.baslik || "").trim());
+                    });
+
+                    if (!baslikGecerli || !ozetGecerli || !katGecerli || !icerikGecerli) {
+                        haberiFormaYukle(haber);
+                        mesajGoster("warning", "Onaya göndermeden önce başlık (en az 5 karakter), kısa özet (en az 10 karakter), en az bir kategori ve içerik alanlarını tamamlayın.");
+                        return;
+                    }
+
                     window.VeriYoneticisi.haberGuncelle(haber.id, {
                         durum: "onay_bekliyor",
                         revizeMesaji: ""
                     });
                     window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
-                    mesajGoster("success", `"${haber.baslik}" yeniden admin onayına gönderildi.`);
+                    mesajGoster("success", `"${haber.baslik}" admin onayına gönderildi.`);
                     ozetVeListeyiCiz();
                 });
                 aksiyonlar.appendChild(tekrarBtn);
@@ -1634,15 +1666,20 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    if (formEl) {
-        formEl.addEventListener("submit", (olay) => {
-            olay.preventDefault();
-            mesajiTemizle();
+    function formuKaydet(taslakMi) {
+        mesajiTemizle();
 
-            const baslik = baslikInput.value.trim();
-            const ozet = ozetInput.value.trim();
-            const okumaSuresi = okumaInput.value.trim() || "4 dk okuma";
+        const baslik = baslikInput.value.trim();
+        const ozet = ozetInput.value.trim();
+        const okumaSuresi = okumaInput.value.trim() || "4 dk okuma";
 
+        if (taslakMi) {
+            if (baslik.length < 3) {
+                mesajGoster("danger", "Taslak kaydetmek için haber başlığı en az 3 karakter olmalıdır.");
+                baslikInput.focus();
+                return;
+            }
+        } else {
             if (baslik.length < 5) {
                 mesajGoster("danger", "Haber başlığı en az 5 karakter olmalıdır.");
                 baslikInput.focus();
@@ -1653,106 +1690,135 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ozetInput.focus();
                 return;
             }
+        }
 
-            const { idler: kategoriIdler, adlar: kategoriAdlari } = seciliKategorileriAl();
-            if (kategoriIdler.length === 0) {
-                mesajGoster("danger", "Lütfen en az bir kategori seçin.");
+        const { idler: kategoriIdler, adlar: kategoriAdlari } = seciliKategorileriAl();
+        if (!taslakMi && kategoriIdler.length === 0) {
+            mesajGoster("danger", "Lütfen en az bir kategori seçin.");
+            return;
+        }
+
+        const blokDogrulama = bloklariTemizleVeDogrula(!taslakMi);
+        if (!blokDogrulama.gecerli) {
+            mesajGoster("danger", blokDogrulama.mesaj);
+            return;
+        }
+
+        // Input kutusunda eklenmemiş yazılı etiket kaldıysa onu da al
+        if (yeniEtiketInput && yeniEtiketInput.value.trim()) {
+            yeniEtiketleriEkleVeSec(yeniEtiketInput.value);
+            yeniEtiketInput.value = "";
+        }
+
+        const etiketler = [...etiketAlan.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => cb.value);
+        depoEtiketlerineEkle(etiketler);
+
+        const temizBloklar = blokDogrulama.bloklar;
+        const kapakGorsel = seciliKapakGorseliniAl();
+
+        const ortakPaket = {
+            baslik,
+            ozet,
+            okumaSuresi,
+            kategoriId: kategoriIdler[0] || "",
+            kategoriAdi: kategoriAdlari[0] || "",
+            kategoriIdler,
+            kategoriAdlari,
+            etiketler,
+            kapakGorsel,
+            icerikBloklari: temizBloklar
+        };
+
+        if (duzenlenenHaberId) {
+            const mevcut = window.VeriYoneticisi.haberGetir(duzenlenenHaberId);
+            if (!mevcut) {
+                mesajGoster("danger", "Düzenlenecek haber bulunamadı.");
                 return;
             }
 
-            const blokDogrulama = bloklariTemizleVeDogrula();
-            if (!blokDogrulama.gecerli) {
-                mesajGoster("danger", blokDogrulama.mesaj);
-                return;
-            }
-
-            // Input kutusunda eklenmemiş yazılı etiket kaldıysa onu da al
-            if (yeniEtiketInput && yeniEtiketInput.value.trim()) {
-                yeniEtiketleriEkleVeSec(yeniEtiketInput.value);
-                yeniEtiketInput.value = "";
-            }
-
-            const etiketler = [...etiketAlan.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => cb.value);
-            depoEtiketlerineEkle(etiketler);
-
-            const temizBloklar = blokDogrulama.bloklar;
-            const kapakGorsel = seciliKapakGorseliniAl();
-
-            const ortakPaket = {
-                baslik,
-                ozet,
-                okumaSuresi,
-                kategoriId: kategoriIdler[0],
-                kategoriAdi: kategoriAdlari[0],
-                kategoriIdler,
-                kategoriAdlari,
-                etiketler,
-                kapakGorsel,
-                icerikBloklari: temizBloklar
-            };
-
-            if (duzenlenenHaberId) {
-                const mevcut = window.VeriYoneticisi.haberGetir(duzenlenenHaberId);
-                if (!mevcut) {
-                    mesajGoster("danger", "Düzenlenecek haber bulunamadı.");
+            if (taslakMi && mevcut.durum !== "yayinda" && mevcut.durum !== "gizli") {
+                const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
+                    ...ortakPaket,
+                    durum: "taslak",
+                    duzenlemeOnayBekliyor: false,
+                    bekleyenDuzenleme: null
+                });
+                if (!sonuc.basarili) {
+                    mesajGoster("danger", sonuc.mesaj || "Taslak kaydedilemedi.");
                     return;
                 }
-
+                mesajGoster("success", "Haberiniz taslak olarak kaydedildi.");
+            } else if (mevcut.durum === "yayinda" || mevcut.durum === "gizli") {
                 // HER DÜZENLEME ONAYA GİDER:
                 // Yayındaki/onaylı haberlerde mevcut sürüm korunur, yeni sürüm bekleyenDuzenleme içine alınır.
-                if (mevcut.durum === "yayinda" || mevcut.durum === "gizli") {
-                    const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
-                        duzenlemeOnayBekliyor: true,
-                        bekleyenDuzenleme: {
-                            ...ortakPaket,
-                            gonderimTarihi: bugununTarihiMetin()
-                        }
-                    });
-                    if (!sonuc.basarili) {
-                        mesajGoster("danger", sonuc.mesaj || "Düzenleme gönderilemedi.");
-                        return;
-                    }
-                    mesajGoster("success", "Düzenleme talebiniz admin onayına gönderildi. Onaylanana kadar mevcut sürüm korunacaktır.");
-                } else {
-                    const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
+                const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
+                    duzenlemeOnayBekliyor: true,
+                    bekleyenDuzenleme: {
                         ...ortakPaket,
-                        durum: "onay_bekliyor",
-                        duzenlemeOnayBekliyor: false,
-                        bekleyenDuzenleme: null,
-                        revizeMesaji: ""
-                    });
-                    if (!sonuc.basarili) {
-                        mesajGoster("danger", sonuc.mesaj || "Haber güncellenemedi.");
-                        return;
-                    }
-                    mesajGoster("success", "Haberiniz güncellendi ve admin onayına gönderildi.");
-                }
-            } else {
-                const ekleSonuc = window.VeriYoneticisi.haberEkle({
-                    ...ortakPaket,
-                    durum: "onay_bekliyor",
-                    yazarId: aktifKullanici.id,
-                    yazar: {
-                        id: aktifKullanici.id,
-                        ad: aktifKullanici.adSoyad,
-                        basHarf: aktifKullanici.basHarf || "TB"
+                        gonderimTarihi: bugununTarihiMetin()
                     }
                 });
-                if (!ekleSonuc.basarili || !ekleSonuc.veri) {
-                    mesajGoster("danger", ekleSonuc.mesaj || "Haber gönderilemedi.");
+                if (!sonuc.basarili) {
+                    mesajGoster("danger", sonuc.mesaj || "Düzenleme gönderilemedi.");
                     return;
                 }
-                // Mevcut veri-yoneticisi.js haberEkle içinde kategoriIdler/kategoriAdlari alanlarını doğrudan kopyalamadığı için hemen ekliyoruz
+                mesajGoster("success", "Düzenleme talebiniz admin onayına gönderildi. Onaylanana kadar mevcut sürüm korunacaktır.");
+            } else {
+                const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
+                    ...ortakPaket,
+                    durum: "onay_bekliyor",
+                    duzenlemeOnayBekliyor: false,
+                    bekleyenDuzenleme: null,
+                    revizeMesaji: ""
+                });
+                if (!sonuc.basarili) {
+                    mesajGoster("danger", sonuc.mesaj || "Haber güncellenemedi.");
+                    return;
+                }
+                mesajGoster("success", "Haberiniz güncellendi ve admin onayına gönderildi.");
+            }
+        } else {
+            const ekleSonuc = window.VeriYoneticisi.haberEkle({
+                ...ortakPaket,
+                durum: taslakMi ? "taslak" : "onay_bekliyor",
+                yazarId: aktifKullanici.id,
+                yazar: {
+                    id: aktifKullanici.id,
+                    ad: aktifKullanici.adSoyad,
+                    basHarf: aktifKullanici.basHarf || "TB"
+                }
+            });
+            if (!ekleSonuc.basarili || !ekleSonuc.veri) {
+                mesajGoster("danger", ekleSonuc.mesaj || (taslakMi ? "Taslak kaydedilemedi." : "Haber gönderilemedi."));
+                return;
+            }
+            if (kategoriIdler.length > 0) {
                 window.VeriYoneticisi.haberGuncelle(ekleSonuc.veri.id, {
                     kategoriIdler,
                     kategoriAdlari
                 });
-                mesajGoster("success", "Yeni haberiniz başarıyla oluşturuldu ve admin onayına gönderildi.");
             }
+            mesajGoster(
+                "success",
+                taslakMi
+                    ? "Yeni haberiniz taslak olarak kaydedildi. Hazır olduğunuzda onaya gönderebilirsiniz."
+                    : "Yeni haberiniz başarıyla oluşturuldu ve admin onayına gönderildi."
+            );
+        }
 
-            window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
-            formuSifirla();
-            ozetVeListeyiCiz();
+        window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+        formuSifirla();
+        ozetVeListeyiCiz();
+    }
+
+    if (formTaslakBtn) {
+        formTaslakBtn.addEventListener("click", () => formuKaydet(true));
+    }
+
+    if (formEl) {
+        formEl.addEventListener("submit", (olay) => {
+            olay.preventDefault();
+            formuKaydet(false);
         });
     }
 

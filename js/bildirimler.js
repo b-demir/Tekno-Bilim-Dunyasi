@@ -192,6 +192,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             };
         }
 
+        if (tur === "iletisim_yanit") {
+            return {
+                href: (bildirim && bildirim.hedefUrl) || "pages/iletisim.html#sorgula",
+                linkVar: true,
+                butonMetni: "YANITI GÖR",
+                turEtiket: "İletişim Yanıtı",
+                turSinif: "text-bg-primary",
+                gorselliMi: false,
+                ikonSinif: "bi-envelope-check-fill",
+                kartEtiket: "Destek"
+            };
+        }
+
         if (tur === "yorum_silindi") {
             return {
                 href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}#yorumlar` : null,
@@ -205,14 +218,39 @@ document.addEventListener("DOMContentLoaded", async function () {
             };
         }
 
-        const onayVeyaYayinMi = tur === "haber_onaylandi" || tur === "okunmamis_haber" || tur === "haber_yayinlandi";
-        if (onayVeyaYayinMi) {
+        if (tur === "haber_yayinlandi") {
             return {
                 href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}` : null,
                 linkVar: Boolean(haberId),
                 butonMetni: "HABERE GİT",
-                turEtiket: tur === "haber_onaylandi" ? "Haber Onaylandı" : "Okunmamış Haber",
-                turSinif: tur === "haber_onaylandi" ? "text-bg-success" : "BildirimTurRozetHaber",
+                turEtiket: "Haberiniz Yayında",
+                turSinif: "text-bg-success",
+                gorselliMi: Boolean(haberId),
+                ikonSinif: "bi-broadcast",
+                kartEtiket: "Yayında"
+            };
+        }
+
+        if (tur === "haber_onaylandi") {
+            return {
+                href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}` : null,
+                linkVar: Boolean(haberId),
+                butonMetni: "HABERE GİT",
+                turEtiket: "Haber Onaylandı",
+                turSinif: "text-bg-primary",
+                gorselliMi: Boolean(haberId),
+                ikonSinif: "bi-check-circle-fill",
+                kartEtiket: "Onaylandı"
+            };
+        }
+
+        if (tur === "okunmamis_haber") {
+            return {
+                href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}` : null,
+                linkVar: Boolean(haberId),
+                butonMetni: "HABERE GİT",
+                turEtiket: "Yeni Haber",
+                turSinif: "BildirimTurRozetHaber",
                 gorselliMi: Boolean(haberId),
                 ikonSinif: "bi-newspaper",
                 kartEtiket: "Haber"
@@ -221,16 +259,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (haberId) {
             const revizeMi = tur === "revize_istegi";
+            const gizlendiMi = tur === "haber_gizlendi";
             const redMi = tur.includes("red");
             return {
                 href: `pages/yazar-panel.html?duzenle=${encodeURIComponent(haberId)}`,
                 linkVar: true,
                 butonMetni: "HABERİ DÜZENLE",
-                turEtiket: revizeMi ? "Revize İstendi" : (redMi ? "Onaylanmadı / Reddedildi" : "Haber Düzenleme"),
-                turSinif: revizeMi ? "text-bg-warning text-dark" : "text-bg-danger",
+                turEtiket: revizeMi
+                    ? "Revize İstendi"
+                    : (gizlendiMi ? "Görünürlük Kapatıldı" : (redMi ? "İptal Edildi" : "Haber Düzenleme")),
+                turSinif: revizeMi
+                    ? "text-bg-warning text-dark"
+                    : (gizlendiMi ? "text-bg-secondary" : "text-bg-danger"),
                 gorselliMi: Boolean(bildirim && bildirim.gorsel),
-                ikonSinif: "bi-pencil-square",
-                kartEtiket: revizeMi ? "Revize" : "Düzenleme"
+                ikonSinif: gizlendiMi ? "bi-eye-slash-fill" : "bi-pencil-square",
+                kartEtiket: revizeMi ? "Revize" : (gizlendiMi ? "Gizli" : (redMi ? "İptal" : "Düzenleme"))
             };
         }
 
@@ -429,12 +472,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (tumunuOkunduBtn) tumunuOkunduBtn.disabled = okunmamisSayisi === 0;
         if (okunanlariSilBtn) okunanlariSilBtn.disabled = okunanSayisi === 0;
 
+        const yazarSurecTurleri = [
+            "haber_onaylandi",
+            "haber_yayinlandi",
+            "revize_istegi",
+            "haber_reddedildi",
+            "duzenleme_reddedildi",
+            "haber_gizlendi"
+        ];
         const suzulmus = tumBildirimler.filter((b) => {
             const tur = String((b && (b.tur || b.tip)) || "").toLowerCase();
             if (aktifFiltre === "okunmamis") return !b.okundu && !b.okunduMu;
-            if (aktifFiltre === "okunmamis_haber") {
-                return tur === "okunmamis_haber" || tur === "haber_onaylandi" || tur === "haber_yayinlandi";
-            }
+            if (aktifFiltre === "okunmamis_haber") return tur === "okunmamis_haber";
+            if (aktifFiltre === "yazar_surecleri") return yazarSurecTurleri.includes(tur);
             if (aktifFiltre === "yazar_atama") return tur === "yazar_atama";
             return true;
         });

@@ -85,14 +85,27 @@
 
         if (!yetkiliMi) return;
 
+        const mevcutYol = (global.location && global.location.pathname) ? global.location.pathname.toLowerCase() : "";
+        const yazarSayfasiMi = /(?:^|\/)yazar-panel\.html$/.test(mevcutYol);
+
         document.querySelectorAll(".ProfilDropdownMenu").forEach((menu) => {
-            if (menu.querySelector('a[href$="yazar-panel.html"]')) return;
+            const mevcutYazarLink = menu.querySelector('a[href$="yazar-panel.html"]');
+            if (mevcutYazarLink) {
+                mevcutYazarLink.classList.toggle("active", yazarSayfasiMi);
+                if (yazarSayfasiMi) {
+                    mevcutYazarLink.setAttribute("aria-current", "page");
+                } else {
+                    mevcutYazarLink.removeAttribute("aria-current");
+                }
+                return;
+            }
 
             const li = document.createElement("li");
             li.className = "YazarPanelDropdownOgesi";
 
             const a = document.createElement("a");
-            a.className = "dropdown-item ProfilDropdownItem";
+            a.className = yazarSayfasiMi ? "dropdown-item ProfilDropdownItem active" : "dropdown-item ProfilDropdownItem";
+            if (yazarSayfasiMi) a.setAttribute("aria-current", "page");
             a.href = "pages/yazar-panel.html";
 
             const ikon = document.createElement("i");

@@ -666,9 +666,9 @@
         // Tüm haberleri tarih sırasıyla getirir; sadeceYayinda=true iken yalnızca yayındaki haberler döner
         tumHaberleriGetir(sadeceYayinda = true) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
-            // Normal sayfalarda yalnızca durumu "yayinda" olan haberleri göster ("onay_bekliyor", "taslak", "reddedildi" hariç)
+            // Normal sayfalarda yalnızca durumu "yayinda" ve görünür olan haberleri göster
             const suzulmus = sadeceYayinda
-                ? liste.filter((h) => (h.durum || "yayinda") === "yayinda")
+                ? liste.filter((h) => (h.durum || "yayinda") === "yayinda" && h.gorunurMu !== false)
                 : liste;
             return suzulmus.sort((a, b) => String(b.yayinTarihi || "").localeCompare(String(a.yayinTarihi || "")));
         }
@@ -679,6 +679,21 @@
             if (!hedef) return null;
             const liste = this.tumHaberleriGetir(false);
             return liste.find((h) => h.id === hedef || h.slug === hedef) || null;
+        }
+
+        // Yayında olmayan haberlere yalnızca kendi yazarı ve engelli olmayan adminler erişebilir
+        haberErisimYetkisiVarMi(haber) {
+            if (!haber) return false;
+            const yayindaMi = (haber.durum || "yayinda") === "yayinda" && haber.gorunurMu !== false;
+            if (yayindaMi) return true;
+
+            const aktif = this.aktifKullaniciyiGetir();
+            if (!aktif || !aktif.id) return false;
+
+            const kayit = this.kullanicilariGetir().find((k) => k.id === aktif.id);
+            if (!kayit || kayit.engelliMi === true) return false;
+
+            return kayit.rol === "admin" || Boolean(haber.yazar && haber.yazar.id === kayit.id);
         }
 
         // Haberleri çoklu kategori (kategoriIdler/kategoriAdlari), etiket ve arama metnine göre filtreler
@@ -1026,7 +1041,7 @@
                 };
         }
 
-        // Onaylı haberin görünürlüğünü açar ("yayinda") veya kapatır ("gizli"); ilk kez açıldığında okuyuculara bildirim üretir
+        // Onaylı haberin görünürlüğünü açar ("yayinda") veya kapatır ("gizli"); yazara durum bildirimi, ilk açılışta okuyuculara yeni haber bildirimi üretir
         haberGorunurlukDegistir(id, gorunurMu) {
             if (!this.aktifKullaniciAdminMi()) {
                 return { basarili: false, mesaj: "Haber görünürlüğü yalnızca admin yetkisiyle değiştirilebilir." };
@@ -1040,6 +1055,7 @@
 
             const mevcut = liste[indeks];
             const simdi = new Date();
+            const oncekiDurum = mevcut.durum || "yayinda";
             const acik = Boolean(gorunurMu);
             const ilkYayinMi = acik && !mevcut.bildirimGonderildiMi;
 
@@ -1059,9 +1075,42 @@
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle haber görünürlüğü güncellenemedi." };
             }
 
-            // İlk kez görünür yapıldığında engelli olmayan tüm okuyuculara yeni haber bildirimi gönder
+            const guncel = liste[indeks];
+            if (acik && oncekiDurum !== "yayinda" && guncel.yazar && guncel.yazar.id) {
+                this.bildirimOlustur({
+                    kullaniciId: guncel.yazar.id,
+                    tur: "haber_yayinlandi",
+                    tip: "haber_yayinlandi",
+                    baslik: `"${guncel.baslik}" yayına alındı!`,
+                    mesaj: "Haberinizin görünürlüğü açıldı ve artık tüm okuyucular tarafından görüntülenebiliyor.",
+                    ozet: "Haberinizin görünürlüğü açıldı ve artık tüm okuyucular tarafından görüntülenebiliyor.",
+                    kategoriAdi: guncel.kategoriAdi || "Yayında",
+                    haberId: guncel.id,
+                    haberSlug: guncel.slug || "",
+                    gorsel: this.gorselUrlCoz(guncel.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/haber-detay.html?id=${encodeURIComponent(guncel.id)}`
+                });
+            } else if (!acik && oncekiDurum === "yayinda" && guncel.yazar && guncel.yazar.id) {
+                this.bildirimOlustur({
+                    kullaniciId: guncel.yazar.id,
+                    tur: "haber_gizlendi",
+                    tip: "haber_gizlendi",
+                    baslik: `"${guncel.baslik}" görünürlüğü kapatıldı`,
+                    ozet: "Haberiniz yönetici tarafından geçici olarak gizlendi. Gerekirse yazar panelinden düzenleyebilirsiniz.",
+                    mesaj: "Haberiniz yönetici tarafından geçici olarak gizlendi. Gerekirse yazar panelinden düzenleyebilirsiniz.",
+                    kategoriAdi: guncel.kategoriAdi || "Haber",
+                    haberId: guncel.id,
+                    haberSlug: guncel.slug || "",
+                    gorsel: this.gorselUrlCoz(guncel.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/yazar-panel.html?duzenle=${encodeURIComponent(guncel.id)}`
+                });
+            }
+
+            // İlk kez görünür yapıldığında engelli olmayan diğer okuyuculara yeni haber bildirimi gönder
             if (ilkYayinMi) {
-                this.yeniHaberBildirimiOlustur(liste[indeks]);
+                this.yeniHaberBildirimiOlustur(guncel);
             }
 
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
@@ -1070,8 +1119,69 @@
 
             return {
                 basarili: true,
-                veri: liste[indeks],
+                veri: guncel,
                 mesaj: acik ? "Haber görünürlüğü açıldı ve yayına alındı." : "Haber gizlendi."
+            };
+        }
+
+        // Admin tarafından haberi "revize" durumuna alır ve yazara revize notu bildirimi gönderir
+        haberRevizeVer(id, revizeMesaji = "") {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Revize işlemi yalnızca admin yetkisiyle yapılabilir." };
+            }
+
+            const temizMesaj = String(revizeMesaji || "").trim();
+            if (temizMesaj.length < 3) {
+                return { basarili: false, mesaj: "Lütfen en az 3 karakterlik bir revize açıklaması girin." };
+            }
+
+            const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
+            const indeks = liste.findIndex((h) => h.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "Revize verilecek haber bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            liste[indeks] = {
+                ...mevcut,
+                durum: "revize",
+                gorunurMu: false,
+                revizeMesaji: temizMesaj,
+                revizeTarihi: new Date().toISOString(),
+                duzenlemeOnayBekliyor: false,
+                bekleyenDuzenleme: null
+            };
+
+            if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
+                return { basarili: false, mesaj: "Depolama hatası nedeniyle revize kaydedilemedi." };
+            }
+
+            const guncel = liste[indeks];
+            if (guncel.yazar && guncel.yazar.id) {
+                this.bildirimOlustur({
+                    kullaniciId: guncel.yazar.id,
+                    tur: "revize_istegi",
+                    tip: "revize_istegi",
+                    baslik: `"${guncel.baslik}" için revize istendi`,
+                    ozet: temizMesaj,
+                    mesaj: temizMesaj,
+                    kategoriAdi: guncel.kategoriAdi || "Editör Notu",
+                    haberId: guncel.id,
+                    haberSlug: guncel.slug || "",
+                    gorsel: this.gorselUrlCoz(guncel.kapakGorsel),
+                    yazar: { ad: "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl: `pages/yazar-panel.html?duzenle=${encodeURIComponent(guncel.id)}`
+                });
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
+                detail: { id, islem: "revize", durum: "revize" }
+            }));
+
+            return {
+                basarili: true,
+                veri: guncel,
+                mesaj: "Revize talebi kaydedildi ve yazara bildirim gönderildi."
             };
         }
 
@@ -1089,11 +1199,11 @@
 
             // Parametrelerin nesne veya (id, hedefDurum/revizeMesaji) biçimindeki tüm çağrı şekillerini çözer
             let temizRevize = "";
-            let yeniDurum = "taslak";
+            let yeniDurum = "reddedildi";
 
             if (ikinciArg && typeof ikinciArg === "object") {
-                const secilenDurum = String(ikinciArg.hedefDurum || ikinciArg.durum || "taslak").trim().toLowerCase();
-                yeniDurum = secilenDurum === "reddedildi" ? "reddedildi" : "taslak";
+                const secilenDurum = String(ikinciArg.hedefDurum || ikinciArg.durum || "reddedildi").trim().toLowerCase();
+                yeniDurum = secilenDurum === "taslak" ? "taslak" : "reddedildi";
                 temizRevize = String(ikinciArg.revizeMesaji || "").trim();
             } else {
                 const arg2Str = String(ikinciArg || "").trim();
@@ -1104,7 +1214,7 @@
                 } else {
                     temizRevize = arg2Str;
                     const arg3Kucuk = String(ucuncuArg || "").trim().toLowerCase();
-                    yeniDurum = arg3Kucuk === "reddedildi" ? "reddedildi" : "taslak";
+                    yeniDurum = arg3Kucuk === "taslak" ? "taslak" : "reddedildi";
                 }
             }
 
@@ -1185,7 +1295,7 @@
                 veri: guncelHaber,
                 mesaj: temizRevize
                     ? "Haber için revize mesajı gönderildi."
-                    : (yeniDurum === "reddedildi" ? "Haber reddedildi." : "Haber taslağa çekildi.")
+                    : (yeniDurum === "reddedildi" ? "Haber iptal edildi." : "Haber taslağa çekildi.")
             };
         }
 
@@ -1851,9 +1961,17 @@
 
             const ozetMetni = String(veri.ozet !== undefined ? veri.ozet : (veri.mesaj || "")).trim();
             const mesajMetni = String(veri.mesaj !== undefined ? veri.mesaj : ozetMetni).trim();
-            const varsayilanHedef = tur === "yazar_atama"
-                ? "pages/yazar-panel.html"
-                : (veri.haberId ? `pages/haber-detay.html?id=${encodeURIComponent(veri.haberId)}` : "pages/bildirimler.html");
+            const duzenlemeTurleri = ["revize_istegi", "haber_reddedildi", "duzenleme_reddedildi", "haber_gizlendi"];
+            let varsayilanHedef = "pages/bildirimler.html";
+            if (tur === "yazar_atama") {
+                varsayilanHedef = "pages/yazar-panel.html";
+            } else if (duzenlemeTurleri.includes(tur) && veri.haberId) {
+                varsayilanHedef = `pages/yazar-panel.html?duzenle=${encodeURIComponent(veri.haberId)}`;
+            } else if (tur === "yorum_silindi" && veri.haberId) {
+                varsayilanHedef = `pages/haber-detay.html?id=${encodeURIComponent(veri.haberId)}#yorumlar`;
+            } else if (veri.haberId) {
+                varsayilanHedef = `pages/haber-detay.html?id=${encodeURIComponent(veri.haberId)}`;
+            }
 
             const yeniBildirim = {
                 id: veri.id || (`bildirim-${simdiMs}-${Math.random().toString(36).slice(2, 6)}`),
@@ -1921,8 +2039,13 @@
             }
 
             const aktif = this.aktifKullaniciyiGetir();
+            const yazarId = haber.yazar && haber.yazar.id ? haber.yazar.id : null;
             const hedefKullanicilar = this.kullanicilariGetir().filter((k) =>
-                k && k.id && k.engelliMi !== true && (!aktif || k.id !== aktif.id)
+                k &&
+                k.id &&
+                k.engelliMi !== true &&
+                (!aktif || k.id !== aktif.id) &&
+                (!yazarId || k.id !== yazarId)
             );
             if (hedefKullanicilar.length === 0) {
                 return { basarili: true, veri: [] };
@@ -2328,25 +2451,231 @@
 
         // ==================== İLETİŞİM & BÜLTEN İŞLEMLERİ ====================
 
+        _iletisimKaydiniNormalizeEt(kayit) {
+            if (!kayit || typeof kayit !== "object") return null;
+            const takipEdilebilir = kayit.takipEdilebilir !== undefined
+                ? Boolean(kayit.takipEdilebilir)
+                : Boolean(kayit.takipKodu || kayit.takipSifresi);
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const durum = gecerliDurumlar.includes(kayit.durum) ? kayit.durum : "beklemede";
+            return {
+                id: String(kayit.id || ("mesaj-" + Date.now())),
+                adSoyad: String(kayit.adSoyad || "").trim(),
+                eposta: String(kayit.eposta || "").trim(),
+                konu: String(kayit.konu || "diger").trim(),
+                oncelik: String(kayit.oncelik || "normal"),
+                mesaj: String(kayit.mesaj || "").trim(),
+                tarih: String(kayit.tarih || bugununTarihiMetin(new Date())),
+                guncellemeTarihi: String(kayit.guncellemeTarihi || kayit.tarih || bugununTarihiMetin(new Date())),
+                olusturmaZamani: kayit.olusturmaZamani || new Date().toISOString(),
+                kullaniciId: kayit.kullaniciId ? String(kayit.kullaniciId) : null,
+                takipEdilebilir,
+                takipKodu: takipEdilebilir ? String(kayit.takipKodu || "").trim().toUpperCase() : "",
+                takipSifresi: takipEdilebilir ? String(kayit.takipSifresi || "") : "",
+                durum,
+                okundu: Boolean(kayit.okundu),
+                yanitlar: Array.isArray(kayit.yanitlar) ? kayit.yanitlar : []
+            };
+        }
+
+        _benzersizTakipKoduUret(liste) {
+            const mevcutKodlar = new Set(
+                (Array.isArray(liste) ? liste : [])
+                    .map((m) => String((m && m.takipKodu) || "").toUpperCase())
+                    .filter(Boolean)
+            );
+            for (let i = 0; i < 30; i += 1) {
+                const kod = "TBD-" + String(100000 + Math.floor(Math.random() * 900000));
+                if (!mevcutKodlar.has(kod)) return kod;
+            }
+            return "TBD-" + Date.now().toString().slice(-6);
+        }
+
         iletisimMesajiEkle(mesajVerisi) {
             const liste = this.iletisimMesajlariniGetir();
+            const aktif = this.aktifKullaniciyiGetir();
+            const takipEdilebilir = mesajVerisi && mesajVerisi.takipEdilebilir !== false;
+            const simdi = new Date();
+            const bugunMetin = bugununTarihiMetin(simdi);
+
             const kayit = {
-                id: "mesaj-" + Date.now(),
+                id: "mesaj-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
                 adSoyad: String(mesajVerisi.adSoyad || "").trim(),
                 eposta: String(mesajVerisi.eposta || "").trim(),
-                konu: String(mesajVerisi.konu || "").trim(),
+                konu: String(mesajVerisi.konu || "diger").trim(),
                 oncelik: String(mesajVerisi.oncelik || "normal"),
                 mesaj: String(mesajVerisi.mesaj || "").trim(),
-                tarih: bugununTarihiMetin(new Date()),
-                okundu: false
+                tarih: bugunMetin,
+                guncellemeTarihi: bugunMetin,
+                olusturmaZamani: simdi.toISOString(),
+                kullaniciId: aktif && aktif.id ? String(aktif.id) : null,
+                takipEdilebilir,
+                takipKodu: takipEdilebilir ? this._benzersizTakipKoduUret(liste) : "",
+                takipSifresi: takipEdilebilir ? String(mesajVerisi.takipSifresi || "") : "",
+                durum: "beklemede",
+                okundu: false,
+                yanitlar: []
             };
             liste.unshift(kayit);
             this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
+            global.dispatchEvent(new CustomEvent("tbd:iletisimDegisti", {
+                detail: { id: kayit.id, islem: "ekle" }
+            }));
             return { basarili: true, veri: kayit };
         }
 
         iletisimMesajlariniGetir() {
-            return this._oku(DEPO_ANAHTARLARI.iletisimMesajlari, []);
+            const hamListe = this._oku(DEPO_ANAHTARLARI.iletisimMesajlari, []);
+            if (!Array.isArray(hamListe)) return [];
+            return hamListe.map((k) => this._iletisimKaydiniNormalizeEt(k)).filter(Boolean);
+        }
+
+        iletisimMesajiSorgula(kimlik, sifre) {
+            const temizKimlik = String(kimlik || "").trim().toLowerCase();
+            const hamSifre = String(sifre || "");
+            if (!temizKimlik || !hamSifre) {
+                return { basarili: false, veriler: [], mesaj: "Lütfen talep kodu/e-posta ve takip şifresini girin." };
+            }
+
+            const liste = this.iletisimMesajlariniGetir();
+            const kimlikEslesenler = liste.filter((m) =>
+                m.takipKodu.toLowerCase() === temizKimlik ||
+                m.eposta.toLowerCase() === temizKimlik
+            );
+
+            if (kimlikEslesenler.length === 0) {
+                return { basarili: false, veriler: [], mesaj: "Bu talep kodu veya e-posta adresi ile eşleşen bir kayıt bulunamadı." };
+            }
+
+            const takipEdilebilirOlanlar = kimlikEslesenler.filter((m) => m.takipEdilebilir);
+            if (takipEdilebilirOlanlar.length === 0) {
+                return { basarili: false, veriler: [], mesaj: "Bu iletişim kaydı 'takip edilemez' olarak gönderildiği için durum sorgulaması yapılamaz." };
+            }
+
+            const dogrulananlar = takipEdilebilirOlanlar.filter((m) => m.takipSifresi === hamSifre);
+            if (dogrulananlar.length === 0) {
+                return { basarili: false, veriler: [], mesaj: "Talep takip şifresi hatalı. Lütfen şifrenizi kontrol edin." };
+            }
+
+            return { basarili: true, veriler: dogrulananlar };
+        }
+
+        kullanicininIletisimMesajlariniGetir(kullaniciId) {
+            const hedefId = String(kullaniciId || "").trim();
+            if (!hedefId) return [];
+            return this.iletisimMesajlariniGetir().filter((m) => m.kullaniciId === hedefId);
+        }
+
+        iletisimMesajiGuncelle(id, guncelVeri) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Bu işlem için admin yetkisi gerekir." };
+            }
+            const liste = this.iletisimMesajlariniGetir();
+            const indeks = liste.findIndex((m) => m.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "İletişim talebi bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const yeniDurum = (guncelVeri && gecerliDurumlar.includes(guncelVeri.durum))
+                ? guncelVeri.durum
+                : mevcut.durum;
+
+            liste[indeks] = {
+                ...mevcut,
+                durum: yeniDurum,
+                okundu: guncelVeri && guncelVeri.okundu !== undefined ? Boolean(guncelVeri.okundu) : mevcut.okundu,
+                guncellemeTarihi: bugununTarihiMetin(new Date())
+            };
+
+            this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
+            global.dispatchEvent(new CustomEvent("tbd:iletisimDegisti", {
+                detail: { id, islem: "guncelle" }
+            }));
+            return { basarili: true, veri: liste[indeks] };
+        }
+
+        iletisimMesajiYanitla(id, yanitMetni, yeniDurum = "yanitlandi") {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Talepleri yalnızca adminler yanıtlayabilir." };
+            }
+            const temizYanit = String(yanitMetni || "").trim();
+            if (temizYanit.length < 3) {
+                return { basarili: false, mesaj: "Lütfen en az 3 karakterlik bir yanıt yazın." };
+            }
+
+            const liste = this.iletisimMesajlariniGetir();
+            const indeks = liste.findIndex((m) => m.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "İletişim talebi bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            const aktifAdmin = this.aktifKullaniciyiGetir();
+            const bugunMetin = bugununTarihiMetin(new Date());
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const hedefDurum = gecerliDurumlar.includes(yeniDurum) ? yeniDurum : "yanitlandi";
+
+            const yeniYanit = {
+                id: "yanit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                adminId: aktifAdmin ? aktifAdmin.id : "admin",
+                adminAd: aktifAdmin ? aktifAdmin.adSoyad : "Site Yönetimi",
+                metin: temizYanit,
+                tarih: bugunMetin
+            };
+
+            const guncelYanitlar = [...(Array.isArray(mevcut.yanitlar) ? mevcut.yanitlar : []), yeniYanit];
+            liste[indeks] = {
+                ...mevcut,
+                durum: hedefDurum,
+                okundu: true,
+                guncellemeTarihi: bugunMetin,
+                yanitlar: guncelYanitlar
+            };
+
+            this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
+
+            if (mevcut.kullaniciId) {
+                const kodEk = mevcut.takipKodu ? ` (${mevcut.takipKodu})` : "";
+                const hedefUrl = mevcut.takipKodu
+                    ? `pages/iletisim.html?takip=${encodeURIComponent(mevcut.takipKodu)}`
+                    : "pages/iletisim.html#sorgula";
+                this.bildirimOlustur({
+                    kullaniciId: mevcut.kullaniciId,
+                    tur: "iletisim_yanit",
+                    tip: "iletisim_yanit",
+                    baslik: `İletişim talebiniz yanıtlandı${kodEk}`,
+                    ozet: temizYanit.length > 140 ? `${temizYanit.slice(0, 140)}…` : temizYanit,
+                    mesaj: temizYanit,
+                    kategoriAdi: "Destek Yanıtı",
+                    haberId: null,
+                    gorsel: null,
+                    yazar: { ad: aktifAdmin ? aktifAdmin.adSoyad : "Site Yönetimi", basHarf: "SY" },
+                    hedefUrl
+                });
+            }
+
+            global.dispatchEvent(new CustomEvent("tbd:iletisimDegisti", {
+                detail: { id, islem: "yanitla" }
+            }));
+            return { basarili: true, veri: liste[indeks] };
+        }
+
+        iletisimMesajiSil(id) {
+            if (!this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Bu işlem için admin yetkisi gerekir." };
+            }
+            const mevcutListe = this.iletisimMesajlariniGetir();
+            const yeniListe = mevcutListe.filter((m) => m.id !== id);
+            if (yeniListe.length === mevcutListe.length) {
+                return { basarili: false, mesaj: "Silinecek iletişim talebi bulunamadı." };
+            }
+            this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, yeniListe);
+            global.dispatchEvent(new CustomEvent("tbd:iletisimDegisti", {
+                detail: { id, islem: "sil" }
+            }));
+            return { basarili: true, mesaj: "İletişim talebi silindi." };
         }
 
         bultenAboneEkle(eposta) {

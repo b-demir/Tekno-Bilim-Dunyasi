@@ -161,3 +161,53 @@
 [data-bs-theme="dark"] .IletisimToast .btn-close {
     filter: invert(1); /* siyah ikonu ters çevirip beyaz yapar */
 }
+
+/* Sekme geçiş butonları (Mesaj Gönder / Talep Durumu Sorgula) */
+.IletisimSekmeBtn {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.IletisimSekmeBtn:hover {
+    background-color: var(--ikon-buton-bg);
+    color: var(--metin-ana);
+}
+
+.IletisimSekmeBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+    border-color: var(--vurgu-renk);
+}
+
+/* Form içindeki akıllı takip tercihi kutusu */
+.IletisimTakipSecimKutusu {
+    background-color: var(--arka-plan);
+    border: 1px dashed var(--kenarlik);
+}
+
+/* Talep sorgulama sonuç ve yanıt kutuları */
+.IletisimTakipKutu {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 14px;
+}
+
+.IletisimTakipKutu.Vurgulu {
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 0.15rem color-mix(in srgb, var(--vurgu-renk) 25%, transparent);
+}
+
+.IletisimYanitKutu {
+    background-color: var(--header-alt);
+    border-left: 3px solid var(--vurgu-renk);
+    border-radius: 10px;
+}
+
+.IletisimTalepKoduKutu {
+    background-color: var(--arka-plan);
+    border: 1px solid var(--kenarlik);
+    border-radius: 10px;
+}

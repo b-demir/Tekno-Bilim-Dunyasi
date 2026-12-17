@@ -9,6 +9,10 @@
 }
 
 /* Sola veya sağa yaslı görsel bloklarından sonra akışın bozulmaması için clearfix */
+.hd-icerik-alani {
+  overflow-wrap: break-word;
+}
+
 .hd-icerik-alani::after {
   content: "";
   display: block;
@@ -30,6 +34,12 @@
   max-width: 78%;
   margin-left: auto;
   margin-right: auto;
+}
+
+@media (max-width: 767.98px) {
+  .hd-blok-gorsel.hiza-orta {
+    max-width: 100%;
+  }
 }
 
 @media (min-width: 768px) {

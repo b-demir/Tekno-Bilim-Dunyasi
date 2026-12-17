@@ -15,7 +15,8 @@
         { anahtar: "onay-haberler", ad: "Haber & Onay", baslik: "Haber ve Onay Yönetimi", href: "admin/onay-haberler.html", ikon: "bi-newspaper", sayacId: "nav_sayac_onay" },
         { anahtar: "yorumlar", ad: "Yorumlar", baslik: "Yorum Denetimi", href: "admin/yorumlar.html", ikon: "bi-chat-dots-fill", sayacId: "nav_sayac_yorumlar" },
         { anahtar: "kategoriler", ad: "Kategoriler", baslik: "Kategorileri Düzenleme", href: "admin/kategoriler.html", ikon: "bi-tags-fill", sayacId: "nav_sayac_kategoriler" },
-        { anahtar: "etiketler", ad: "Etiketler", baslik: "Etiketleri Düzenleme", href: "admin/etiketler.html", ikon: "bi-hash", sayacId: "nav_sayac_etiketler" }
+        { anahtar: "etiketler", ad: "Etiketler", baslik: "Etiketleri Düzenleme", href: "admin/etiketler.html", ikon: "bi-hash", sayacId: "nav_sayac_etiketler" },
+        { anahtar: "iletisim", ad: "İletişim", baslik: "İletişim Talepleri", href: "admin/iletisim.html", ikon: "bi-envelope-fill", sayacId: "nav_sayac_iletisim" }
     ];
 
     function htmlKacir(metin) {
@@ -186,6 +187,12 @@
                         <a class="dropdown-item ProfilDropdownItem" href="pages/yazar-panel.html">
                             <i class="bi bi-pen" aria-hidden="true"></i>
                             <span>Yazar Paneli</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item ProfilDropdownItem ProfilDropdownAdminItem active" aria-current="page" href="admin/index.html">
+                            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                            <span>Admin Paneli</span>
                         </a>
                     </li>
                     <li><hr class="dropdown-divider SayfalarDropdownAyrac"></li>
@@ -497,6 +504,9 @@
         const aktifYorumSayisi = String(tumYorumlariGetir().filter((y) => !y.adminTarafindanSilindi).length);
         const katSayi = String(global.VeriYoneticisi.kategorileriGetir().length);
         const etkSayi = String(etiketleriGetir().length);
+        const bekleyenIletisimSayi = typeof global.VeriYoneticisi.iletisimMesajlariniGetir === "function"
+            ? global.VeriYoneticisi.iletisimMesajlariniGetir().filter((m) => m.durum === "beklemede").length
+            : 0;
         const okunmamisSayi = okunmamisBildirimSayisiGetir();
         const rozetMetni = okunmamisSayi > 99 ? "99+" : String(okunmamisSayi);
 
@@ -526,6 +536,14 @@
         ["nav_sayac_etiketler", "nav_sayac_etiketler_mobil"].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.textContent = etkSayi;
+        });
+
+        ["nav_sayac_iletisim", "nav_sayac_iletisim_mobil"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = String(bekleyenIletisimSayi);
+                el.classList.toggle("BekleyenVar", bekleyenIletisimSayi > 0);
+            }
         });
 
         ["nav_sayac_bildirim", "nav_sayac_bildirim_menu", "nav_sayac_bildirim_mobil", "nav_sayac_bildirim_mobil_menu"].forEach((id) => {
@@ -970,6 +988,9 @@
 
     function haberRevizeVer(id, revizeMesaji) {
         if (!global.VeriYoneticisi) return { basarili: false, mesaj: "Veri yöneticisi bulunamadı." };
+        if (typeof global.VeriYoneticisi.haberRevizeVer === "function") {
+            return global.VeriYoneticisi.haberRevizeVer(id, revizeMesaji);
+        }
         const temizMesaj = String(revizeMesaji || "").trim();
         if (temizMesaj.length < 3) {
             return { basarili: false, mesaj: "Lütfen en az 3 karakterlik bir revize açıklaması girin." };
@@ -1009,9 +1030,11 @@
             kullaniciId: haber.yazar.id,
             tur: duzenlemeReddiMi ? "duzenleme_reddedildi" : "haber_reddedildi",
             baslik: duzenlemeReddiMi
-                ? `"${haber.baslik}" düzenleme talebi reddedildi`
-                : `"${haber.baslik}" onaylanmadı (taslağa çekildi)`,
-            ozet: "Haberi yazar panelinde düzenleyip tekrar onaya gönderebilirsiniz.",
+                ? `"${haber.baslik}" düzenleme talebi iptal edildi`
+                : `"${haber.baslik}" admin tarafından iptal edildi`,
+            ozet: duzenlemeReddiMi
+                ? "Düzenleme talebiniz iptal edildi, yayındaki sürüm korundu. Dilerseniz yeniden düzenleme gönderebilirsiniz."
+                : "Haberi yazar panelindeki İptal Edildi bölümünden düzenleyip tekrar onaya gönderebilirsiniz.",
             kategoriAdi: (haberKategoriAdlariniAl(haber)[0]) || "Haber",
             haberId: haber.id,
             gorsel: global.VeriYoneticisi.gorselUrlCoz(haber.kapakGorsel),
@@ -1035,7 +1058,7 @@
             return { ...sonuc, duzenlemeReddiMi: true };
         }
 
-        const durum = hedefDurum || "taslak";
+        const durum = hedefDurum || "reddedildi";
         if (typeof global.VeriYoneticisi.haberReddet === "function") {
             const sonuc = global.VeriYoneticisi.haberReddet(id, durum);
             if (sonuc && sonuc.basarili) {
@@ -1455,12 +1478,30 @@
         return { basarili: true, mesaj: `"${temiz}" etiketi kaldırıldı.` };
     }
 
+    function footerCiz(aktifSayfa) {
+        const footer = document.getElementById("admin_footer_alani");
+        if (!footer) return;
+        const sayfaKaydi = ADMIN_SAYFALARI.find((s) => s.anahtar === aktifSayfa);
+        const sagBaslik = aktifSayfa === "anasayfa"
+            ? "Genel Bakış"
+            : ((sayfaKaydi && sayfaKaydi.baslik) || "Yönetim");
+
+        footer.className = "AdminFooter py-3 mt-4 small";
+        footer.innerHTML = `
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <span>Tekno Bilim Dünyası — Admin Paneli</span>
+                <span class="opacity-75">${htmlKacir(sagBaslik)}</span>
+            </div>
+        `;
+    }
+
     function baslat(aktifSayfa) {
         temayiBaslat();
         navbarCiz(aktifSayfa);
+        footerCiz(aktifSayfa);
         adminOturumIzle();
 
-        ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti", "tbd:bildirimlerDegisti"]
+        ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti", "tbd:bildirimlerDegisti", "tbd:iletisimDegisti"]
             .forEach((olayAdi) => {
                 global.addEventListener(olayAdi, navbarSayaclariniGuncelle);
             });
@@ -1469,6 +1510,7 @@
     global.AdminOrtak = {
         baslat,
         navbarCiz,
+        footerCiz,
         navbarSayaclariniGuncelle,
         yetkiKontrolEt,
         toastGoster,

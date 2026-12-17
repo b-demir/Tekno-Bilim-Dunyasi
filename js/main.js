@@ -253,10 +253,16 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     ustAyracLi.innerHTML = '<hr class="dropdown-divider SayfalarDropdownAyrac">';
     menu.appendChild(ustAyracLi);
 
+    const mevcutYol = (window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : "";
+
     // 1. Profil sayfası bağlantısı
     const profilLi = document.createElement("li");
     const profilLink = document.createElement("a");
     profilLink.className = "dropdown-item ProfilDropdownItem";
+    if (/(?:^|\/)profil\.html$/.test(mevcutYol)) {
+        profilLink.classList.add("active");
+        profilLink.setAttribute("aria-current", "page");
+    }
     profilLink.href = "pages/profil.html";
     const profilIkon = document.createElement("i");
     profilIkon.className = "bi bi-person-gear";
@@ -273,6 +279,10 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
     const bildirimLi = document.createElement("li");
     const bildirimLink = document.createElement("a");
     bildirimLink.className = "dropdown-item ProfilDropdownItem d-flex align-items-center justify-content-between gap-3";
+    if (/(?:^|\/)bildirimler\.html$/.test(mevcutYol)) {
+        bildirimLink.classList.add("active");
+        bildirimLink.setAttribute("aria-current", "page");
+    }
     bildirimLink.href = "pages/bildirimler.html";
 
     const bildirimSol = document.createElement("span");
@@ -306,6 +316,10 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
         yazarLi.className = "YazarPanelDropdownOgesi";
         const yazarLink = document.createElement("a");
         yazarLink.className = "dropdown-item ProfilDropdownItem";
+        if (/(?:^|\/)yazar-panel\.html$/.test(mevcutYol)) {
+            yazarLink.classList.add("active");
+            yazarLink.setAttribute("aria-current", "page");
+        }
         yazarLink.href = "pages/yazar-panel.html";
         const yazarIkon = document.createElement("i");
         yazarIkon.className = "bi bi-pen";
@@ -324,6 +338,10 @@ function kullaniciOturumElemanlariniOlustur(aktifKullanici, mobilMi) {
         const adminLi = document.createElement("li");
         const adminLink = document.createElement("a");
         adminLink.className = "dropdown-item ProfilDropdownItem ProfilDropdownAdminItem";
+        if (/\/admin\//.test(mevcutYol)) {
+            adminLink.classList.add("active");
+            adminLink.setAttribute("aria-current", "page");
+        }
         adminLink.href = "admin/index.html";
         const adminIkon = document.createElement("i");
         adminIkon.className = "bi bi-shield-lock";

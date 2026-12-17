@@ -199,13 +199,13 @@
 
             document.getElementById("onizleme_reddet_btn").addEventListener("click", () => {
                 if (!aktifOnizlemeId) return;
-                const sonuc = global.AdminOrtak.haberReddet(aktifOnizlemeId, "taslak");
+                const sonuc = global.AdminOrtak.haberReddet(aktifOnizlemeId, "reddedildi");
                 if (sonuc && sonuc.basarili) {
                     global.AdminOrtak.toastGoster(
                         "warning",
                         sonuc.duzenlemeReddiMi
-                            ? "Düzenleme talebi reddedildi. Yayındaki haber korundu."
-                            : "Haber reddedildi ve taslak durumuna alındı."
+                            ? "Düzenleme talebi iptal edildi. Yayındaki haber korundu."
+                            : "Haber iptal edildi."
                     );
                     const inst = global.bootstrap ? global.bootstrap.Modal.getInstance(onizlemeModal) : null;
                     if (inst) inst.hide();
@@ -518,13 +518,13 @@
         const reddetBtn = document.getElementById("onizleme_reddet_btn");
         const onayBekliyorMu = haber.durum === "onay_bekliyor" || duzenlemeMi;
         if (onaylaBtn) {
-            onaylaBtn.classList.toggle("d-none", !onayBekliyorMu && haber.durum !== "taslak" && haber.durum !== "revize");
+            onaylaBtn.classList.toggle("d-none", !onayBekliyorMu && haber.durum !== "taslak" && haber.durum !== "revize" && haber.durum !== "reddedildi");
         }
         if (reddetBtn) {
             reddetBtn.classList.toggle("d-none", !onayBekliyorMu);
             reddetBtn.innerHTML = duzenlemeMi
-                ? '<i class="bi bi-x-circle me-1"></i>Düzenlemeyi Reddet'
-                : '<i class="bi bi-x-circle me-1"></i>Taslağa Çek';
+                ? '<i class="bi bi-x-circle me-1"></i>Düzenlemeyi İptal Et'
+                : '<i class="bi bi-x-circle me-1"></i>İptal Et';
         }
 
         const etiketlerAlani = document.getElementById("onizleme_etiketler");
@@ -765,10 +765,11 @@
                         <select class="form-select form-select-sm AdminInput d-none" style="max-width: 200px;" data-rol="durum-filtre" aria-label="Durum filtresi">
                             <option value="tumu">Tüm Durumlar</option>
                             <option value="yayinda">Yayında</option>
-                            <option value="gizli">Gizli (Onaylı)</option>
+                            <option value="gizli">Gizli</option>
                             <option value="onay_bekliyor">Onay Bekliyor</option>
                             <option value="revize">Revize İstendi</option>
-                            <option value="taslak">Taslak / İptal</option>
+                            <option value="taslak">Taslak</option>
+                            <option value="reddedildi">İptal Edildi</option>
                         </select>
 
                         <select class="form-select form-select-sm AdminInput" style="max-width: 220px;" data-rol="kategori-filtre" aria-label="Kategori filtresi">
@@ -826,10 +827,13 @@
                 rozet.textContent = "Yayında";
             } else if (haber.durum === "gizli") {
                 rozet.className += "text-bg-secondary";
-                rozet.textContent = "Gizli (Onaylı)";
+                rozet.textContent = "Gizli";
             } else if (haber.durum === "revize") {
                 rozet.className += "text-bg-danger";
                 rozet.textContent = "Revize İstendi";
+            } else if (haber.durum === "reddedildi") {
+                rozet.className += "text-bg-dark";
+                rozet.textContent = "İptal Edildi";
             } else {
                 rozet.className += "text-bg-secondary";
                 rozet.textContent = "Taslak";
@@ -843,6 +847,8 @@
             const yayindaSayisi = tumHaberler.filter((h) => (h.durum || "yayinda") === "yayinda").length;
             const gizliSayisi = tumHaberler.filter((h) => h.durum === "gizli").length;
             const revizeSayisi = tumHaberler.filter((h) => h.durum === "revize").length;
+            const taslakSayisi = tumHaberler.filter((h) => h.durum === "taslak").length;
+            const iptalSayisi = tumHaberler.filter((h) => h.durum === "reddedildi").length;
 
             if (sekmeBekleyenSayiEl) sekmeBekleyenSayiEl.textContent = String(bekleyenler.length);
             if (sekmeTumSayiEl) sekmeTumSayiEl.textContent = String(tumHaberler.length);
@@ -854,7 +860,9 @@
                 `Tüm Haber: ${tumHaberler.length}`,
                 `Yayında: ${yayindaSayisi}`,
                 `Gizli: ${gizliSayisi}`,
-                `Revize: ${revizeSayisi}`
+                `Revize: ${revizeSayisi}`,
+                `Taslak: ${taslakSayisi}`,
+                `İptal: ${iptalSayisi}`
             ].forEach((yazi) => {
                 const cip = document.createElement("span");
                 cip.className = "badge rounded-pill px-3 py-2 AdminOzetCip";
@@ -1074,15 +1082,15 @@
                         const reddetBtn = document.createElement("button");
                         reddetBtn.type = "button";
                         reddetBtn.className = "btn btn-sm AdminBtnIkincil";
-                        reddetBtn.innerHTML = '<i class="bi bi-x-lg me-1"></i>Reddet';
+                        reddetBtn.innerHTML = '<i class="bi bi-x-lg me-1"></i>İptal Et';
                         reddetBtn.addEventListener("click", () => {
-                            const sonuc = global.AdminOrtak.haberReddet(h.id, "taslak");
+                            const sonuc = global.AdminOrtak.haberReddet(h.id, "reddedildi");
                             if (sonuc && sonuc.basarili) {
                                 global.AdminOrtak.toastGoster(
                                     "warning",
                                     sonuc.duzenlemeReddiMi
-                                        ? `"${gosterilen.baslik}" düzenleme talebi reddedildi.`
-                                        : `"${gosterilen.baslik}" taslak olarak geri çevrildi.`
+                                        ? `"${gosterilen.baslik}" düzenleme talebi iptal edildi.`
+                                        : `"${gosterilen.baslik}" iptal edildi.`
                                 );
                                 listeyiYenile();
                             } else {

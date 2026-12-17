@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const yorumEl = document.getElementById("kpi_yorum_sayisi");
         const katEl = document.getElementById("kpi_kategori_sayisi");
         const etkEl = document.getElementById("kpi_etiket_sayisi");
+        const iletisimEl = document.getElementById("kpi_iletisim_sayisi");
 
         if (kulEl) {
             kulEl.textContent = String(window.VeriYoneticisi.kullanicilariGetir().length);
@@ -34,11 +35,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (etkEl) {
             etkEl.textContent = String(window.AdminOrtak.etiketleriGetir().length);
         }
+        if (iletisimEl && typeof window.VeriYoneticisi.iletisimMesajlariniGetir === "function") {
+            const bekleyenIletisim = window.VeriYoneticisi.iletisimMesajlariniGetir().filter((m) => m.durum === "beklemede").length;
+            iletisimEl.textContent = String(bekleyenIletisim);
+        }
     }
 
     kpiKartlariniGuncelle();
 
-    ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti"]
+    ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti", "tbd:iletisimDegisti"]
         .forEach((olay) => {
             window.addEventListener(olay, kpiKartlariniGuncelle);
         });
@@ -57,5 +62,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
     if (window.AdminYorumlar) {
         window.AdminYorumlar.bolumCiz("admin_ana_yorumlar", { ozetModu: true });
+    }
+    if (window.AdminIletisim) {
+        window.AdminIletisim.bolumCiz("admin_ana_iletisim", { ozetModu: true });
     }
 });

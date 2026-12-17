@@ -1,59 +1,204 @@
-// İletişim sayfasındaki form doğrulama, karakter sayacı, şifre göster/gizle ve bildirim işlemleri
+// İletişim sayfasındaki form doğrulama, akıllı talep takibi, talep sorgulama ve bildirim işlemleri
 
-// Doğrulama kurallarında kullandığımız sabit sınırlar ve e-posta format kontrolü
-const MIN_AD_UZUNLUGU = 3; // ad soyad en az 3 karakter olmalı
-const MIN_SIFRE_UZUNLUGU = 6; // takip şifresi en az 6 karakter olmalı
-const MIN_MESAJ_UZUNLUGU = 15; // mesaj kutusuna en az 15 karakter yazılmalı
-const MAX_MESAJ_UZUNLUGU = 500; // mesaj kutusunun maksimum karakter sınırı (sayaç için)
-const EPOSTA_DESENI = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // basit e-posta kontrolü: ad@domain.uzanti şeklinde olmalı
+const MIN_AD_UZUNLUGU = 3;
+const MIN_SIFRE_UZUNLUGU = 6;
+const MIN_MESAJ_UZUNLUGU = 15;
+const MAX_MESAJ_UZUNLUGU = 500;
+const EPOSTA_DESENI = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// İletişim formunun tüm elementlerini, doğrulama kurallarını ve buton olaylarını tek yerde yöneten sınıf
-class IletisimFormYoneticisi {
+const KONU_ETIKETLERI = {
+    haber_onerisi: "Haber / İçerik Önerisi",
+    duzeltme: "Hata veya Bilgi Düzeltme",
+    teknik_destek: "Teknik Destek",
+    is_birligi: "İş Birliği ve Reklam",
+    diger: "Diğer"
+};
 
-    // Sayfadaki gerekli HTML elementlerini id üzerinden bulup sınıf özelliklerine kaydediyoruz
-    constructor() {
-        this.form_elemani = document.getElementById("iletisim_formu"); // ana form etiketi
-        this.ad_soyad_input = document.getElementById("iletisim_ad_soyad"); // ad soyad metin kutusu
-        this.eposta_input = document.getElementById("iletisim_eposta"); // e-posta kutusu
-        this.konu_select = document.getElementById("iletisim_konu"); // konu açılır listesi
-        this.sifre_input = document.getElementById("iletisim_sifre"); // talep takip şifresi kutusu
-        this.sifre_tekrar_input = document.getElementById("iletisim_sifre_tekrar"); // şifre tekrarı kutusu
-        this.mesaj_textarea = document.getElementById("iletisim_mesaj"); // çok satırlı mesaj alanı
-        this.onay_checkbox = document.getElementById("iletisim_onay"); // iletişim onay kutusu
+const ONCELIK_ETIKETLERI = {
+    normal: { metin: "Normal", sinif: "text-bg-secondary" },
+    acil: { metin: "Acil", sinif: "text-bg-danger" },
+    bilgi: { metin: "Sadece Bilgi", sinif: "text-bg-info text-dark" }
+};
 
-        this.karakter_sayaci = document.getElementById("mesaj_karakter_sayaci"); // "0 / 500" yazan sayaç alanı
-        this.uyari_kutusu = document.getElementById("iletisim_form_uyari"); // form üstündeki Bootstrap alert kutusu
-        this.toast_kutusu = document.getElementById("iletisim_bildirim_toast"); // sağ alttaki Bootstrap toast kutusu
-        this.toast_metin = document.getElementById("iletisim_toast_metin"); // toast içindeki yazı alanı
+const DURUM_ETIKETLERI = {
+    beklemede: { metin: "Beklemede", sinif: "text-bg-warning text-dark" },
+    inceleniyor: { metin: "İnceleniyor", sinif: "text-bg-info text-dark" },
+    yanitlandi: { metin: "Yanıtlandı", sinif: "text-bg-success" },
+    kapatildi: { metin: "Kapatıldı", sinif: "text-bg-secondary" }
+};
 
-        this.sifre_goz_buton = document.getElementById("sifre_goster_btn"); // şifre kutusunun yanındaki göz butonu
-        this.sifre_tekrar_goz_buton = document.getElementById("sifre_tekrar_goster_btn"); // tekrar kutusunun yanındaki göz butonu
-        this.temizle_buton = document.getElementById("iletisim_temizle_btn"); // formu sıfırlayan Temizle butonu
+function talepKartiOlustur(kayit, vurguluKod = "") {
+    const kart = document.createElement("article");
+    const kodVurguluMu = Boolean(vurguluKod && kayit.takipKodu && kayit.takipKodu.toUpperCase() === vurguluKod.toUpperCase());
+    kart.className = `IletisimTakipKutu p-3 p-md-4${kodVurguluMu ? " Vurgulu" : ""}`;
+
+    const ust = document.createElement("div");
+    ust.className = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2";
+
+    const rozetGrubu = document.createElement("div");
+    rozetGrubu.className = "d-flex flex-wrap align-items-center gap-2";
+
+    const durumBilgi = DURUM_ETIKETLERI[kayit.durum] || DURUM_ETIKETLERI.beklemede;
+    const durumRozet = document.createElement("span");
+    durumRozet.className = `badge ${durumBilgi.sinif}`;
+    durumRozet.textContent = durumBilgi.metin;
+    rozetGrubu.appendChild(durumRozet);
+
+    if (kayit.takipEdilebilir && kayit.takipKodu) {
+        const kodRozet = document.createElement("span");
+        kodRozet.className = "badge text-bg-primary";
+        kodRozet.textContent = kayit.takipKodu;
+        rozetGrubu.appendChild(kodRozet);
+    } else {
+        const takipsizRozet = document.createElement("span");
+        takipsizRozet.className = "badge text-bg-secondary";
+        takipsizRozet.textContent = "Takipsiz Bilgi";
+        rozetGrubu.appendChild(takipsizRozet);
     }
 
-    // Formdaki tüm olay dinleyicilerini (input, change, click, submit) bağlayıp sistemi çalışır hale getirir
+    const oncelikBilgi = ONCELIK_ETIKETLERI[kayit.oncelik] || ONCELIK_ETIKETLERI.normal;
+    const oncelikRozet = document.createElement("span");
+    oncelikRozet.className = `badge ${oncelikBilgi.sinif}`;
+    oncelikRozet.textContent = oncelikBilgi.metin;
+    rozetGrubu.appendChild(oncelikRozet);
+
+    const tarihSpan = document.createElement("span");
+    tarihSpan.className = "small opacity-75";
+    tarihSpan.textContent = kayit.guncellemeTarihi && kayit.guncellemeTarihi !== kayit.tarih
+        ? `${kayit.tarih} • Güncelleme: ${kayit.guncellemeTarihi}`
+        : (kayit.tarih || "");
+
+    ust.appendChild(rozetGrubu);
+    ust.appendChild(tarihSpan);
+
+    const baslik = document.createElement("h3");
+    baslik.className = "h6 fw-bold mb-1";
+    baslik.textContent = KONU_ETIKETLERI[kayit.konu] || kayit.konu || "İletişim Talebi";
+
+    const gonderen = document.createElement("div");
+    gonderen.className = "small opacity-75 mb-2";
+    gonderen.textContent = `${kayit.adSoyad} (${kayit.eposta})`;
+
+    const mesajP = document.createElement("p");
+    mesajP.className = "small mb-0";
+    mesajP.style.whiteSpace = "pre-line";
+    mesajP.textContent = kayit.mesaj || "";
+
+    kart.appendChild(ust);
+    kart.appendChild(baslik);
+    kart.appendChild(gonderen);
+    kart.appendChild(mesajP);
+
+    const yanitlar = Array.isArray(kayit.yanitlar) ? kayit.yanitlar : [];
+    const yanitBaslik = document.createElement("div");
+    yanitBaslik.className = "mt-3 pt-3 border-top";
+    yanitBaslik.style.borderColor = "var(--kenarlik)";
+
+    if (yanitlar.length === 0) {
+        const bosYanit = document.createElement("div");
+        bosYanit.className = "small opacity-75 fst-italic";
+        bosYanit.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Henüz editör / admin yanıtı eklenmemiş.';
+        yanitBaslik.appendChild(bosYanit);
+    } else {
+        const altBaslik = document.createElement("div");
+        altBaslik.className = "small fw-bold mb-2";
+        altBaslik.innerHTML = `<i class="bi bi-reply-all-fill me-1"></i>Yönetim Yanıtları (${yanitlar.length})`;
+        yanitBaslik.appendChild(altBaslik);
+
+        const yanitListe = document.createElement("div");
+        yanitListe.className = "d-flex flex-column gap-2";
+
+        yanitlar.forEach((y) => {
+            const kutu = document.createElement("div");
+            kutu.className = "IletisimYanitKutu p-3 small";
+
+            const yUst = document.createElement("div");
+            yUst.className = "d-flex justify-content-between align-items-center gap-2 mb-1";
+            const yAd = document.createElement("strong");
+            yAd.textContent = y.adminAd || "Site Yönetimi";
+            const yTarih = document.createElement("span");
+            yTarih.className = "opacity-75";
+            yTarih.textContent = y.tarih || "";
+            yUst.appendChild(yAd);
+            yUst.appendChild(yTarih);
+
+            const yMetin = document.createElement("div");
+            yMetin.style.whiteSpace = "pre-line";
+            yMetin.textContent = y.metin || "";
+
+            kutu.appendChild(yUst);
+            kutu.appendChild(yMetin);
+            yanitListe.appendChild(kutu);
+        });
+
+        yanitBaslik.appendChild(yanitListe);
+    }
+
+    kart.appendChild(yanitBaslik);
+    return kart;
+}
+
+class IletisimFormYoneticisi {
+
+    constructor(takipYoneticisi) {
+        this.takipYoneticisi = takipYoneticisi || null;
+        this.form_elemani = document.getElementById("iletisim_formu");
+        this.ad_soyad_input = document.getElementById("iletisim_ad_soyad");
+        this.eposta_input = document.getElementById("iletisim_eposta");
+        this.konu_select = document.getElementById("iletisim_konu");
+        this.takip_aktif_checkbox = document.getElementById("iletisim_takip_aktif");
+        this.takip_not_el = document.getElementById("iletisim_takip_not");
+        this.sifre_alan1 = document.getElementById("iletisim_sifre_alan1");
+        this.sifre_alan2 = document.getElementById("iletisim_sifre_alan2");
+        this.sifre_input = document.getElementById("iletisim_sifre");
+        this.sifre_tekrar_input = document.getElementById("iletisim_sifre_tekrar");
+        this.mesaj_textarea = document.getElementById("iletisim_mesaj");
+        this.onay_checkbox = document.getElementById("iletisim_onay");
+
+        this.karakter_sayaci = document.getElementById("mesaj_karakter_sayaci");
+        this.uyari_kutusu = document.getElementById("iletisim_form_uyari");
+        this.toast_kutusu = document.getElementById("iletisim_bildirim_toast");
+        this.toast_metin = document.getElementById("iletisim_toast_metin");
+
+        this.sifre_goz_buton = document.getElementById("sifre_goster_btn");
+        this.sifre_tekrar_goz_buton = document.getElementById("sifre_tekrar_goster_btn");
+        this.temizle_buton = document.getElementById("iletisim_temizle_btn");
+    }
+
     baslat() {
-        // Form sayfada yoksa hata vermemek için direkt çıkıyoruz
         if (!this.form_elemani) {
             return;
         }
 
-        // Mesaj yazıldıkça canlı karakter sayacını güncelliyoruz
+        this.aktifKullaniciBilgisiDoldur();
+
         this.mesaj_textarea.addEventListener("input", () => {
             this.karakterSayaciniGuncelle();
-            // Eğer mesaj alanı önceden kırmızı (hatalı) işaretlendiyse kullanıcı düzeltirken anlık tekrar kontrol et
             if (this.mesaj_textarea.classList.contains("is-invalid")) {
                 this.mesajDogrula();
             }
         });
 
-        // Diğer alanlarda da kullanıcı yazı yazdıkça veya seçim yaptıkça anlık doğrulama çalıştırıyoruz
         this.ad_soyad_input.addEventListener("input", () => this.adSoyadDogrula());
         this.eposta_input.addEventListener("input", () => this.epostaDogrula());
         this.konu_select.addEventListener("change", () => this.konuDogrula());
+
+        const oncelikRadiolar = this.form_elemani.querySelectorAll('input[name="oncelik"]');
+        oncelikRadiolar.forEach((radio) => {
+            radio.addEventListener("change", () => {
+                if (!this.takip_aktif_checkbox) return;
+                // "Sadece Bilgi" önceliğinde takip varsayılan olarak kapatılır; diğerlerinde açılır
+                this.takip_aktif_checkbox.checked = radio.value !== "bilgi";
+                this.takipDurumuGuncelle();
+            });
+        });
+
+        if (this.takip_aktif_checkbox) {
+            this.takip_aktif_checkbox.addEventListener("change", () => this.takipDurumuGuncelle());
+        }
+
         this.sifre_input.addEventListener("input", () => {
             this.sifreDogrula();
-            // Şifre tekrar kutusu zaten doluysa, ilk şifre değişince eşleşme bozulmuş olabilir diye onu da tekrar kontrol et
             if (this.sifre_tekrar_input.value.length > 0) {
                 this.sifreTekrarDogrula();
             }
@@ -61,66 +206,98 @@ class IletisimFormYoneticisi {
         this.sifre_tekrar_input.addEventListener("input", () => this.sifreTekrarDogrula());
         this.onay_checkbox.addEventListener("change", () => this.onayDogrula());
 
-        // İki şifre kutusu için de yanındaki göz butonuna göster/gizle özelliğini bağlıyoruz
         this.sifreGorunurluguBagla(this.sifre_goz_buton, this.sifre_input);
         this.sifreGorunurluguBagla(this.sifre_tekrar_goz_buton, this.sifre_tekrar_input);
 
-        // Form gönderilmek istendiğinde sayfa yenilemeyi durdurup kendi kontrolümüzü çalıştırıyoruz
         this.form_elemani.addEventListener("submit", (olay) => {
-            olay.preventDefault(); // formun sayfayı yenilemesini engeller
+            olay.preventDefault();
             this.formuGonder();
         });
 
-        // Temizle butonuna basınca önce tarayıcının formu sıfırlamasını bekleyip hemen ardından renkleri ve sayacı sıfırlıyoruz
         if (this.temizle_buton) {
             this.temizle_buton.addEventListener("click", () => {
-                // setTimeout(..., 0) ile reset işlemi bittikten hemen sonra çalıştırıyoruz ki sayaç doğru (0 / 500) olsun
-                setTimeout(() => this.formGorunumunuSifirla(), 0);
+                setTimeout(() => {
+                    this.formGorunumunuSifirla(true);
+                    this.takipDurumuGuncelle();
+                    this.aktifKullaniciBilgisiDoldur();
+                }, 0);
             });
+        }
+
+        this.takipDurumuGuncelle();
+    }
+
+    aktifKullaniciBilgisiDoldur() {
+        if (!window.VeriYoneticisi) return;
+        const aktif = window.VeriYoneticisi.aktifKullaniciyiGetir();
+        if (!aktif) return;
+        if (this.ad_soyad_input && !this.ad_soyad_input.value.trim() && aktif.adSoyad) {
+            this.ad_soyad_input.value = aktif.adSoyad;
+        }
+        if (this.eposta_input && !this.eposta_input.value.trim() && aktif.eposta) {
+            this.eposta_input.value = aktif.eposta;
         }
     }
 
-    // Verilen göz butonuna tıklandığında ilgili şifre kutusunu görünür/gizli yapıp ikonu günceller
-    sifreGorunurluguBagla(buton_elemani, input_elemani) {
-        // Buton veya input eksikse hiçbir şey yapmadan dön
-        if (!buton_elemani || !input_elemani) {
-            return;
-        }
+    takipEdilebilirMi() {
+        return !this.takip_aktif_checkbox || this.takip_aktif_checkbox.checked;
+    }
 
-        // Tıklanınca type değerini "text" ile "password" arasında değiştiriyoruz
+    takipDurumuGuncelle() {
+        const acik = this.takipEdilebilirMi();
+        if (this.sifre_input) {
+            this.sifre_input.disabled = !acik;
+            this.sifre_input.required = acik;
+            if (!acik) {
+                this.sifre_input.value = "";
+                this.sifre_input.classList.remove("is-valid", "is-invalid");
+            }
+        }
+        if (this.sifre_tekrar_input) {
+            this.sifre_tekrar_input.disabled = !acik;
+            this.sifre_tekrar_input.required = acik;
+            if (!acik) {
+                this.sifre_tekrar_input.value = "";
+                this.sifre_tekrar_input.classList.remove("is-valid", "is-invalid");
+            }
+        }
+        if (this.sifre_alan1) this.sifre_alan1.classList.toggle("d-none", !acik);
+        if (this.sifre_alan2) this.sifre_alan2.classList.toggle("d-none", !acik);
+
+        if (this.takip_not_el) {
+            this.takip_not_el.textContent = acik
+                ? 'Takip açık: Gönderim sonrası size özel bir Talep Kodu üretilecek ve "Talep Durumu Sorgula" sekmesinden yanıtları görebileceksiniz.'
+                : 'Takip kapalı: Talebiniz admin paneline iletilir ancak durum sorgulama şifresi gerekmez.';
+        }
+    }
+
+    sifreGorunurluguBagla(buton_elemani, input_elemani) {
+        if (!buton_elemani || !input_elemani) return;
         buton_elemani.addEventListener("click", () => {
-            let acik_mi = input_elemani.type === "text";
+            if (input_elemani.disabled) return;
+            const acik_mi = input_elemani.type === "text";
             input_elemani.type = acik_mi ? "password" : "text";
-            // Açıksa tekrar gizlemek için normal göz, kapalıysa üstü çizili göz ikonuna çeviriyoruz
             buton_elemani.querySelector("i").className = acik_mi ? "bi bi-eye" : "bi bi-eye-slash";
         });
     }
 
-    // Mesaj kutusundaki mevcut karakter sayısını alıp "x / 500" şeklinde yazdırır
     karakterSayaciniGuncelle() {
-        let uzunluk = this.mesaj_textarea.value.length;
+        const uzunluk = this.mesaj_textarea.value.length;
         this.karakter_sayaci.textContent = `${uzunluk} / ${MAX_MESAJ_UZUNLUGU}`;
     }
 
-    // Bir form alanına geçerlilik durumuna göre yeşil (is-valid) veya kırmızı (is-invalid) sınıfı verip hata yazısını günceller; sonucu geri döndürür
     durumSinifiAyarla(eleman, gecerli_mi, hata_id, hata_mesaji) {
-        // Geçerliyse is-valid eklenir, geçersizse is-invalid eklenir
         eleman.classList.toggle("is-valid", gecerli_mi);
         eleman.classList.toggle("is-invalid", !gecerli_mi);
-
-        // Alan hatalıysa ve hata kutusu bilgisi verilmişse altındaki .invalid-feedback metnini güncelliyoruz
         if (!gecerli_mi && hata_id && hata_mesaji) {
-            let hata_alani = document.getElementById(hata_id);
-            if (hata_alani) {
-                hata_alani.textContent = hata_mesaji;
-            }
+            const hata_alani = document.getElementById(hata_id);
+            if (hata_alani) hata_alani.textContent = hata_mesaji;
         }
         return gecerli_mi;
     }
 
-    // 1. Ad Soyad alanını kontrol eder (boşlukları kırpıp boş mu ve en az 3 karakter mi diye bakar)
     adSoyadDogrula() {
-        let deger = this.ad_soyad_input.value.trim();
+        const deger = this.ad_soyad_input.value.trim();
         if (deger.length === 0) {
             return this.durumSinifiAyarla(this.ad_soyad_input, false, "hata_ad_soyad", "Ad Soyad alanı boş bırakılamaz.");
         }
@@ -130,9 +307,8 @@ class IletisimFormYoneticisi {
         return this.durumSinifiAyarla(this.ad_soyad_input, true);
     }
 
-    // 2. E-posta alanının boş olup olmadığını ve regex desenine uyup uymadığını kontrol eder
     epostaDogrula() {
-        let deger = this.eposta_input.value.trim();
+        const deger = this.eposta_input.value.trim();
         if (deger.length === 0) {
             return this.durumSinifiAyarla(this.eposta_input, false, "hata_eposta", "E-posta adresi boş bırakılamaz.");
         }
@@ -142,15 +318,17 @@ class IletisimFormYoneticisi {
         return this.durumSinifiAyarla(this.eposta_input, true);
     }
 
-    // 3. Konu select kutusunda geçerli bir seçenek seçilmiş mi kontrol eder
     konuDogrula() {
-        let secili_mi = this.konu_select.value !== "";
+        const secili_mi = this.konu_select.value !== "";
         return this.durumSinifiAyarla(this.konu_select, secili_mi, "hata_konu", "Lütfen bir konu seçiniz.");
     }
 
-    // 4. Talep takip şifresinin boş olmamasını ve en az 6 karakter olmasını kontrol eder (şifrede boşluk olabilir diye trim yapmıyoruz)
     sifreDogrula() {
-        let deger = this.sifre_input.value;
+        if (!this.takipEdilebilirMi()) {
+            this.sifre_input.classList.remove("is-valid", "is-invalid");
+            return true;
+        }
+        const deger = this.sifre_input.value;
         if (deger.length === 0) {
             return this.durumSinifiAyarla(this.sifre_input, false, "hata_sifre", "Talep takip şifresi boş bırakılamaz.");
         }
@@ -160,10 +338,13 @@ class IletisimFormYoneticisi {
         return this.durumSinifiAyarla(this.sifre_input, true);
     }
 
-    // 5. İkinci şifre kutusunun boş olmamasını ve ilk şifreyle birebir aynı olmasını kontrol eder
     sifreTekrarDogrula() {
-        let ilk_sifre = this.sifre_input.value;
-        let tekrar_sifre = this.sifre_tekrar_input.value;
+        if (!this.takipEdilebilirMi()) {
+            this.sifre_tekrar_input.classList.remove("is-valid", "is-invalid");
+            return true;
+        }
+        const ilk_sifre = this.sifre_input.value;
+        const tekrar_sifre = this.sifre_tekrar_input.value;
 
         if (tekrar_sifre.length === 0) {
             return this.durumSinifiAyarla(this.sifre_tekrar_input, false, "hata_sifre_tekrar", "Lütfen şifrenizi tekrar girin.");
@@ -174,9 +355,8 @@ class IletisimFormYoneticisi {
         return this.durumSinifiAyarla(this.sifre_tekrar_input, true);
     }
 
-    // 6. Mesaj kutusunun boş olmamasını ve en az 15 karakter yazılmış olmasını kontrol eder
     mesajDogrula() {
-        let deger = this.mesaj_textarea.value.trim();
+        const deger = this.mesaj_textarea.value.trim();
         if (deger.length === 0) {
             return this.durumSinifiAyarla(this.mesaj_textarea, false, "hata_mesaj", "Mesaj alanı boş bırakılamaz.");
         }
@@ -186,88 +366,127 @@ class IletisimFormYoneticisi {
         return this.durumSinifiAyarla(this.mesaj_textarea, true);
     }
 
-    // 7. İletişim onay kutusunun işaretlenip işaretlenmediğini kontrol eder
     onayDogrula() {
         return this.durumSinifiAyarla(this.onay_checkbox, this.onay_checkbox.checked, "hata_onay", "Devam etmek için onay kutusunu işaretlemelisiniz.");
     }
 
-    // Form gönderildiğinde tüm alanları kontrol eder; hata varsa uyarır, hepsi doğruysa başarı mesajı gösterip formu temizler
     formuGonder() {
-        // && kısa devresi yüzünden bazı alanlar kontrol edilmeden kalmasın diye önce hepsini ayrı ayrı çalıştırıp sonuçlarını saklıyoruz
-        let ad_gecerli = this.adSoyadDogrula();
-        let eposta_gecerli = this.epostaDogrula();
-        let konu_gecerli = this.konuDogrula();
-        let sifre_gecerli = this.sifreDogrula();
-        let sifre_tekrar_gecerli = this.sifreTekrarDogrula();
-        let mesaj_gecerli = this.mesajDogrula();
-        let onay_gecerli = this.onayDogrula();
+        const ad_gecerli = this.adSoyadDogrula();
+        const eposta_gecerli = this.epostaDogrula();
+        const konu_gecerli = this.konuDogrula();
+        const sifre_gecerli = this.sifreDogrula();
+        const sifre_tekrar_gecerli = this.sifreTekrarDogrula();
+        const mesaj_gecerli = this.mesajDogrula();
+        const onay_gecerli = this.onayDogrula();
 
-        // Bütün alanların geçerli olup olmadığını tek değişkende topluyoruz
-        let tumu_gecerli = ad_gecerli && eposta_gecerli && konu_gecerli &&
+        const tumu_gecerli = ad_gecerli && eposta_gecerli && konu_gecerli &&
             sifre_gecerli && sifre_tekrar_gecerli && mesaj_gecerli && onay_gecerli;
 
-        // Eğer en az bir alan hatalıysa uyarı kutusunu açıp imleci ilk hatalı kutuya gönderiyoruz
         if (!tumu_gecerli) {
             this.uyariGoster("danger", "Lütfen kırmızı ile işaretlenen eksik veya hatalı alanları düzeltin.");
-            // Hatalı olan ilk elementi bulup odaklanıyoruz
-            let ilk_hatali = this.form_elemani.querySelector(".is-invalid");
-            if (ilk_hatali) {
-                ilk_hatali.focus();
-            }
+            const ilk_hatali = this.form_elemani.querySelector(".is-invalid");
+            if (ilk_hatali) ilk_hatali.focus();
             return;
         }
 
-        // Tüm alanlar doğru doldurulduysa kullanıcının adını alıp kişiselleştirilmiş başarı mesajı ve toast bildirimi gösteriyoruz
-        let kullanici_adi = this.ad_soyad_input.value.trim();
+        const kullanici_adi = this.ad_soyad_input.value.trim();
+        const takipAcik = this.takipEdilebilirMi();
+        let olusanKayit = null;
 
-        // İleride admin panelinde görüntülenebilmesi için mesajı VeriYoneticisi üzerinden localStorage'a kaydediyoruz
         if (window.VeriYoneticisi) {
             const seciliOncelik = this.form_elemani.querySelector('input[name="oncelik"]:checked');
-            window.VeriYoneticisi.iletisimMesajiEkle({
+            const sonuc = window.VeriYoneticisi.iletisimMesajiEkle({
                 adSoyad: kullanici_adi,
                 eposta: this.eposta_input.value.trim(),
                 konu: this.konu_select.value,
                 oncelik: seciliOncelik ? seciliOncelik.value : "normal",
-                mesaj: this.mesaj_textarea.value.trim()
+                mesaj: this.mesaj_textarea.value.trim(),
+                takipEdilebilir: takipAcik,
+                takipSifresi: takipAcik ? this.sifre_input.value : ""
             });
+            if (sonuc && sonuc.basarili) {
+                olusanKayit = sonuc.veri;
+            }
         }
 
-        this.uyariGoster("success", `Teşekkürler ${kullanici_adi}! Mesajınız başarıyla alındı. En kısa sürede e-posta adresinize dönüş yapılacaktır.`);
+        if (takipAcik && olusanKayit && olusanKayit.takipKodu) {
+            this.takipKodluBasariGoster(kullanici_adi, olusanKayit.takipKodu);
+        } else {
+            this.uyariGoster("success", `Teşekkürler ${kullanici_adi}! Mesajınız başarıyla alındı ve yönetim ekibine iletildi.`);
+        }
+
         this.toastGoster("İletişim formunuz başarıyla gönderildi.");
 
-        // Formdaki inputları boşaltıp yeşil doğrulama çerçevelerini kaldırıyoruz (false veriyoruz ki başarı mesajı ekranda kalsın)
         this.form_elemani.reset();
         this.formGorunumunuSifirla(false);
+        this.takipDurumuGuncelle();
+        this.aktifKullaniciBilgisiDoldur();
     }
 
-    // Formun üstündeki Bootstrap Alert kutusunu istenen tür ("success" veya "danger") ve metinle görünür yapar
+    takipKodluBasariGoster(kullaniciAdi, takipKodu) {
+        this.uyari_kutusu.className = "alert alert-success mb-4";
+        this.uyari_kutusu.replaceChildren();
+
+        const ustMesaj = document.createElement("div");
+        ustMesaj.className = "fw-semibold mb-2";
+        ustMesaj.textContent = `Teşekkürler ${kullaniciAdi}! Talebiniz alındı. Durumunu sorgulamak için aşağıdaki Talep Kodunu ve belirlediğiniz şifreyi saklayın:`;
+
+        const kodKutu = document.createElement("div");
+        kodKutu.className = "IletisimTalepKoduKutu p-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2";
+
+        const kodMetin = document.createElement("span");
+        kodMetin.className = "fw-bold fs-6";
+        kodMetin.textContent = `Talep Kodu: ${takipKodu}`;
+
+        const butonlar = document.createElement("div");
+        butonlar.className = "d-flex flex-wrap gap-2";
+
+        const kopyalaBtn = document.createElement("button");
+        kopyalaBtn.type = "button";
+        kopyalaBtn.className = "btn btn-sm IletisimTemizleBtn";
+        kopyalaBtn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Kopyala';
+        kopyalaBtn.addEventListener("click", () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(takipKodu).then(() => {
+                    kopyalaBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Kopyalandı';
+                }).catch(() => {});
+            }
+        });
+
+        const sorgulaBtn = document.createElement("button");
+        sorgulaBtn.type = "button";
+        sorgulaBtn.className = "btn btn-sm IletisimGonderBtn";
+        sorgulaBtn.innerHTML = '<i class="bi bi-search-heart me-1"></i>Talebi Sorgula';
+        sorgulaBtn.addEventListener("click", () => {
+            if (this.takipYoneticisi) {
+                this.takipYoneticisi.sekmeAc("sorgula", takipKodu);
+            }
+        });
+
+        butonlar.appendChild(kopyalaBtn);
+        butonlar.appendChild(sorgulaBtn);
+        kodKutu.appendChild(kodMetin);
+        kodKutu.appendChild(butonlar);
+
+        this.uyari_kutusu.appendChild(ustMesaj);
+        this.uyari_kutusu.appendChild(kodKutu);
+    }
+
     uyariGoster(tur, mesaj_metni) {
         this.uyari_kutusu.className = `alert alert-${tur} mb-4`;
         this.uyari_kutusu.textContent = mesaj_metni;
     }
 
-    // Sağ alttaki Bootstrap Toast bildirimini verilen mesajla 4.5 saniyeliğine ekrana çıkarır
     toastGoster(mesaj_metni) {
-        // Gerekli HTML elementleri veya Bootstrap JS yüklenmemişse hata vermeden çık
-        if (!this.toast_kutusu || !this.toast_metin || typeof bootstrap === "undefined") {
-            return;
-        }
+        if (!this.toast_kutusu || !this.toast_metin || typeof bootstrap === "undefined") return;
         this.toast_metin.textContent = mesaj_metni;
         bootstrap.Toast.getOrCreateInstance(this.toast_kutusu, { delay: 4500 }).show();
     }
 
-    // Formdaki tüm yeşil/kırmızı sınıfları ve karakter sayacını temizler; uyariyi_gizle true ise üstteki alert kutusunu da saklar
     formGorunumunuSifirla(uyariyi_gizle = true) {
-        // Üzerinde is-valid veya is-invalid sınıfı kalmış bütün form elemanlarını topluyoruz
-        let tum_alanlar = this.form_elemani.querySelectorAll(".is-valid, .is-invalid");
-        tum_alanlar.forEach((alan) => {
-            alan.classList.remove("is-valid", "is-invalid");
-        });
-
-        // Mesaj boşaldığı için sayacı 0 / 500 olarak güncelliyoruz
+        const tum_alanlar = this.form_elemani.querySelectorAll(".is-valid, .is-invalid");
+        tum_alanlar.forEach((alan) => alan.classList.remove("is-valid", "is-invalid"));
         this.karakterSayaciniGuncelle();
-
-        // Eğer Temizle butonuna basılmışsa başarı/hata uyarı kutusunu da tekrar d-none ile gizliyoruz
         if (uyariyi_gizle && this.uyari_kutusu) {
             this.uyari_kutusu.className = "alert d-none mb-4";
             this.uyari_kutusu.textContent = "";
@@ -275,8 +494,172 @@ class IletisimFormYoneticisi {
     }
 }
 
-// HTML belgesi tamamen yüklendiğinde IletisimFormYoneticisi sınıfından bir nesne üretip başlatıyoruz
-document.addEventListener("DOMContentLoaded", function () {
-    let iletisim_yoneticisi = new IletisimFormYoneticisi();
+class IletisimTakipYoneticisi {
+
+    constructor() {
+        this.tabGonderBtn = document.getElementById("tab_mesaj_gonder");
+        this.tabSorgulaBtn = document.getElementById("tab_talep_sorgula");
+        this.gonderPanel = document.getElementById("iletisim_gonder_panel");
+        this.takipPanel = document.getElementById("iletisim_takip_panel");
+
+        this.sorguFormu = document.getElementById("talep_sorgula_formu");
+        this.kimlikInput = document.getElementById("takip_sorgu_kimlik");
+        this.sifreInput = document.getElementById("takip_sorgu_sifre");
+        this.gozBtn = document.getElementById("takip_sorgu_goz_btn");
+        this.uyariEl = document.getElementById("takip_sorgu_uyari");
+        this.sonucEl = document.getElementById("takip_sorgu_sonuc");
+        this.kullaniciTaleplerimEl = document.getElementById("kullanici_taleplerim_alani");
+
+        this.vurguluTakipKodu = "";
+    }
+
+    baslat() {
+        if (this.tabGonderBtn) {
+            this.tabGonderBtn.addEventListener("click", () => this.sekmeAc("gonder"));
+        }
+        if (this.tabSorgulaBtn) {
+            this.tabSorgulaBtn.addEventListener("click", () => this.sekmeAc("sorgula"));
+        }
+
+        if (this.gozBtn && this.sifreInput) {
+            this.gozBtn.addEventListener("click", () => {
+                const acik = this.sifreInput.type === "text";
+                this.sifreInput.type = acik ? "password" : "text";
+                this.gozBtn.querySelector("i").className = acik ? "bi bi-eye" : "bi bi-eye-slash";
+            });
+        }
+
+        if (this.sorguFormu) {
+            this.sorguFormu.addEventListener("submit", (olay) => {
+                olay.preventDefault();
+                this.sorgulaCalistir();
+            });
+        }
+
+        window.addEventListener("tbd:iletisimDegisti", () => {
+            this.kullaniciTalepleriniCiz();
+            if (this.sorguFormu && this.kimlikInput && this.kimlikInput.value.trim() && this.sifreInput && this.sifreInput.value) {
+                this.sorgulaCalistir();
+            }
+        });
+        document.addEventListener("tbd:oturumDegisti", () => this.kullaniciTalepleriniCiz());
+
+        this.kullaniciTalepleriniCiz();
+
+        const params = new URLSearchParams(window.location.search);
+        const takipParam = params.get("takip");
+        if (takipParam || window.location.hash === "#sorgula") {
+            this.sekmeAc("sorgula", takipParam || "");
+        }
+    }
+
+    sekmeAc(sekme, onDoldurTakipKodu = "") {
+        const sorgulaMi = sekme === "sorgula";
+
+        if (this.tabGonderBtn) {
+            this.tabGonderBtn.classList.toggle("Aktif", !sorgulaMi);
+            this.tabGonderBtn.setAttribute("aria-selected", String(!sorgulaMi));
+        }
+        if (this.tabSorgulaBtn) {
+            this.tabSorgulaBtn.classList.toggle("Aktif", sorgulaMi);
+            this.tabSorgulaBtn.setAttribute("aria-selected", String(sorgulaMi));
+        }
+        if (this.gonderPanel) this.gonderPanel.classList.toggle("d-none", sorgulaMi);
+        if (this.takipPanel) this.takipPanel.classList.toggle("d-none", !sorgulaMi);
+
+        if (onDoldurTakipKodu && this.kimlikInput) {
+            this.kimlikInput.value = onDoldurTakipKodu;
+            this.vurguluTakipKodu = onDoldurTakipKodu;
+        }
+
+        if (sorgulaMi) {
+            this.kullaniciTalepleriniCiz();
+        }
+    }
+
+    sorguUyariGoster(tur, metin) {
+        if (!this.uyariEl) return;
+        this.uyariEl.className = `alert alert-${tur} mb-4`;
+        this.uyariEl.textContent = metin;
+    }
+
+    sorguUyariGizle() {
+        if (!this.uyariEl) return;
+        this.uyariEl.className = "alert d-none mb-4";
+        this.uyariEl.textContent = "";
+    }
+
+    sorgulaCalistir() {
+        if (!window.VeriYoneticisi || !this.sonucEl) return;
+        this.sorguUyariGizle();
+        this.sonucEl.replaceChildren();
+
+        const kimlik = this.kimlikInput ? this.kimlikInput.value.trim() : "";
+        const sifre = this.sifreInput ? this.sifreInput.value : "";
+
+        const sonuc = window.VeriYoneticisi.iletisimMesajiSorgula(kimlik, sifre);
+        if (!sonuc.basarili) {
+            this.sorguUyariGoster("danger", sonuc.mesaj || "Talep bulunamadı.");
+            return;
+        }
+
+        this.sorguUyariGoster("success", `${sonuc.veriler.length} adet eşleşen talep bulundu.`);
+        sonuc.veriler.forEach((kayit) => {
+            this.sonucEl.appendChild(talepKartiOlustur(kayit, this.vurguluTakipKodu));
+        });
+    }
+
+    kullaniciTalepleriniCiz() {
+        if (!this.kullaniciTaleplerimEl || !window.VeriYoneticisi) return;
+        const aktif = window.VeriYoneticisi.aktifKullaniciyiGetir();
+        if (!aktif || !aktif.id) {
+            this.kullaniciTaleplerimEl.classList.add("d-none");
+            this.kullaniciTaleplerimEl.replaceChildren();
+            return;
+        }
+
+        const talepler = window.VeriYoneticisi.kullanicininIletisimMesajlariniGetir(aktif.id);
+        this.kullaniciTaleplerimEl.classList.remove("d-none");
+        this.kullaniciTaleplerimEl.replaceChildren();
+
+        const baslik = document.createElement("div");
+        baslik.className = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3";
+
+        const h3 = document.createElement("h3");
+        h3.className = "h6 fw-bold mb-0";
+        h3.innerHTML = '<i class="bi bi-person-lines-fill me-2"></i>Hesabımla Gönderdiğim Talepler';
+
+        const sayac = document.createElement("span");
+        sayac.className = "badge rounded-pill IletisimRozet";
+        sayac.textContent = `${talepler.length} Talep`;
+
+        baslik.appendChild(h3);
+        baslik.appendChild(sayac);
+        this.kullaniciTaleplerimEl.appendChild(baslik);
+
+        if (talepler.length === 0) {
+            const bos = document.createElement("p");
+            bos.className = "small opacity-75 mb-0";
+            bos.textContent = "Oturum açıkken gönderdiğiniz bir iletişim talebi bulunmuyor.";
+            this.kullaniciTaleplerimEl.appendChild(bos);
+            return;
+        }
+
+        const liste = document.createElement("div");
+        liste.className = "d-flex flex-column gap-3";
+        talepler.forEach((t) => {
+            liste.appendChild(talepKartiOlustur(t, this.vurguluTakipKodu));
+        });
+        this.kullaniciTaleplerimEl.appendChild(liste);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+    if (window.VeriYoneticisi) {
+        await window.VeriYoneticisi.hazirla();
+    }
+    const takip_yoneticisi = new IletisimTakipYoneticisi();
+    const iletisim_yoneticisi = new IletisimFormYoneticisi(takip_yoneticisi);
     iletisim_yoneticisi.baslat();
+    takip_yoneticisi.baslat();
 });
