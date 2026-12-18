@@ -696,6 +696,47 @@
             return kayit.rol === "admin" || Boolean(haber.yazar && haber.yazar.id === kayit.id);
         }
 
+        _icerikBlokMetniniTopla(bloklar) {
+            if (!Array.isArray(bloklar)) return "";
+            const parcalar = [];
+            bloklar.forEach((b) => {
+                if (!b || typeof b !== "object") return;
+                if (b.metin) parcalar.push(b.metin);
+                if (b.baslik) parcalar.push(b.baslik);
+                if (b.kaynak) parcalar.push(b.kaynak);
+                if (b.icerik) parcalar.push(b.icerik);
+                if (b.etiket) parcalar.push(b.etiket);
+                if (b.gorsel && typeof b.gorsel === "object") {
+                    if (b.gorsel.alt) parcalar.push(b.gorsel.alt);
+                    if (b.gorsel.aciklama) parcalar.push(b.gorsel.aciklama);
+                }
+                if (Array.isArray(b.basliklar)) parcalar.push(...b.basliklar);
+                if (Array.isArray(b.satirlar)) {
+                    b.satirlar.forEach((s) => {
+                        if (Array.isArray(s)) parcalar.push(...s);
+                    });
+                }
+                if (Array.isArray(b.ogeler)) {
+                    b.ogeler.forEach((o) => {
+                        if (typeof o === "string") {
+                            parcalar.push(o);
+                        } else if (o && typeof o === "object") {
+                            if (o.metin) parcalar.push(o.metin);
+                            if (o.alt) parcalar.push(o.alt);
+                            if (o.aciklama) parcalar.push(o.aciklama);
+                            if (Array.isArray(o.altBloklar) && o.altBloklar.length > 0) {
+                                parcalar.push(this._icerikBlokMetniniTopla(o.altBloklar));
+                            }
+                        }
+                    });
+                }
+                if (Array.isArray(b.altBloklar) && b.altBloklar.length > 0) {
+                    parcalar.push(this._icerikBlokMetniniTopla(b.altBloklar));
+                }
+            });
+            return parcalar.filter(Boolean).join(" ");
+        }
+
         // Haberleri çoklu kategori (kategoriIdler/kategoriAdlari), etiket ve arama metnine göre filtreler
         haberleriFiltrele(filtre = {}) {
             const { kategoriId = "tumu", arama = "", etiket = "", sadeceYayinda = true } = filtre;
@@ -723,9 +764,7 @@
             const sorgu = turkceKucult(arama).trim();
             if (sorgu) {
                 liste = liste.filter((h) => {
-                    const blokMetinleri = Array.isArray(h.icerikBloklari)
-                        ? h.icerikBloklari.map((b) => [b.metin, b.baslik, ...(b.ogeler || [])].join(" ")).join(" ")
-                        : "";
+                    const blokMetinleri = this._icerikBlokMetniniTopla(h.icerikBloklari);
                     const aranacakMetin = turkceKucult([
                         h.baslik,
                         h.ozet,
@@ -924,10 +963,10 @@
             return { basarili: true };
         }
 
-        // İlk kez onay bekleyenleri ve yayındayken düzenleme onayı bekleyen haberleri döndürür
+        // İlk kez onay bekleyenleri ve yayındayken/gizliyken düzenleme onayı bekleyen haberleri döndürür
         onayBekleyenHaberleriGetir() {
             return this.tumHaberleriGetir(false).filter((h) =>
-                h && (h.durum === "onay_bekliyor" || h.duzenlemeOnayBekliyor === true)
+                h && (h.durum === "onay_bekliyor" || Boolean(h.duzenlemeOnayBekliyor && h.bekleyenDuzenleme))
             );
         }
 
@@ -948,8 +987,10 @@
             const duzenlemeOnayiMi = Boolean(mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme);
 
             let guncelHaber;
+            let oncekiYayindaMi = false;
             if (duzenlemeOnayiMi) {
-                // Yayındaki/kayıtlı haber için bekleyen düzenleme varsa değişiklikleri uygulayıp görünürlüğü gizli başlat
+                oncekiYayindaMi = (mevcut.durum || "yayinda") === "yayinda" && mevcut.gorunurMu !== false;
+                // Yayındaki haberin düzenlemesi onaylandığında yayında kalır; gizli haberdeki düzenleme gizli kalır
                 const bekleyen = { ...mevcut.bekleyenDuzenleme };
                 delete bekleyen.gonderimTarihi;
                 const normKat = this._kategorileriNormalizeEt(bekleyen, { id: mevcut.kategoriId, ad: mevcut.kategoriAdi });
@@ -962,10 +1003,11 @@
                     kategoriAdi: normKat.kategoriAdi,
                     kategoriIdler: normKat.kategoriIdler,
                     kategoriAdlari: normKat.kategoriAdlari,
-                    durum: "gizli",
-                    gorunurMu: false,
+                    durum: oncekiYayindaMi ? "yayinda" : "gizli",
+                    gorunurMu: oncekiYayindaMi,
                     onaylandiMi: true,
                     duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: null,
                     bekleyenDuzenleme: null,
                     goreceliTarih: "Güncellendi",
                     revizeMesaji: "",
@@ -983,6 +1025,7 @@
                     gorunurMu: false,
                     onaylandiMi: true,
                     duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: null,
                     bekleyenDuzenleme: null,
                     yayinTarihi: mevcut.yayinTarihi || isoTarih(simdi),
                     yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin(simdi),
@@ -1002,16 +1045,18 @@
                 };
             }
 
-            // Onaylanan haber gizli başladığı için okuyucular yerine yalnızca haberi yazan üyeye onay bildirimi gönderilir
+            // Onaylanan haber yayında kaldıysa veya gizli başlatıldıysa yazara uygun bildirimi gönder
             if (guncelHaber.yazar && guncelHaber.yazar.id) {
                 const onayMesaji = duzenlemeOnayiMi
-                    ? "Haber düzenlemeniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır."
+                    ? (oncekiYayindaMi
+                        ? "Haber düzenlemeniz admin tarafından onaylandı ve yayındaki sürüm güncellendi."
+                        : "Haber düzenlemeniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.")
                     : "Haberiniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.";
                 this.bildirimOlustur({
                     kullaniciId: guncelHaber.yazar.id,
-                    tur: "haber_onaylandi",
-                    tip: "haber_onaylandi",
-                    baslik: `"${guncelHaber.baslik}" onaylandı`,
+                    tur: oncekiYayindaMi ? "haber_yayinlandi" : "haber_onaylandi",
+                    tip: oncekiYayindaMi ? "haber_yayinlandi" : "haber_onaylandi",
+                    baslik: oncekiYayindaMi ? `"${guncelHaber.baslik}" düzenlemesi yayınlandı` : `"${guncelHaber.baslik}" onaylandı`,
                     mesaj: onayMesaji,
                     ozet: onayMesaji,
                     kategoriAdi: guncelHaber.kategoriAdi || "Haber",
@@ -1031,8 +1076,11 @@
                 ? {
                     basarili: true,
                     duzenlemeOnayiMi: true,
+                    yayindaKaldiMi: oncekiYayindaMi,
                     veri: guncelHaber,
-                    mesaj: "Haber düzenlemesi onaylandı ve gizli olarak kaydedildi."
+                    mesaj: oncekiYayindaMi
+                        ? "Haber düzenlemesi onaylandı ve yayındaki sürüm güncellendi."
+                        : "Haber düzenlemesi onaylandı ve gizli olarak kaydedildi."
                 }
                 : {
                     basarili: true,
@@ -1059,7 +1107,7 @@
             const acik = Boolean(gorunurMu);
             const ilkYayinMi = acik && !mevcut.bildirimGonderildiMi;
 
-            liste[indeks] = {
+            const guncelKayit = {
                 ...mevcut,
                 durum: acik ? "yayinda" : "gizli",
                 gorunurMu: acik,
@@ -1070,6 +1118,11 @@
                 yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin(simdi),
                 goreceliTarih: ilkYayinMi ? "Az önce" : (mevcut.goreceliTarih || "Az önce")
             };
+            if (!mevcut.bekleyenDuzenleme) {
+                guncelKayit.duzenlemeOnayBekliyor = false;
+                guncelKayit.duzenlemeDurumu = null;
+            }
+            liste[indeks] = guncelKayit;
 
             if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle haber görünürlüğü güncellenemedi." };
@@ -1142,15 +1195,67 @@
             }
 
             const mevcut = liste[indeks];
-            liste[indeks] = {
-                ...mevcut,
-                durum: "revize",
-                gorunurMu: false,
-                revizeMesaji: temizMesaj,
-                revizeTarihi: new Date().toISOString(),
-                duzenlemeOnayBekliyor: false,
-                bekleyenDuzenleme: null
-            };
+            const yayindaMi = (mevcut.durum || "yayinda") === "yayinda" && mevcut.gorunurMu !== false;
+
+            if (yayindaMi) {
+                // Yayındaki haber için revize istendiğinde yayındaki sürüm ve görünürlüğü korunur; revize bekleyenDuzenleme üzerinde tutulur
+                const yedekTaslak = (mevcut.bekleyenDuzenleme && typeof mevcut.bekleyenDuzenleme === "object")
+                    ? mevcut.bekleyenDuzenleme
+                    : {
+                        baslik: mevcut.baslik,
+                        ozet: mevcut.ozet,
+                        okumaSuresi: mevcut.okumaSuresi,
+                        kategoriId: mevcut.kategoriId,
+                        kategoriAdi: mevcut.kategoriAdi,
+                        kategoriIdler: mevcut.kategoriIdler,
+                        kategoriAdlari: mevcut.kategoriAdlari,
+                        etiketler: mevcut.etiketler,
+                        kapakGorsel: mevcut.kapakGorsel,
+                        icerikBloklari: mevcut.icerikBloklari
+                    };
+
+                liste[indeks] = {
+                    ...mevcut,
+                    durum: "yayinda",
+                    gorunurMu: true,
+                    revizeMesaji: temizMesaj,
+                    revizeTarihi: new Date().toISOString(),
+                    duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: "revize",
+                    bekleyenDuzenleme: yedekTaslak
+                };
+            } else {
+                let birlesikKayit = { ...mevcut };
+                if (mevcut.bekleyenDuzenleme && typeof mevcut.bekleyenDuzenleme === "object") {
+                    const bekleyen = { ...mevcut.bekleyenDuzenleme };
+                    delete bekleyen.gonderimTarihi;
+                    const normKat = this._kategorileriNormalizeEt(bekleyen, { id: mevcut.kategoriId, ad: mevcut.kategoriAdi });
+                    birlesikKayit = {
+                        ...mevcut,
+                        ...bekleyen,
+                        id: mevcut.id,
+                        kategoriId: normKat.kategoriId,
+                        kategoriAdi: normKat.kategoriAdi,
+                        kategoriIdler: normKat.kategoriIdler,
+                        kategoriAdlari: normKat.kategoriAdlari,
+                        yerlesim: {
+                            ...mevcut.yerlesim,
+                            ...(bekleyen.yerlesim || {})
+                        }
+                    };
+                }
+
+                liste[indeks] = {
+                    ...birlesikKayit,
+                    durum: "revize",
+                    gorunurMu: false,
+                    revizeMesaji: temizMesaj,
+                    revizeTarihi: new Date().toISOString(),
+                    duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: null,
+                    bekleyenDuzenleme: null
+                };
+            }
 
             if (!this._yaz(DEPO_ANAHTARLARI.haberler, liste)) {
                 return { basarili: false, mesaj: "Depolama hatası nedeniyle revize kaydedilemedi." };
@@ -1240,12 +1345,12 @@
                 }
             };
 
-            // Bekleyen düzenleme varsa yalnızca düzenleme talebini temizle ve yayındaki haberi koru
+            // Bekleyen düzenleme varsa yayındaki/mevcut sürümü koruyup düzenlemeyi iptal durumuyla sakla
             if (mevcut.duzenlemeOnayBekliyor) {
                 liste[indeks] = {
                     ...mevcut,
                     duzenlemeOnayBekliyor: false,
-                    bekleyenDuzenleme: null,
+                    duzenlemeDurumu: "reddedildi",
                     revizeMesaji: temizRevize,
                     revizeTarihi: new Date().toISOString()
                 };
@@ -2451,12 +2556,19 @@
 
         // ==================== İLETİŞİM & BÜLTEN İŞLEMLERİ ====================
 
+        _iletisimZamanDamgasi(tarihObj = new Date()) {
+            const t = tarihObj instanceof Date ? tarihObj : new Date();
+            const saat = String(t.getHours()).padStart(2, "0");
+            const dakika = String(t.getMinutes()).padStart(2, "0");
+            return `${bugununTarihiMetin(t)} ${saat}:${dakika}`;
+        }
+
         _iletisimKaydiniNormalizeEt(kayit) {
             if (!kayit || typeof kayit !== "object") return null;
             const takipEdilebilir = kayit.takipEdilebilir !== undefined
                 ? Boolean(kayit.takipEdilebilir)
                 : Boolean(kayit.takipKodu || kayit.takipSifresi);
-            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi", "arsivlendi", "spam"];
             const durum = gecerliDurumlar.includes(kayit.durum) ? kayit.durum : "beklemede";
             return {
                 id: String(kayit.id || ("mesaj-" + Date.now())),
@@ -2474,7 +2586,8 @@
                 takipSifresi: takipEdilebilir ? String(kayit.takipSifresi || "") : "",
                 durum,
                 okundu: Boolean(kayit.okundu),
-                yanitlar: Array.isArray(kayit.yanitlar) ? kayit.yanitlar : []
+                yanitlar: Array.isArray(kayit.yanitlar) ? kayit.yanitlar : [],
+                islemGecmisi: Array.isArray(kayit.islemGecmisi) ? kayit.islemGecmisi : []
             };
         }
 
@@ -2497,10 +2610,12 @@
             const takipEdilebilir = mesajVerisi && mesajVerisi.takipEdilebilir !== false;
             const simdi = new Date();
             const bugunMetin = bugununTarihiMetin(simdi);
+            const zamanDamgasi = this._iletisimZamanDamgasi(simdi);
+            const adSoyad = String(mesajVerisi.adSoyad || "").trim();
 
             const kayit = {
                 id: "mesaj-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-                adSoyad: String(mesajVerisi.adSoyad || "").trim(),
+                adSoyad,
                 eposta: String(mesajVerisi.eposta || "").trim(),
                 konu: String(mesajVerisi.konu || "diger").trim(),
                 oncelik: String(mesajVerisi.oncelik || "normal"),
@@ -2514,7 +2629,15 @@
                 takipSifresi: takipEdilebilir ? String(mesajVerisi.takipSifresi || "") : "",
                 durum: "beklemede",
                 okundu: false,
-                yanitlar: []
+                yanitlar: [],
+                islemGecmisi: [
+                    {
+                        tarih: zamanDamgasi,
+                        islem: "Talep oluşturuldu",
+                        yapan: adSoyad || "Kullanıcı",
+                        durum: "beklemede"
+                    }
+                ]
             };
             liste.unshift(kayit);
             this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
@@ -2577,16 +2700,44 @@
             }
 
             const mevcut = liste[indeks];
-            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const aktifAdmin = this.aktifKullaniciyiGetir();
+            const adminAd = (aktifAdmin && aktifAdmin.adSoyad) || "Site Yönetimi";
+            const adminId = (aktifAdmin && aktifAdmin.id) || "admin";
+            const simdi = new Date();
+            const zamanDamgasi = this._iletisimZamanDamgasi(simdi);
+
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi", "arsivlendi", "spam"];
             const yeniDurum = (guncelVeri && gecerliDurumlar.includes(guncelVeri.durum))
                 ? guncelVeri.durum
                 : mevcut.durum;
+            const yeniOkundu = guncelVeri && guncelVeri.okundu !== undefined ? Boolean(guncelVeri.okundu) : mevcut.okundu;
+
+            const gecmis = [...(Array.isArray(mevcut.islemGecmisi) ? mevcut.islemGecmisi : [])];
+            if (yeniDurum !== mevcut.durum) {
+                gecmis.push({
+                    tarih: zamanDamgasi,
+                    islem: "Durum değiştirildi",
+                    yapan: adminAd,
+                    adminId,
+                    oncekiDurum: mevcut.durum,
+                    durum: yeniDurum
+                });
+            } else if (!mevcut.okundu && yeniOkundu) {
+                gecmis.push({
+                    tarih: zamanDamgasi,
+                    islem: "Talep görüntülendi (okundu)",
+                    yapan: adminAd,
+                    adminId,
+                    durum: yeniDurum
+                });
+            }
 
             liste[indeks] = {
                 ...mevcut,
                 durum: yeniDurum,
-                okundu: guncelVeri && guncelVeri.okundu !== undefined ? Boolean(guncelVeri.okundu) : mevcut.okundu,
-                guncellemeTarihi: bugununTarihiMetin(new Date())
+                okundu: yeniOkundu,
+                guncellemeTarihi: bugununTarihiMetin(simdi),
+                islemGecmisi: gecmis
             };
 
             this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
@@ -2612,26 +2763,51 @@
             }
 
             const mevcut = liste[indeks];
+            const kapaliDurumlar = ["kapatildi", "arsivlendi", "spam"];
+            if (kapaliDurumlar.includes(mevcut.durum)) {
+                return {
+                    basarili: false,
+                    mesaj: "Kapatılmış, arşivlenmiş veya spam olarak işaretlenmiş taleplere yanıt verilemez. Yanıt vermek için önce talebin durumunu yeniden açmalısınız."
+                };
+            }
+
             const aktifAdmin = this.aktifKullaniciyiGetir();
-            const bugunMetin = bugununTarihiMetin(new Date());
-            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi"];
+            const adminAd = aktifAdmin ? aktifAdmin.adSoyad : "Site Yönetimi";
+            const adminId = aktifAdmin ? aktifAdmin.id : "admin";
+            const simdi = new Date();
+            const bugunMetin = bugununTarihiMetin(simdi);
+            const zamanDamgasi = this._iletisimZamanDamgasi(simdi);
+            const gecerliDurumlar = ["beklemede", "inceleniyor", "yanitlandi", "kapatildi", "arsivlendi", "spam"];
             const hedefDurum = gecerliDurumlar.includes(yeniDurum) ? yeniDurum : "yanitlandi";
 
             const yeniYanit = {
                 id: "yanit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-                adminId: aktifAdmin ? aktifAdmin.id : "admin",
-                adminAd: aktifAdmin ? aktifAdmin.adSoyad : "Site Yönetimi",
+                gonderenTipi: "admin",
+                adminId,
+                adminAd,
                 metin: temizYanit,
                 tarih: bugunMetin
             };
 
             const guncelYanitlar = [...(Array.isArray(mevcut.yanitlar) ? mevcut.yanitlar : []), yeniYanit];
+            const gecmis = [
+                ...(Array.isArray(mevcut.islemGecmisi) ? mevcut.islemGecmisi : []),
+                {
+                    tarih: zamanDamgasi,
+                    islem: "Yanıt gönderildi",
+                    yapan: adminAd,
+                    adminId,
+                    oncekiDurum: mevcut.durum,
+                    durum: hedefDurum
+                }
+            ];
             liste[indeks] = {
                 ...mevcut,
                 durum: hedefDurum,
                 okundu: true,
                 guncellemeTarihi: bugunMetin,
-                yanitlar: guncelYanitlar
+                yanitlar: guncelYanitlar,
+                islemGecmisi: gecmis
             };
 
             this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
@@ -2651,7 +2827,7 @@
                     kategoriAdi: "Destek Yanıtı",
                     haberId: null,
                     gorsel: null,
-                    yazar: { ad: aktifAdmin ? aktifAdmin.adSoyad : "Site Yönetimi", basHarf: "SY" },
+                    yazar: { ad: adminAd, basHarf: "SY" },
                     hedefUrl
                 });
             }
@@ -2662,20 +2838,114 @@
             return { basarili: true, veri: liste[indeks] };
         }
 
-        iletisimMesajiSil(id) {
-            if (!this.aktifKullaniciAdminMi()) {
-                return { basarili: false, mesaj: "Bu işlem için admin yetkisi gerekir." };
+        iletisimMesajiKullaniciYanitla(id, yanitMetni, dogrulama = {}) {
+            const temizYanit = String(yanitMetni || "").trim();
+            if (temizYanit.length < 3) {
+                return { basarili: false, mesaj: "Lütfen en az 3 karakterlik bir cevap yazın." };
             }
-            const mevcutListe = this.iletisimMesajlariniGetir();
-            const yeniListe = mevcutListe.filter((m) => m.id !== id);
-            if (yeniListe.length === mevcutListe.length) {
-                return { basarili: false, mesaj: "Silinecek iletişim talebi bulunamadı." };
+            if (temizYanit.length > 500) {
+                return { basarili: false, mesaj: "Cevabınız en fazla 500 karakter olabilir." };
             }
-            this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, yeniListe);
+
+            const liste = this.iletisimMesajlariniGetir();
+            const indeks = liste.findIndex((m) => m.id === id);
+            if (indeks === -1) {
+                return { basarili: false, mesaj: "İletişim talebi bulunamadı." };
+            }
+
+            const mevcut = liste[indeks];
+            const kapaliDurumlar = ["kapatildi", "arsivlendi", "spam"];
+            if (kapaliDurumlar.includes(mevcut.durum)) {
+                return { basarili: false, mesaj: "Bu talep kapatıldığı için yeni cevap gönderilemez." };
+            }
+
+            if (!Array.isArray(mevcut.yanitlar) || mevcut.yanitlar.length === 0) {
+                return { basarili: false, mesaj: "Önce yönetim yanıtı geldikten sonra cevap yazabilirsiniz." };
+            }
+
+            const aktif = this.aktifKullaniciyiGetir();
+            const sahipUyeMi = Boolean(aktif && aktif.id && mevcut.kullaniciId && aktif.id === mevcut.kullaniciId);
+            const takipSifresiDogruMu = Boolean(
+                mevcut.takipEdilebilir &&
+                dogrulama &&
+                typeof dogrulama.takipSifresi === "string" &&
+                dogrulama.takipSifresi === mevcut.takipSifresi
+            );
+
+            if (!sahipUyeMi && !takipSifresiDogruMu) {
+                return { basarili: false, mesaj: "Bu talebe cevap yazmak için yetkiniz bulunmuyor." };
+            }
+
+            const simdi = new Date();
+            const bugunMetin = bugununTarihiMetin(simdi);
+            const zamanDamgasi = this._iletisimZamanDamgasi(simdi);
+            const gonderenAd = (aktif && aktif.adSoyad) || mevcut.adSoyad || "Kullanıcı";
+
+            const yeniYanit = {
+                id: "yanit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                gonderenTipi: "kullanici",
+                yazarId: (aktif && aktif.id) || mevcut.kullaniciId || null,
+                adminId: null,
+                adminAd: gonderenAd,
+                metin: temizYanit,
+                tarih: bugunMetin
+            };
+
+            const guncelYanitlar = [...mevcut.yanitlar, yeniYanit];
+            const gecmis = [
+                ...(Array.isArray(mevcut.islemGecmisi) ? mevcut.islemGecmisi : []),
+                {
+                    tarih: zamanDamgasi,
+                    islem: "Kullanıcı yanıt gönderdi",
+                    yapan: gonderenAd,
+                    oncekiDurum: mevcut.durum,
+                    durum: "beklemede"
+                }
+            ];
+
+            liste[indeks] = {
+                ...mevcut,
+                durum: "beklemede",
+                okundu: false,
+                guncellemeTarihi: bugunMetin,
+                yanitlar: guncelYanitlar,
+                islemGecmisi: gecmis
+            };
+
+            this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, liste);
+
+            // Adminlere yeni kullanıcı cevabı bildirimi gönder
+            const kodEk = mevcut.takipKodu ? ` (${mevcut.takipKodu})` : "";
+            const basHarf = basHarfUret(gonderenAd);
+            this.kullanicilariGetir()
+                .filter((k) => k && k.rol === "admin" && k.engelliMi !== true && (!aktif || k.id !== aktif.id))
+                .forEach((admin) => {
+                    this.bildirimOlustur({
+                        kullaniciId: admin.id,
+                        tur: "iletisim_kullanici_yanit",
+                        tip: "iletisim_kullanici_yanit",
+                        baslik: `İletişim talebine kullanıcı cevabı geldi${kodEk}`,
+                        ozet: temizYanit.length > 140 ? `${temizYanit.slice(0, 140)}…` : temizYanit,
+                        mesaj: temizYanit,
+                        kategoriAdi: "İletişim Takibi",
+                        haberId: null,
+                        gorsel: null,
+                        yazar: { ad: gonderenAd, basHarf },
+                        hedefUrl: "admin/iletisim.html"
+                    });
+                });
+
             global.dispatchEvent(new CustomEvent("tbd:iletisimDegisti", {
-                detail: { id, islem: "sil" }
+                detail: { id, islem: "kullaniciYanitla" }
             }));
-            return { basarili: true, mesaj: "İletişim talebi silindi." };
+            return { basarili: true, veri: liste[indeks] };
+        }
+
+        iletisimMesajiSil() {
+            return {
+                basarili: false,
+                mesaj: "Denetim ve hesap verebilirlik gereği iletişim talepleri kalıcı olarak silinemez. Bunun yerine 'Arşivlendi', 'Kapatıldı' veya 'Spam / Geçersiz' durumuna alabilirsiniz."
+            };
         }
 
         bultenAboneEkle(eposta) {

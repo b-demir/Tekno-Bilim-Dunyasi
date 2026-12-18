@@ -24,10 +24,13 @@ const DURUM_ETIKETLERI = {
     beklemede: { metin: "Beklemede", sinif: "text-bg-warning text-dark" },
     inceleniyor: { metin: "İnceleniyor", sinif: "text-bg-info text-dark" },
     yanitlandi: { metin: "Yanıtlandı", sinif: "text-bg-success" },
-    kapatildi: { metin: "Kapatıldı", sinif: "text-bg-secondary" }
+    kapatildi: { metin: "Kapatıldı", sinif: "text-bg-secondary" },
+    arsivlendi: { metin: "Arşivlendi", sinif: "text-bg-dark" },
+    spam: { metin: "Spam / Geçersiz", sinif: "text-bg-danger" }
 };
+const KAPALI_DURUMLAR = new Set(["kapatildi", "arsivlendi", "spam"]);
 
-function talepKartiOlustur(kayit, vurguluKod = "") {
+function talepKartiOlustur(kayit, vurguluKod = "", secenekler = {}) {
     const kart = document.createElement("article");
     const kodVurguluMu = Boolean(vurguluKod && kayit.takipKodu && kayit.takipKodu.toUpperCase() === vurguluKod.toUpperCase());
     kart.className = `IletisimTakipKutu p-3 p-md-4${kodVurguluMu ? " Vurgulu" : ""}`;
@@ -109,17 +112,25 @@ function talepKartiOlustur(kayit, vurguluKod = "") {
         yanitListe.className = "d-flex flex-column gap-2";
 
         yanitlar.forEach((y) => {
+            const kullaniciMi = y.gonderenTipi === "kullanici";
             const kutu = document.createElement("div");
-            kutu.className = "IletisimYanitKutu p-3 small";
+            kutu.className = `IletisimYanitKutu p-3 small${kullaniciMi ? " border-start border-3 border-primary" : ""}`;
 
             const yUst = document.createElement("div");
             yUst.className = "d-flex justify-content-between align-items-center gap-2 mb-1";
+            const ySol = document.createElement("div");
+            ySol.className = "d-flex align-items-center gap-2";
             const yAd = document.createElement("strong");
-            yAd.textContent = y.adminAd || "Site Yönetimi";
+            yAd.textContent = kullaniciMi ? (y.adminAd || "Siz") : (y.adminAd || "Site Yönetimi");
+            const yRol = document.createElement("span");
+            yRol.className = kullaniciMi ? "badge text-bg-primary" : "badge text-bg-success";
+            yRol.textContent = kullaniciMi ? "Sizin Yanıtınız" : "Site Yönetimi";
+            ySol.append(yAd, yRol);
+
             const yTarih = document.createElement("span");
             yTarih.className = "opacity-75";
             yTarih.textContent = y.tarih || "";
-            yUst.appendChild(yAd);
+            yUst.appendChild(ySol);
             yUst.appendChild(yTarih);
 
             const yMetin = document.createElement("div");
@@ -132,6 +143,67 @@ function talepKartiOlustur(kayit, vurguluKod = "") {
         });
 
         yanitBaslik.appendChild(yanitListe);
+    }
+
+    const kapaliMi = KAPALI_DURUMLAR.has(kayit.durum);
+    if (kapaliMi) {
+        const kapaliNot = document.createElement("div");
+        kapaliNot.className = "alert alert-secondary py-2 px-3 small mt-3 mb-0";
+        kapaliNot.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Bu talep kapatıldığı için yeni cevap gönderilemez.';
+        yanitBaslik.appendChild(kapaliNot);
+    } else if (yanitlar.length > 0 && secenekler.yanitVerilebilir !== false) {
+        const cevapForm = document.createElement("form");
+        cevapForm.className = "mt-3 pt-3 border-top d-flex flex-column gap-2";
+        cevapForm.style.borderColor = "var(--kenarlik)";
+
+        const cevapLbl = document.createElement("label");
+        cevapLbl.className = "small fw-bold";
+        cevapLbl.textContent = "Gelen Yanıta Cevap Yaz";
+
+        const cevapTa = document.createElement("textarea");
+        cevapTa.rows = 3;
+        cevapTa.maxLength = MAX_MESAJ_UZUNLUGU;
+        cevapTa.className = "form-control form-control-sm IletisimInput";
+        cevapTa.placeholder = "Yönetim yanıtına eklemek istediğiniz bilgi veya cevabı yazın (en az 3 karakter)...";
+
+        const cevapUyari = document.createElement("div");
+        cevapUyari.className = "alert d-none py-2 px-3 small mb-0";
+
+        const altSatir = document.createElement("div");
+        altSatir.className = "d-flex justify-content-between align-items-center gap-2";
+        const sayacBilgi = document.createElement("span");
+        sayacBilgi.className = "small opacity-75";
+        sayacBilgi.textContent = `0 / ${MAX_MESAJ_UZUNLUGU}`;
+        cevapTa.addEventListener("input", () => {
+            sayacBilgi.textContent = `${cevapTa.value.length} / ${MAX_MESAJ_UZUNLUGU}`;
+        });
+
+        const gonderBtn = document.createElement("button");
+        gonderBtn.type = "submit";
+        gonderBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold IletisimGonderBtn";
+        gonderBtn.innerHTML = '<i class="bi bi-reply-fill me-1"></i>Yanıt Gönder';
+
+        altSatir.append(sayacBilgi, gonderBtn);
+        cevapForm.append(cevapLbl, cevapTa, cevapUyari, altSatir);
+
+        cevapForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!window.VeriYoneticisi || typeof window.VeriYoneticisi.iletisimMesajiKullaniciYanitla !== "function") return;
+            const sonuc = window.VeriYoneticisi.iletisimMesajiKullaniciYanitla(
+                kayit.id,
+                cevapTa.value,
+                { takipSifresi: secenekler.takipSifresi || "" }
+            );
+            if (!sonuc || !sonuc.basarili) {
+                cevapUyari.className = "alert alert-danger py-2 px-3 small mb-0";
+                cevapUyari.textContent = (sonuc && sonuc.mesaj) || "Yanıtınız gönderilemedi.";
+                return;
+            }
+            cevapTa.value = "";
+            cevapUyari.className = "alert d-none py-2 px-3 small mb-0";
+        });
+
+        yanitBaslik.appendChild(cevapForm);
     }
 
     kart.appendChild(yanitBaslik);
@@ -542,6 +614,14 @@ class IletisimTakipYoneticisi {
                 this.sorgulaCalistir();
             }
         });
+        window.addEventListener("storage", (olay) => {
+            if (!olay || !olay.key || olay.key === "tbd_iletisim_mesajlari") {
+                this.kullaniciTalepleriniCiz();
+                if (this.sorguFormu && this.kimlikInput && this.kimlikInput.value.trim() && this.sifreInput && this.sifreInput.value) {
+                    this.sorgulaCalistir();
+                }
+            }
+        });
         document.addEventListener("tbd:oturumDegisti", () => this.kullaniciTalepleriniCiz());
 
         this.kullaniciTalepleriniCiz();
@@ -605,7 +685,10 @@ class IletisimTakipYoneticisi {
 
         this.sorguUyariGoster("success", `${sonuc.veriler.length} adet eşleşen talep bulundu.`);
         sonuc.veriler.forEach((kayit) => {
-            this.sonucEl.appendChild(talepKartiOlustur(kayit, this.vurguluTakipKodu));
+            this.sonucEl.appendChild(talepKartiOlustur(kayit, this.vurguluTakipKodu, {
+                takipSifresi: sifre,
+                yanitVerilebilir: true
+            }));
         });
     }
 
@@ -648,7 +731,7 @@ class IletisimTakipYoneticisi {
         const liste = document.createElement("div");
         liste.className = "d-flex flex-column gap-3";
         talepler.forEach((t) => {
-            liste.appendChild(talepKartiOlustur(t, this.vurguluTakipKodu));
+            liste.appendChild(talepKartiOlustur(t, this.vurguluTakipKodu, { yanitVerilebilir: true }));
         });
         this.kullaniciTaleplerimEl.appendChild(liste);
     }

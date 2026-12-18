@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const sonucBolumuEl = document.getElementById("arama_sonuc_bolumu");
 
     const kategoriler = window.VeriYoneticisi.kategorileriGetir();
-    const tumHaberler = window.VeriYoneticisi.tumHaberleriGetir(true);
+    let tumHaberler = window.VeriYoneticisi.tumHaberleriGetir(true);
 
     // Arama Durumu
     const durum = {
@@ -85,7 +85,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (Array.isArray(b.ogeler)) {
                 b.ogeler.forEach((o) => {
                     if (typeof o === "string") parcalar.push(o);
-                    else if (o && typeof o === "object") parcalar.push(o.alt, o.aciklama);
+                    else if (o && typeof o === "object") {
+                        parcalar.push(o.metin, o.alt, o.aciklama);
+                        if (Array.isArray(o.altBloklar) && o.altBloklar.length > 0) {
+                            parcalar.push(icerikBlokMetniniCoz(o.altBloklar));
+                        }
+                    }
                 });
             }
             if (Array.isArray(b.basliklar)) parcalar.push(...b.basliklar);
@@ -94,13 +99,26 @@ document.addEventListener("DOMContentLoaded", async function () {
                     if (Array.isArray(s)) parcalar.push(...s);
                 });
             }
+            if (Array.isArray(b.altBloklar) && b.altBloklar.length > 0) {
+                parcalar.push(icerikBlokMetniniCoz(b.altBloklar));
+            }
             return parcalar.filter(Boolean).join(" ");
         }).join(" ");
     }
 
+    function kodVeyaBilgiBlokListedeVarMi(bloklar) {
+        if (!Array.isArray(bloklar)) return false;
+        return bloklar.some((b) => {
+            if (!b || typeof b !== "object") return false;
+            if (b.tip === "kod" || b.tip === "bilgi_kutusu") return true;
+            if (Array.isArray(b.altBloklar) && kodVeyaBilgiBlokListedeVarMi(b.altBloklar)) return true;
+            if (Array.isArray(b.ogeler) && b.ogeler.some((o) => o && Array.isArray(o.altBloklar) && kodVeyaBilgiBlokListedeVarMi(o.altBloklar))) return true;
+            return false;
+        });
+    }
+
     function kodVeyaBilgiVarMi(haber) {
-        if (!Array.isArray(haber.icerikBloklari)) return false;
-        return haber.icerikBloklari.some((b) => b && (b.tip === "kod" || b.tip === "bilgi_kutusu"));
+        return kodVeyaBilgiBlokListedeVarMi(haber.icerikBloklari);
     }
 
     // URL parametrelerini oku (?q=...&ara=...&kategori=...&etiket=...)
@@ -1038,6 +1056,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // Kullanıcı veya yazar listesi güncellendiğinde yazar filtresini yenile
     window.addEventListener("tbd:kullanicilarDegisti", yazarListesiniDoldur);
+
+    function aramaVerileriniYenile() {
+        tumHaberler = window.VeriYoneticisi.tumHaberleriGetir(true);
+        filtreKategoriListesiniCiz();
+        yazarListesiniDoldur();
+        etiketBulutunuCiz();
+        aramaCalistir();
+    }
+
+    window.addEventListener("tbd:haberlerDegisti", aramaVerileriniYenile);
+    window.addEventListener("storage", (olay) => {
+        if (!olay || !olay.key || olay.key === "tbd_haberler") {
+            aramaVerileriniYenile();
+        }
+    });
 
     // Başlangıç çizimi
     filtreKategoriListesiniCiz();

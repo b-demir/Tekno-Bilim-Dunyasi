@@ -147,3 +147,18 @@
 [data-bs-theme="dark"] .DetayToast .btn-close {
   filter: invert(1);
 }
+
+/* İç içe bileşenlerin okuyucu görünümünde hizalanması */
+.hd-alt-bloklar {
+  clear: both;
+  border-left: 3px solid var(--vurgu-renk);
+  padding-left: 1rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Tablo içinde başlık sütunu olarak seçilen hücrelerin vurgusu */
+.hd-tablo-baslik-hucre {
+  background-color: color-mix(in srgb, var(--vurgu-renk) 12%, transparent) !important;
+  font-weight: 700;
+}

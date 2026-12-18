@@ -226,41 +226,49 @@ document.addEventListener("DOMContentLoaded", async function () {
         return figure;
     }
 
-    function icerikBloklariniOlustur(bloklar) {
-        const kapsayici = document.getElementById("detay_icerik_bloklari");
-        if (!kapsayici) return;
-        kapsayici.replaceChildren();
-
-        if (!Array.isArray(bloklar) || bloklar.length === 0) {
-            const p = document.createElement("p");
-            p.textContent = haber.ozet || "";
-            kapsayici.appendChild(p);
-            return;
+    function metinBlokYaz(el, metinHtml, metin) {
+        if (!el) return;
+        if (window.ZenginMetin && metinHtml) {
+            window.ZenginMetin.hedefeRenderEt(el, metinHtml, metin);
+        } else {
+            el.style.whiteSpace = "pre-line";
+            el.textContent = metin || "";
         }
+    }
+
+    function bloklariRenderEt(hedefEl, bloklar, derinlik = 0) {
+        if (!hedefEl || !Array.isArray(bloklar)) return;
 
         bloklar.forEach((blok) => {
             if (!blok || !blok.tip) return;
+            let altKonteyner = null;
 
             switch (blok.tip) {
                 case "paragraf": {
-                    const p = document.createElement("p");
-                    p.className = "lh-lg mb-3";
-                    p.textContent = blok.metin || "";
-                    kapsayici.appendChild(p);
+                    if (blok.metin || blok.metinHtml) {
+                        const p = document.createElement("p");
+                        p.className = "lh-lg mb-3";
+                        metinBlokYaz(p, blok.metinHtml, blok.metin);
+                        hedefEl.appendChild(p);
+                    }
                     break;
                 }
 
                 case "alt_baslik": {
-                    const h2 = document.createElement("h2");
-                    h2.className = "h4 fw-bold text-primary-emphasis mt-4 mb-3";
-                    h2.textContent = blok.metin || "";
-                    kapsayici.appendChild(h2);
+                    if (blok.metin || blok.metinHtml) {
+                        const h2 = document.createElement("h2");
+                        h2.className = "h4 fw-bold text-primary-emphasis mt-4 mb-3";
+                        metinBlokYaz(h2, blok.metinHtml, blok.metin);
+                        hedefEl.appendChild(h2);
+                    }
                     break;
                 }
 
                 case "gorsel": {
-                    const fig = gorselFigureOlustur(blok.gorsel, blok.hizalama || "tam");
-                    kapsayici.appendChild(fig);
+                    if (blok.gorsel && blok.gorsel.deger) {
+                        const fig = gorselFigureOlustur(blok.gorsel, blok.hizalama || "tam");
+                        hedefEl.appendChild(fig);
+                    }
                     break;
                 }
 
@@ -269,10 +277,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                     bq.className = "blockquote bg-body-tertiary border-start border-4 border-primary rounded-3 p-4 my-4";
                     bq.style.clear = "both";
 
-                    const p = document.createElement("p");
-                    p.className = "fs-6 fst-italic mb-2";
-                    p.textContent = `"${blok.metin || ""}"`;
-                    bq.appendChild(p);
+                    if (blok.metin || blok.metinHtml) {
+                        const p = document.createElement("p");
+                        p.className = "fs-6 fst-italic mb-2";
+                        const ic = document.createElement("span");
+                        metinBlokYaz(ic, blok.metinHtml, blok.metin);
+                        p.appendChild(document.createTextNode('"'));
+                        p.appendChild(ic);
+                        p.appendChild(document.createTextNode('"'));
+                        bq.appendChild(p);
+                    }
 
                     if (blok.kaynak) {
                         const footer = document.createElement("footer");
@@ -280,7 +294,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                         footer.textContent = blok.kaynak;
                         bq.appendChild(footer);
                     }
-                    kapsayici.appendChild(bq);
+                    hedefEl.appendChild(bq);
+                    altKonteyner = bq;
                     break;
                 }
 
@@ -288,13 +303,32 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const listeEl = document.createElement(blok.listeTipi === "numarali" ? "ol" : "ul");
                     listeEl.className = "mb-4 ps-4";
                     (blok.ogeler || []).forEach((oge) => {
-                        if (!String(oge || "").trim()) return;
                         const li = document.createElement("li");
                         li.className = "mb-2";
-                        li.textContent = oge;
+                        if (oge && typeof oge === "object") {
+                            const metin = String(oge.metin || "");
+                            const metinHtml = String(oge.metinHtml || "");
+                            const alt = Array.isArray(oge.altBloklar) ? oge.altBloklar : [];
+                            if (!metin.trim() && !metinHtml.trim() && alt.length === 0) return;
+                            if (metin.trim() || metinHtml.trim()) {
+                                const div = document.createElement("div");
+                                metinBlokYaz(div, metinHtml, metin);
+                                li.appendChild(div);
+                            }
+                            if (alt.length > 0 && derinlik < 3) {
+                                const altSarmal = document.createElement("div");
+                                altSarmal.className = "hd-alt-bloklar";
+                                bloklariRenderEt(altSarmal, alt, derinlik + 1);
+                                li.appendChild(altSarmal);
+                            }
+                        } else {
+                            if (!String(oge || "").trim()) return;
+                            li.style.whiteSpace = "pre-line";
+                            li.textContent = oge;
+                        }
                         listeEl.appendChild(li);
                     });
-                    kapsayici.appendChild(listeEl);
+                    hedefEl.appendChild(listeEl);
                     break;
                 }
 
@@ -315,11 +349,14 @@ document.addEventListener("DOMContentLoaded", async function () {
                         kutu.appendChild(baslik);
                     }
 
-                    const metin = document.createElement("p");
-                    metin.className = "small mb-0";
-                    metin.textContent = blok.metin || "";
-                    kutu.appendChild(metin);
-                    kapsayici.appendChild(kutu);
+                    if (blok.metin || blok.metinHtml) {
+                        const metin = document.createElement("p");
+                        metin.className = "small mb-0";
+                        metinBlokYaz(metin, blok.metinHtml, blok.metin);
+                        kutu.appendChild(metin);
+                    }
+                    hedefEl.appendChild(kutu);
+                    altKonteyner = kutu;
                     break;
                 }
 
@@ -339,7 +376,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     code.textContent = blok.icerik || "";
                     pre.appendChild(code);
                     kutu.appendChild(pre);
-                    kapsayici.appendChild(kutu);
+                    hedefEl.appendChild(kutu);
                     break;
                 }
 
@@ -375,14 +412,18 @@ document.addEventListener("DOMContentLoaded", async function () {
                         row.appendChild(col);
                     });
 
-                    kapsayici.appendChild(row);
+                    hedefEl.appendChild(row);
                     break;
                 }
 
                 case "tablo": {
                     const basliklar = Array.isArray(blok.basliklar) ? blok.basliklar : [];
                     const satirlar = Array.isArray(blok.satirlar) ? blok.satirlar : [];
-                    if (basliklar.length === 0 && satirlar.length === 0) break;
+                    const baslikSutunlari = Array.isArray(blok.baslikSutunlari) ? blok.baslikSutunlari : [];
+                    const ilkSatirBaslikMi = blok.ilkSatirBaslikMi !== undefined
+                        ? Boolean(blok.ilkSatirBaslikMi)
+                        : basliklar.length > 0;
+                    if ((!ilkSatirBaslikMi || basliklar.length === 0) && satirlar.length === 0) break;
 
                     const tabloSarmal = document.createElement("div");
                     tabloSarmal.className = "my-4";
@@ -400,12 +441,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const table = document.createElement("table");
                     table.className = "table table-bordered table-striped align-middle small mb-0";
 
-                    if (basliklar.length > 0) {
+                    const basliklarHtml = Array.isArray(blok.basliklarHtml) ? blok.basliklarHtml : [];
+                    const satirlarHtml = Array.isArray(blok.satirlarHtml) ? blok.satirlarHtml : [];
+
+                    if (ilkSatirBaslikMi && basliklar.length > 0) {
                         const thead = document.createElement("thead");
                         const tr = document.createElement("tr");
-                        basliklar.forEach((b) => {
+                        basliklar.forEach((b, cIdx) => {
                             const th = document.createElement("th");
-                            th.textContent = String(b || "");
+                            metinBlokYaz(th, basliklarHtml[cIdx], String(b || ""));
                             tr.appendChild(th);
                         });
                         thead.appendChild(tr);
@@ -414,13 +458,20 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     if (satirlar.length > 0) {
                         const tbody = document.createElement("tbody");
-                        satirlar.forEach((satir) => {
+                        satirlar.forEach((satir, rIdx) => {
                             if (!Array.isArray(satir)) return;
+                            const htmlSatir = Array.isArray(satirlarHtml[rIdx]) ? satirlarHtml[rIdx] : [];
                             const tr = document.createElement("tr");
-                            satir.forEach((hucre) => {
-                                const td = document.createElement("td");
-                                td.textContent = String(hucre || "");
-                                tr.appendChild(td);
+                            satir.forEach((hucre, cIdx) => {
+                                const hucreEl = baslikSutunlari.includes(cIdx)
+                                    ? document.createElement("th")
+                                    : document.createElement("td");
+                                if (baslikSutunlari.includes(cIdx)) {
+                                    hucreEl.setAttribute("scope", "row");
+                                    hucreEl.className = "hd-tablo-baslik-hucre";
+                                }
+                                metinBlokYaz(hucreEl, htmlSatir[cIdx], String(hucre || ""));
+                                tr.appendChild(hucreEl);
                             });
                             tbody.appendChild(tr);
                         });
@@ -429,7 +480,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     resp.appendChild(table);
                     tabloSarmal.appendChild(resp);
-                    kapsayici.appendChild(tabloSarmal);
+                    hedefEl.appendChild(tabloSarmal);
                     break;
                 }
 
@@ -442,11 +493,40 @@ document.addEventListener("DOMContentLoaded", async function () {
                         span.textContent = blok.etiket;
                         bolum.appendChild(span);
                     }
-                    kapsayici.appendChild(bolum);
+                    hedefEl.appendChild(bolum);
                     break;
                 }
             }
+
+            if (Array.isArray(blok.altBloklar) && blok.altBloklar.length > 0 && derinlik < 3) {
+                if (altKonteyner) {
+                    const icKutu = document.createElement("div");
+                    icKutu.className = "mt-3 d-flex flex-column gap-2";
+                    bloklariRenderEt(icKutu, blok.altBloklar, derinlik + 1);
+                    altKonteyner.appendChild(icKutu);
+                } else {
+                    const altSarmal = document.createElement("div");
+                    altSarmal.className = "hd-alt-bloklar";
+                    bloklariRenderEt(altSarmal, blok.altBloklar, derinlik + 1);
+                    hedefEl.appendChild(altSarmal);
+                }
+            }
         });
+    }
+
+    function icerikBloklariniOlustur(bloklar) {
+        const kapsayici = document.getElementById("detay_icerik_bloklari");
+        if (!kapsayici) return;
+        kapsayici.replaceChildren();
+
+        if (!Array.isArray(bloklar) || bloklar.length === 0) {
+            const p = document.createElement("p");
+            p.textContent = haber.ozet || "";
+            kapsayici.appendChild(p);
+            return;
+        }
+
+        bloklariRenderEt(kapsayici, bloklar, 0);
     }
 
     icerikBloklariniOlustur(haber.icerikBloklari);

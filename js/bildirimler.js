@@ -205,6 +205,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             };
         }
 
+        if (tur === "iletisim_kullanici_yanit") {
+            return {
+                href: (bildirim && bildirim.hedefUrl) || "admin/iletisim.html",
+                linkVar: true,
+                butonMetni: "TALEBE GİT",
+                turEtiket: "Kullanıcı Yanıtı",
+                turSinif: "text-bg-info text-dark",
+                gorselliMi: false,
+                ikonSinif: "bi-chat-dots-fill",
+                kartEtiket: "Destek"
+            };
+        }
+
         if (tur === "yorum_silindi") {
             return {
                 href: haberId ? `pages/haber-detay.html?id=${encodeURIComponent(haberId)}#yorumlar` : null,

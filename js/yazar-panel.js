@@ -44,10 +44,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     const formTaslakBtn = document.getElementById("yazar_form_taslak_btn");
     const formGonderBtn = document.getElementById("yazar_form_gonder_btn");
 
+    const haberlerimBolumEl = document.getElementById("yazar_haberlerim_bolum");
     const listeSayacEl = document.getElementById("yazar_liste_sayac");
     const filtreBtnler = document.querySelectorAll("[data-yazar-filtre]");
     const listeAramaInput = document.getElementById("yazar_liste_arama");
+    const listeKategoriSelect = document.getElementById("yazar_liste_kategori");
+    const listeSiralaSelect = document.getElementById("yazar_liste_sirala");
+    const filtreSifirlaBtn = document.getElementById("yazar_filtre_sifirla_btn");
     const haberlerListesiEl = document.getElementById("yazar_haberler_listesi");
+    const listeSayfalamaEl = document.getElementById("yazar_liste_sayfalama");
 
     let aktifKullanici = window.VeriYoneticisi.aktifKullaniciyiGetir();
     if (aktifKullanici && aktifKullanici.id) {
@@ -116,10 +121,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let duzenlenenHaberId = null;
     let aktifFiltre = "tumu";
+    let aktifKategoriFiltre = "tumu";
+    let aktifSiralama = "yeni";
+    let aktifSayfa = 1;
+    const SAYFA_BOYUTU = 10;
     let yuklenenGorselObj = null;
     let icerikBloklari = [];
     const seciliEtiketler = new Set();
     const ozelEklenenEtiketler = [];
+    const MAX_BLOK_DERINLIK = 3;
 
     const HAZIR_GORSELLER = [
         { yol: "img/teknoloji_resim1.jpg", ad: "Teknoloji" },
@@ -251,10 +261,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    function mesajGoster(tur, metin) {
+    function mesajGoster(tur, metin, kaydir = true) {
         if (!formMesajEl) return;
         formMesajEl.className = `alert alert-${tur} py-2 px-3 small mb-4`;
         formMesajEl.textContent = metin;
+        if (kaydir) {
+            formMesajEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
     }
 
     function mesajiTemizle() {
@@ -421,33 +434,147 @@ document.addEventListener("DOMContentLoaded", async function () {
     function varsayilanBlokOlustur(tip) {
         switch (tip) {
             case "alt_baslik":
-                return { tip: "alt_baslik", metin: "" };
+                return { tip: "alt_baslik", metin: "", altBloklar: [] };
             case "gorsel":
-                return { tip: "gorsel", hizalama: "tam", gorsel: varsayilanGorselVerisi("img/teknoloji_resim1.jpg") };
+                return { tip: "gorsel", hizalama: "tam", gorsel: varsayilanGorselVerisi("img/teknoloji_resim1.jpg"), altBloklar: [] };
             case "galeri":
                 return {
                     tip: "galeri",
                     ogeler: [
                         varsayilanGorselVerisi("img/teknoloji_resim1.jpg"),
                         varsayilanGorselVerisi("img/chip_resim1.jpg")
-                    ]
+                    ],
+                    altBloklar: []
                 };
             case "alinti":
-                return { tip: "alinti", metin: "", kaynak: "" };
+                return { tip: "alinti", metin: "", kaynak: "", altBloklar: [] };
             case "liste":
-                return { tip: "liste", listeTipi: "madde", ogeler: [""] };
+                return { tip: "liste", listeTipi: "madde", ogeler: [{ metin: "", altBloklar: [] }], altBloklar: [] };
             case "bilgi_kutusu":
-                return { tip: "bilgi_kutusu", stil: "info", baslik: "", metin: "" };
+                return { tip: "bilgi_kutusu", stil: "info", baslik: "", metin: "", altBloklar: [] };
             case "kod":
-                return { tip: "kod", baslik: "", icerik: "" };
+                return { tip: "kod", baslik: "", icerik: "", altBloklar: [] };
             case "tablo":
-                return { tip: "tablo", baslik: "", basliklar: ["Özellik", "Değer"], satirlar: [["", ""]] };
+                return {
+                    tip: "tablo",
+                    baslik: "",
+                    ilkSatirBaslikMi: true,
+                    baslikSutunlari: [],
+                    basliklar: ["Sütun 1", "Sütun 2", "Sütun 3"],
+                    satirlar: [["", "", ""], ["", "", ""]],
+                    altBloklar: []
+                };
             case "ayirici":
                 return { tip: "ayirici", etiket: "" };
             case "paragraf":
             default:
-                return { tip: "paragraf", metin: "" };
+                return { tip: "paragraf", metin: "", altBloklar: [] };
         }
+    }
+
+    function listeOgeleriniNormalizeEt(blok) {
+        const ham = Array.isArray(blok.ogeler) ? blok.ogeler : [];
+        const sonuc = ham.map((o) => {
+            if (o && typeof o === "object") {
+                return {
+                    metin: String(o.metin || ""),
+                    altBloklar: Array.isArray(o.altBloklar) ? o.altBloklar : []
+                };
+            }
+            return { metin: String(o || ""), altBloklar: [] };
+        });
+        if (sonuc.length === 0) {
+            sonuc.push({ metin: "", altBloklar: [] });
+        }
+        blok.ogeler = sonuc;
+        return sonuc;
+    }
+
+    function tabloVerisiniNormalizeEt(blok) {
+        const hamBaslik = Array.isArray(blok.basliklar) ? blok.basliklar : [];
+        const hamBaslikHtml = Array.isArray(blok.basliklarHtml) ? blok.basliklarHtml : [];
+        const hamSatirlar = Array.isArray(blok.satirlar) ? blok.satirlar : [];
+        const hamSatirlarHtml = Array.isArray(blok.satirlarHtml) ? blok.satirlarHtml : [];
+        const maxSatirSutun = hamSatirlar.reduce(
+            (enBuyuk, s) => Math.max(enBuyuk, Array.isArray(s) ? s.length : 0),
+            0
+        );
+        const sutunSayisi = Math.min(10, Math.max(1, hamBaslik.length, maxSatirSutun, (hamBaslik.length === 0 && hamSatirlar.length === 0) ? 3 : 1));
+        const satirSayisi = Math.min(20, Math.max(1, hamSatirlar.length || 2));
+
+        if (blok.ilkSatirBaslikMi === undefined) {
+            blok.ilkSatirBaslikMi = hamBaslik.length > 0;
+        } else {
+            blok.ilkSatirBaslikMi = Boolean(blok.ilkSatirBaslikMi);
+        }
+
+        const basliklar = [];
+        const basliklarHtml = [];
+        for (let c = 0; c < sutunSayisi; c++) {
+            const bas = hamBaslik[c] !== undefined ? String(hamBaslik[c]) : `Sütun ${c + 1}`;
+            const basHtml = hamBaslikHtml[c] !== undefined ? String(hamBaslikHtml[c]) : bas;
+            basliklar.push(bas);
+            basliklarHtml.push(basHtml);
+        }
+        blok.basliklar = basliklar;
+        blok.basliklarHtml = basliklarHtml;
+
+        const satirlar = [];
+        const satirlarHtml = [];
+        for (let r = 0; r < satirSayisi; r++) {
+            const mevcutSatir = Array.isArray(hamSatirlar[r]) ? hamSatirlar[r] : [];
+            const mevcutSatirHtml = Array.isArray(hamSatirlarHtml[r]) ? hamSatirlarHtml[r] : [];
+            const yeniSatir = [];
+            const yeniSatirHtml = [];
+            for (let c = 0; c < sutunSayisi; c++) {
+                const deger = mevcutSatir[c] !== undefined ? String(mevcutSatir[c]) : "";
+                const degerHtml = mevcutSatirHtml[c] !== undefined ? String(mevcutSatirHtml[c]) : deger;
+                yeniSatir.push(deger);
+                yeniSatirHtml.push(degerHtml);
+            }
+            satirlar.push(yeniSatir);
+            satirlarHtml.push(yeniSatirHtml);
+        }
+        blok.satirlar = satirlar;
+        blok.satirlarHtml = satirlarHtml;
+
+        const gecerliSutunlar = Array.isArray(blok.baslikSutunlari)
+            ? blok.baslikSutunlari.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n >= 0 && n < sutunSayisi)
+            : [];
+        blok.baslikSutunlari = [...new Set(gecerliSutunlar)].sort((a, b) => a - b);
+
+        return { satirSayisi, sutunSayisi };
+    }
+
+    function tabloBoyutunuGuncelle(blok, hedefSatir, hedefSutun) {
+        const { satirSayisi, sutunSayisi } = tabloVerisiniNormalizeEt(blok);
+        const yeniSatir = Math.min(20, Math.max(1, Number(hedefSatir) || satirSayisi));
+        const yeniSutun = Math.min(10, Math.max(1, Number(hedefSutun) || sutunSayisi));
+
+        while (blok.basliklar.length < yeniSutun) {
+            const etiket = `Sütun ${blok.basliklar.length + 1}`;
+            blok.basliklar.push(etiket);
+            blok.basliklarHtml.push(etiket);
+        }
+        blok.basliklar = blok.basliklar.slice(0, yeniSutun);
+        blok.basliklarHtml = blok.basliklarHtml.slice(0, yeniSutun);
+
+        while (blok.satirlar.length < yeniSatir) {
+            blok.satirlar.push(new Array(yeniSutun).fill(""));
+            blok.satirlarHtml.push(new Array(yeniSutun).fill(""));
+        }
+        blok.satirlar = blok.satirlar.slice(0, yeniSatir).map((satir) => {
+            const kopya = [...satir];
+            while (kopya.length < yeniSutun) kopya.push("");
+            return kopya.slice(0, yeniSutun);
+        });
+        blok.satirlarHtml = blok.satirlarHtml.slice(0, yeniSatir).map((satir) => {
+            const kopya = [...satir];
+            while (kopya.length < yeniSutun) kopya.push("");
+            return kopya.slice(0, yeniSutun);
+        });
+
+        blok.baslikSutunlari = (blok.baslikSutunlari || []).filter((c) => c < yeniSutun);
     }
 
     function gorselSeciciAlaniOlustur(gorselVeri, onGuncelle) {
@@ -586,30 +713,44 @@ document.addEventListener("DOMContentLoaded", async function () {
         return sarma;
     }
 
-    function blokGovdesiOlustur(blok) {
+    function blokGovdesiOlustur(blok, derinlik = 0, yenidenCizFn = bloklariCiz) {
         const govde = document.createElement("div");
         govde.className = "d-flex flex-column gap-2";
 
+        const zenginMetinAlaniOlustur = (baslangicDeger, placeholder, minYukseklik, onDegis) => {
+            if (window.ZenginMetin && typeof window.ZenginMetin.editorOlustur === "function") {
+                return window.ZenginMetin.editorOlustur({
+                    deger: baslangicDeger,
+                    placeholder,
+                    minYukseklik,
+                    onDegis
+                });
+            }
+            const ta = document.createElement("textarea");
+            ta.rows = minYukseklik <= 65 ? 2 : 4;
+            ta.className = "form-control form-control-sm YazarInput";
+            ta.placeholder = placeholder;
+            ta.value = baslangicDeger || "";
+            ta.addEventListener("input", () => onDegis({ html: "", metin: ta.value }));
+            return ta;
+        };
+
         switch (blok.tip) {
             case "paragraf": {
-                const ta = document.createElement("textarea");
-                ta.rows = 4;
-                ta.className = "form-control form-control-sm YazarInput";
-                ta.placeholder = "Paragraf metnini yazın...";
-                ta.value = blok.metin || "";
-                ta.addEventListener("input", () => { blok.metin = ta.value; });
-                govde.appendChild(ta);
+                const baslangic = blok.metinHtml || blok.metin || "";
+                govde.appendChild(zenginMetinAlaniOlustur(baslangic, "Paragraf metnini yazın (kelime seçip stil/renk/boyut verebilirsiniz)...", 105, ({ html, metin }) => {
+                    blok.metinHtml = html;
+                    blok.metin = metin;
+                }));
                 break;
             }
 
             case "alt_baslik": {
-                const inp = document.createElement("input");
-                inp.type = "text";
-                inp.className = "form-control form-control-sm YazarInput fw-bold";
-                inp.placeholder = "Bölüm alt başlığı yazın...";
-                inp.value = blok.metin || "";
-                inp.addEventListener("input", () => { blok.metin = inp.value; });
-                govde.appendChild(inp);
+                const baslangic = blok.metinHtml || blok.metin || "";
+                govde.appendChild(zenginMetinAlaniOlustur(baslangic, "Bölüm alt başlığını yazın (kelime bazlı stil verebilirsiniz)...", 54, ({ html, metin }) => {
+                    blok.metinHtml = html;
+                    blok.metin = metin;
+                }));
                 break;
             }
 
@@ -702,12 +843,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
 
             case "alinti": {
-                const ta = document.createElement("textarea");
-                ta.rows = 3;
-                ta.className = "form-control form-control-sm YazarInput fst-italic";
-                ta.placeholder = "Alıntı sözünü yazın...";
-                ta.value = blok.metin || "";
-                ta.addEventListener("input", () => { blok.metin = ta.value; });
+                const baslangic = blok.metinHtml || blok.metin || "";
+                govde.appendChild(zenginMetinAlaniOlustur(baslangic, "Alıntı sözünü yazın...", 80, ({ html, metin }) => {
+                    blok.metinHtml = html;
+                    blok.metin = metin;
+                }));
 
                 const kaynakInp = document.createElement("input");
                 kaynakInp.type = "text";
@@ -716,15 +856,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                 kaynakInp.value = blok.kaynak || "";
                 kaynakInp.addEventListener("input", () => { blok.kaynak = kaynakInp.value; });
 
-                govde.appendChild(ta);
                 govde.appendChild(kaynakInp);
                 break;
             }
 
             case "liste": {
+                const ogeler = listeOgeleriniNormalizeEt(blok);
+
+                const ustSatir = document.createElement("div");
+                ustSatir.className = "d-flex flex-wrap align-items-center justify-content-between gap-2";
+
                 const tipSelect = document.createElement("select");
                 tipSelect.className = "form-select form-select-sm YazarInput";
-                tipSelect.style.maxWidth = "220px";
+                tipSelect.style.maxWidth = "230px";
                 [
                     { val: "madde", ad: "Madde İşaretli Liste (•)" },
                     { val: "numarali", ad: "Numaralı Liste (1, 2, 3)" }
@@ -735,19 +879,141 @@ document.addEventListener("DOMContentLoaded", async function () {
                     tipSelect.appendChild(opt);
                 });
                 tipSelect.value = blok.listeTipi === "numarali" ? "numarali" : "madde";
-                tipSelect.addEventListener("change", () => { blok.listeTipi = tipSelect.value; });
-
-                const ta = document.createElement("textarea");
-                ta.rows = 4;
-                ta.className = "form-control form-control-sm YazarInput";
-                ta.placeholder = "Her satıra bir liste maddesi yazın...";
-                ta.value = Array.isArray(blok.ogeler) ? blok.ogeler.join("\n") : "";
-                ta.addEventListener("input", () => {
-                    blok.ogeler = ta.value.split(/\r?\n/);
+                tipSelect.addEventListener("change", () => {
+                    blok.listeTipi = tipSelect.value;
+                    yenidenCizFn();
                 });
 
-                govde.appendChild(tipSelect);
-                govde.appendChild(ta);
+                const bilgiSpan = document.createElement("span");
+                bilgiSpan.className = "small opacity-75";
+                bilgiSpan.textContent = "Her kutu tek bir maddedir; kutu içinde Enter/Shift+Enter yeni satır açar.";
+
+                ustSatir.appendChild(tipSelect);
+                ustSatir.appendChild(bilgiSpan);
+                govde.appendChild(ustSatir);
+
+                const maddelerAlani = document.createElement("div");
+                maddelerAlani.className = "d-flex flex-column gap-2";
+
+                ogeler.forEach((oge, mIndeks) => {
+                    const maddeKart = document.createElement("div");
+                    maddeKart.className = "YazarListeMaddeKart d-flex flex-column gap-2";
+
+                    const maddeUst = document.createElement("div");
+                    maddeUst.className = "d-flex flex-wrap justify-content-between align-items-center gap-2";
+
+                    const maddeEtiket = document.createElement("span");
+                    maddeEtiket.className = "small fw-bold";
+                    maddeEtiket.textContent = blok.listeTipi === "numarali"
+                        ? `${mIndeks + 1}. Madde`
+                        : `• Madde #${mIndeks + 1}`;
+
+                    const maddeAksiyon = document.createElement("div");
+                    maddeAksiyon.className = "d-flex flex-wrap align-items-center gap-1";
+
+                    if (derinlik < MAX_BLOK_DERINLIK) {
+                        const icineSelect = document.createElement("select");
+                        icineSelect.className = "form-select form-select-sm YazarInput";
+                        icineSelect.style.width = "auto";
+                        icineSelect.setAttribute("aria-label", "Madde içine bileşen ekle");
+                        const varsOpt = document.createElement("option");
+                        varsOpt.value = "";
+                        varsOpt.textContent = "+ Madde içine ekle...";
+                        icineSelect.appendChild(varsOpt);
+                        BLOK_TIPLERI.forEach((t) => {
+                            const opt = document.createElement("option");
+                            opt.value = t.tip;
+                            opt.textContent = t.ad;
+                            icineSelect.appendChild(opt);
+                        });
+                        icineSelect.addEventListener("change", () => {
+                            if (!icineSelect.value) return;
+                            if (!Array.isArray(oge.altBloklar)) oge.altBloklar = [];
+                            oge.altBloklar.push(varsayilanBlokOlustur(icineSelect.value));
+                            yenidenCizFn();
+                        });
+                        maddeAksiyon.appendChild(icineSelect);
+                    }
+
+                    const mYukariBtn = document.createElement("button");
+                    mYukariBtn.type = "button";
+                    mYukariBtn.className = "btn btn-sm KayitButonu py-0 px-2";
+                    mYukariBtn.innerHTML = '<i class="bi bi-arrow-up"></i>';
+                    mYukariBtn.title = "Maddeyi Yukarı Taşı";
+                    mYukariBtn.disabled = mIndeks === 0;
+                    mYukariBtn.addEventListener("click", () => {
+                        if (mIndeks === 0) return;
+                        [ogeler[mIndeks - 1], ogeler[mIndeks]] = [ogeler[mIndeks], ogeler[mIndeks - 1]];
+                        yenidenCizFn();
+                    });
+
+                    const mAsagiBtn = document.createElement("button");
+                    mAsagiBtn.type = "button";
+                    mAsagiBtn.className = "btn btn-sm KayitButonu py-0 px-2";
+                    mAsagiBtn.innerHTML = '<i class="bi bi-arrow-down"></i>';
+                    mAsagiBtn.title = "Maddeyi Aşağı Taşı";
+                    mAsagiBtn.disabled = mIndeks >= ogeler.length - 1;
+                    mAsagiBtn.addEventListener("click", () => {
+                        if (mIndeks >= ogeler.length - 1) return;
+                        [ogeler[mIndeks + 1], ogeler[mIndeks]] = [ogeler[mIndeks], ogeler[mIndeks + 1]];
+                        yenidenCizFn();
+                    });
+
+                    const mSilBtn = document.createElement("button");
+                    mSilBtn.type = "button";
+                    mSilBtn.className = "btn btn-sm btn-outline-danger py-0 px-2";
+                    mSilBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+                    mSilBtn.title = "Maddeyi Sil";
+                    mSilBtn.disabled = ogeler.length <= 1 && (!Array.isArray(oge.altBloklar) || oge.altBloklar.length === 0);
+                    mSilBtn.addEventListener("click", () => {
+                        ogeler.splice(mIndeks, 1);
+                        if (ogeler.length === 0) {
+                            ogeler.push({ metin: "", altBloklar: [] });
+                        }
+                        yenidenCizFn();
+                    });
+
+                    maddeAksiyon.appendChild(mYukariBtn);
+                    maddeAksiyon.appendChild(mAsagiBtn);
+                    maddeAksiyon.appendChild(mSilBtn);
+
+                    maddeUst.appendChild(maddeEtiket);
+                    maddeUst.appendChild(maddeAksiyon);
+
+                    const maddeEd = zenginMetinAlaniOlustur(
+                        oge.metinHtml || oge.metin || "",
+                        "Bu madde metnini yazın (Enter / Shift+Enter ile madde içi alt satıra geçebilirsiniz)...",
+                        68,
+                        ({ html, metin }) => {
+                            oge.metinHtml = html;
+                            oge.metin = metin;
+                        }
+                    );
+
+                    maddeKart.appendChild(maddeUst);
+                    maddeKart.appendChild(maddeEd);
+
+                    if (Array.isArray(oge.altBloklar) && oge.altBloklar.length > 0 && derinlik < MAX_BLOK_DERINLIK) {
+                        const maddeAltEl = document.createElement("div");
+                        maddeAltEl.className = "YazarAltBlokAlani d-flex flex-column gap-2";
+                        blokListesiCiz(maddeAltEl, oge.altBloklar, derinlik + 1, false);
+                        maddeKart.appendChild(maddeAltEl);
+                    }
+
+                    maddelerAlani.appendChild(maddeKart);
+                });
+
+                const yeniMaddeBtn = document.createElement("button");
+                yeniMaddeBtn.type = "button";
+                yeniMaddeBtn.className = "btn btn-sm align-self-start YazarBlokEkleBtn";
+                yeniMaddeBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i>Madde Ekle';
+                yeniMaddeBtn.addEventListener("click", () => {
+                    ogeler.push({ metin: "", altBloklar: [] });
+                    yenidenCizFn();
+                });
+
+                govde.appendChild(maddelerAlani);
+                govde.appendChild(yeniMaddeBtn);
                 break;
             }
 
@@ -786,15 +1052,18 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ust.appendChild(stilCol);
                 ust.appendChild(baslikCol);
 
-                const ta = document.createElement("textarea");
-                ta.rows = 3;
-                ta.className = "form-control form-control-sm YazarInput";
-                ta.placeholder = "Bilgi kutusu metni...";
-                ta.value = blok.metin || "";
-                ta.addEventListener("input", () => { blok.metin = ta.value; });
+                const bilgiEd = zenginMetinAlaniOlustur(
+                    blok.metinHtml || blok.metin || "",
+                    "Bilgi kutusu metni...",
+                    84,
+                    ({ html, metin }) => {
+                        blok.metinHtml = html;
+                        blok.metin = metin;
+                    }
+                );
 
                 govde.appendChild(ust);
-                govde.appendChild(ta);
+                govde.appendChild(bilgiEd);
                 break;
             }
 
@@ -819,6 +1088,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
 
             case "tablo": {
+                const { satirSayisi, sutunSayisi } = tabloVerisiniNormalizeEt(blok);
+
                 const baslikInp = document.createElement("input");
                 baslikInp.type = "text";
                 baslikInp.className = "form-control form-control-sm YazarInput";
@@ -826,31 +1097,263 @@ document.addEventListener("DOMContentLoaded", async function () {
                 baslikInp.value = blok.baslik || "";
                 baslikInp.addEventListener("input", () => { blok.baslik = baslikInp.value; });
 
-                const sutunInp = document.createElement("input");
-                sutunInp.type = "text";
-                sutunInp.className = "form-control form-control-sm YazarInput";
-                sutunInp.placeholder = "Sütun başlıklarını | işaretiyle ayırın (örn: Model | Parametre | Hız)";
-                sutunInp.value = Array.isArray(blok.basliklar) ? blok.basliklar.join(" | ") : "";
-                sutunInp.addEventListener("input", () => {
-                    blok.basliklar = sutunInp.value.split("|").map((s) => s.trim());
-                });
+                const ayarSatiri = document.createElement("div");
+                ayarSatiri.className = "d-flex flex-wrap align-items-center gap-3 p-2 rounded-3 border small";
+                ayarSatiri.style.borderColor = "var(--kenarlik)";
+                ayarSatiri.style.backgroundColor = "var(--header-alt)";
 
-                const satirTa = document.createElement("textarea");
-                satirTa.rows = 4;
-                satirTa.className = "form-control form-control-sm YazarInput font-monospace";
-                satirTa.placeholder = "Her satıra bir kayıt yazın, hücreleri | ile ayırın:\nKuantum-A | 64 Kübit | 1.2 ms\nHibrit-B | 128 Kübit | 0.9 ms";
-                satirTa.value = Array.isArray(blok.satirlar)
-                    ? blok.satirlar.map((s) => Array.isArray(s) ? s.join(" | ") : "").join("\n")
-                    : "";
-                satirTa.addEventListener("input", () => {
-                    blok.satirlar = satirTa.value
-                        .split(/\r?\n/)
-                        .map((satir) => satir.split("|").map((h) => h.trim()));
+                // Satır sayısı seçici
+                const satirGrup = document.createElement("div");
+                satirGrup.className = "d-inline-flex align-items-center gap-1";
+                const satirLbl = document.createElement("span");
+                satirLbl.className = "fw-semibold me-1";
+                satirLbl.textContent = "Satır:";
+                const satirEksi = document.createElement("button");
+                satirEksi.type = "button";
+                satirEksi.className = "btn btn-sm KayitButonu py-0 px-2";
+                satirEksi.textContent = "-";
+                satirEksi.disabled = satirSayisi <= 1;
+                const satirInp = document.createElement("input");
+                satirInp.type = "number";
+                satirInp.min = "1";
+                satirInp.max = "20";
+                satirInp.className = "form-control form-control-sm YazarInput text-center";
+                satirInp.style.width = "62px";
+                satirInp.value = String(satirSayisi);
+                const satirArti = document.createElement("button");
+                satirArti.type = "button";
+                satirArti.className = "btn btn-sm KayitButonu py-0 px-2";
+                satirArti.textContent = "+";
+                satirArti.disabled = satirSayisi >= 20;
+
+                satirEksi.addEventListener("click", () => {
+                    tabloBoyutunuGuncelle(blok, satirSayisi - 1, sutunSayisi);
+                    yenidenCizFn();
                 });
+                satirArti.addEventListener("click", () => {
+                    tabloBoyutunuGuncelle(blok, satirSayisi + 1, sutunSayisi);
+                    yenidenCizFn();
+                });
+                satirInp.addEventListener("change", () => {
+                    tabloBoyutunuGuncelle(blok, satirInp.value, sutunSayisi);
+                    yenidenCizFn();
+                });
+                satirGrup.append(satirLbl, satirEksi, satirInp, satirArti);
+
+                // Sütun sayısı seçici
+                const sutunGrup = document.createElement("div");
+                sutunGrup.className = "d-inline-flex align-items-center gap-1";
+                const sutunLbl = document.createElement("span");
+                sutunLbl.className = "fw-semibold me-1";
+                sutunLbl.textContent = "Sütun:";
+                const sutunEksi = document.createElement("button");
+                sutunEksi.type = "button";
+                sutunEksi.className = "btn btn-sm KayitButonu py-0 px-2";
+                sutunEksi.textContent = "-";
+                sutunEksi.disabled = sutunSayisi <= 1;
+                const sutunInp = document.createElement("input");
+                sutunInp.type = "number";
+                sutunInp.min = "1";
+                sutunInp.max = "10";
+                sutunInp.className = "form-control form-control-sm YazarInput text-center";
+                sutunInp.style.width = "62px";
+                sutunInp.value = String(sutunSayisi);
+                const sutunArti = document.createElement("button");
+                sutunArti.type = "button";
+                sutunArti.className = "btn btn-sm KayitButonu py-0 px-2";
+                sutunArti.textContent = "+";
+                sutunArti.disabled = sutunSayisi >= 10;
+
+                sutunEksi.addEventListener("click", () => {
+                    tabloBoyutunuGuncelle(blok, satirSayisi, sutunSayisi - 1);
+                    yenidenCizFn();
+                });
+                sutunArti.addEventListener("click", () => {
+                    tabloBoyutunuGuncelle(blok, satirSayisi, sutunSayisi + 1);
+                    yenidenCizFn();
+                });
+                sutunInp.addEventListener("change", () => {
+                    tabloBoyutunuGuncelle(blok, satirSayisi, sutunInp.value);
+                    yenidenCizFn();
+                });
+                sutunGrup.append(sutunLbl, sutunEksi, sutunInp, sutunArti);
+
+                // İlk satır başlık olsun mu checkbox
+                const ilkSatirWrap = document.createElement("div");
+                ilkSatirWrap.className = "form-check mb-0";
+                const ilkSatirCbId = "tablo_ilk_satir_" + Math.random().toString(36).slice(2, 8);
+                const ilkSatirCb = document.createElement("input");
+                ilkSatirCb.type = "checkbox";
+                ilkSatirCb.className = "form-check-input";
+                ilkSatirCb.id = ilkSatirCbId;
+                ilkSatirCb.checked = Boolean(blok.ilkSatirBaslikMi);
+                ilkSatirCb.addEventListener("change", () => {
+                    blok.ilkSatirBaslikMi = ilkSatirCb.checked;
+                    yenidenCizFn();
+                });
+                const ilkSatirLbl = document.createElement("label");
+                ilkSatirLbl.className = "form-check-label fw-semibold";
+                ilkSatirLbl.setAttribute("for", ilkSatirCbId);
+                ilkSatirLbl.textContent = "İlk satır başlık olsun";
+                ilkSatirWrap.append(ilkSatirCb, ilkSatirLbl);
+
+                ayarSatiri.append(satirGrup, sutunGrup, ilkSatirWrap);
+
+                const tabloZengin = (window.ZenginMetin && typeof window.ZenginMetin.paylasimliToolbarOlustur === "function")
+                    ? window.ZenginMetin.paylasimliToolbarOlustur()
+                    : null;
+                if (tabloZengin) {
+                    tabloZengin.toolbar.classList.add("YazarTabloZenginToolbar", "rounded-3", "border");
+                }
+
+                // Etkileşimli görsel tablo
+                const tabloResp = document.createElement("div");
+                tabloResp.className = "table-responsive";
+                const tbl = document.createElement("table");
+                tbl.className = "table table-bordered table-sm align-middle mb-0 YazarTabloEdit";
+
+                const thead = document.createElement("thead");
+
+                // Sütun başlık hücresi seçim satırı
+                const secimTr = document.createElement("tr");
+                const koseTh = document.createElement("th");
+                koseTh.className = "small opacity-75 text-center";
+                koseTh.style.width = "64px";
+                koseTh.textContent = "#";
+                secimTr.appendChild(koseTh);
+
+                for (let c = 0; c < sutunSayisi; c++) {
+                    const th = document.createElement("th");
+                    th.className = "small text-nowrap";
+                    if (blok.baslikSutunlari.includes(c)) {
+                        th.classList.add("YazarTabloBaslikHucre");
+                    }
+
+                    const wrap = document.createElement("div");
+                    wrap.className = "d-flex align-items-center justify-content-between gap-2";
+
+                    const sutunAd = document.createElement("span");
+                    sutunAd.textContent = `Sütun ${c + 1}`;
+
+                    const cbWrap = document.createElement("div");
+                    cbWrap.className = "form-check mb-0";
+                    const cbId = `tablo_baslik_sutun_${c}_` + Math.random().toString(36).slice(2, 7);
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.className = "form-check-input";
+                    cb.id = cbId;
+                    cb.checked = blok.baslikSutunlari.includes(c);
+                    cb.title = "Bu sütunun hücrelerini başlık hücresi olarak biçimlendir";
+                    cb.addEventListener("change", () => {
+                        const set = new Set(blok.baslikSutunlari || []);
+                        if (cb.checked) set.add(c);
+                        else set.delete(c);
+                        blok.baslikSutunlari = [...set].sort((a, b) => a - b);
+                        yenidenCizFn();
+                    });
+                    const cbLbl = document.createElement("label");
+                    cbLbl.className = "form-check-label small fw-normal";
+                    cbLbl.setAttribute("for", cbId);
+                    cbLbl.textContent = "Başlık sütunu";
+                    cbWrap.append(cb, cbLbl);
+
+                    wrap.append(sutunAd, cbWrap);
+                    th.appendChild(wrap);
+                    secimTr.appendChild(th);
+                }
+                thead.appendChild(secimTr);
+
+                if (blok.ilkSatirBaslikMi) {
+                    const baslikTr = document.createElement("tr");
+                    const baslikEtiketTh = document.createElement("th");
+                    baslikEtiketTh.className = "small text-center YazarTabloBaslikHucre";
+                    baslikEtiketTh.textContent = "Başlık";
+                    baslikTr.appendChild(baslikEtiketTh);
+
+                    for (let c = 0; c < sutunSayisi; c++) {
+                        const th = document.createElement("th");
+                        th.className = "YazarTabloBaslikHucre";
+                        if (tabloZengin) {
+                            const hucreEd = document.createElement("div");
+                            hucreEd.className = "form-control form-control-sm YazarInput YazarTabloHucreInput YazarZenginHucre fw-bold";
+                            tabloZengin.hucreBagla(hucreEd, {
+                                deger: blok.basliklarHtml[c] || blok.basliklar[c] || "",
+                                placeholder: `Sütun ${c + 1} başlığı`,
+                                onDegis: ({ html, metin }) => {
+                                    blok.basliklar[c] = metin;
+                                    blok.basliklarHtml[c] = html;
+                                }
+                            });
+                            th.appendChild(hucreEd);
+                        } else {
+                            const inp = document.createElement("input");
+                            inp.type = "text";
+                            inp.className = "form-control form-control-sm YazarInput YazarTabloHucreInput fw-bold";
+                            inp.placeholder = `Sütun ${c + 1} başlığı`;
+                            inp.value = blok.basliklar[c] || "";
+                            inp.addEventListener("input", () => {
+                                blok.basliklar[c] = inp.value;
+                            });
+                            th.appendChild(inp);
+                        }
+                        baslikTr.appendChild(th);
+                    }
+                    thead.appendChild(baslikTr);
+                }
+                tbl.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+                for (let r = 0; r < satirSayisi; r++) {
+                    const tr = document.createElement("tr");
+                    const rowTh = document.createElement("th");
+                    rowTh.className = "small opacity-75 text-center";
+                    rowTh.textContent = `${r + 1}`;
+                    tr.appendChild(rowTh);
+
+                    for (let c = 0; c < sutunSayisi; c++) {
+                        const baslikSutunuMu = blok.baslikSutunlari.includes(c);
+                        const td = document.createElement("td");
+                        if (baslikSutunuMu) td.className = "YazarTabloBaslikHucre";
+
+                        if (tabloZengin) {
+                            const hucreEd = document.createElement("div");
+                            hucreEd.className = `form-control form-control-sm YazarInput YazarTabloHucreInput YazarZenginHucre${baslikSutunuMu ? " fw-bold" : ""}`;
+                            tabloZengin.hucreBagla(hucreEd, {
+                                deger: (blok.satirlarHtml[r] && blok.satirlarHtml[r][c]) || (blok.satirlar[r] && blok.satirlar[r][c]) || "",
+                                placeholder: baslikSutunuMu ? "Başlık hücresi..." : "Değer...",
+                                onDegis: ({ html, metin }) => {
+                                    if (!Array.isArray(blok.satirlar[r])) blok.satirlar[r] = new Array(sutunSayisi).fill("");
+                                    if (!Array.isArray(blok.satirlarHtml[r])) blok.satirlarHtml[r] = new Array(sutunSayisi).fill("");
+                                    blok.satirlar[r][c] = metin;
+                                    blok.satirlarHtml[r][c] = html;
+                                }
+                            });
+                            td.appendChild(hucreEd);
+                        } else {
+                            const inp = document.createElement("input");
+                            inp.type = "text";
+                            inp.className = `form-control form-control-sm YazarInput YazarTabloHucreInput${baslikSutunuMu ? " fw-bold" : ""}`;
+                            inp.placeholder = baslikSutunuMu ? "Başlık hücresi..." : "Değer...";
+                            inp.value = (blok.satirlar[r] && blok.satirlar[r][c]) || "";
+                            inp.addEventListener("input", () => {
+                                if (!Array.isArray(blok.satirlar[r])) blok.satirlar[r] = new Array(sutunSayisi).fill("");
+                                blok.satirlar[r][c] = inp.value;
+                            });
+                            td.appendChild(inp);
+                        }
+                        tr.appendChild(td);
+                    }
+                    tbody.appendChild(tr);
+                }
+                tbl.appendChild(tbody);
+                tabloResp.appendChild(tbl);
 
                 govde.appendChild(baslikInp);
-                govde.appendChild(sutunInp);
-                govde.appendChild(satirTa);
+                govde.appendChild(ayarSatiri);
+                if (tabloZengin) {
+                    govde.appendChild(tabloZengin.toolbar);
+                }
+                govde.appendChild(tabloResp);
                 break;
             }
 
@@ -869,19 +1372,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         return govde;
     }
 
-    function bloklariCiz() {
-        if (!bloklarListesiEl) return;
-        bloklarListesiEl.replaceChildren();
+    function blokListesiCiz(hedefEl, blokDizisi, derinlik = 0, bosVarsayilanEkle = true) {
+        if (!hedefEl) return;
+        hedefEl.replaceChildren();
 
-        if (!Array.isArray(icerikBloklari) || icerikBloklari.length === 0) {
-            const bos = document.createElement("div");
-            bos.className = "YazarBlokKart text-center py-4 small opacity-75";
-            bos.textContent = "Henüz içerik bileşeni eklenmedi. Yukarıdaki butonlardan paragraf, görsel veya diğer bileşenleri ekleyebilirsiniz.";
-            bloklarListesiEl.appendChild(bos);
+        if (!Array.isArray(blokDizisi) || blokDizisi.length === 0) {
+            if (derinlik === 0) {
+                const bos = document.createElement("div");
+                bos.className = "YazarBlokKart text-center py-4 small opacity-75";
+                bos.textContent = "Henüz içerik bileşeni eklenmedi. Yukarıdaki butonlardan paragraf, görsel veya diğer bileşenleri ekleyebilirsiniz.";
+                hedefEl.appendChild(bos);
+            }
             return;
         }
 
-        icerikBloklari.forEach((blok, indeks) => {
+        const yenidenCiz = () => blokListesiCiz(hedefEl, blokDizisi, derinlik, bosVarsayilanEkle);
+
+        blokDizisi.forEach((blok, indeks) => {
             const meta = BLOK_TIPLERI.find((t) => t.tip === blok.tip) || { ad: blok.tip, ikon: "bi-square" };
             const kart = document.createElement("div");
             kart.className = "YazarBlokKart";
@@ -891,7 +1398,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const sol = document.createElement("div");
             sol.className = "d-inline-flex align-items-center gap-2 small fw-bold";
-            sol.innerHTML = `<span class="badge rounded-pill YazarOzetCip">#${indeks + 1}</span><i class="bi ${meta.ikon}"></i><span>${meta.ad}</span>`;
+            const siraEtiket = derinlik === 0 ? `#${indeks + 1}` : `İç #${indeks + 1}`;
+            sol.innerHTML = `<span class="badge rounded-pill YazarOzetCip">${siraEtiket}</span><i class="bi ${meta.ikon}"></i><span>${meta.ad}</span>`;
 
             const sag = document.createElement("div");
             sag.className = "d-flex flex-wrap align-items-center gap-1";
@@ -912,9 +1420,34 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
             altinaSelect.addEventListener("change", () => {
                 if (!altinaSelect.value) return;
-                icerikBloklari.splice(indeks + 1, 0, varsayilanBlokOlustur(altinaSelect.value));
-                bloklariCiz();
+                blokDizisi.splice(indeks + 1, 0, varsayilanBlokOlustur(altinaSelect.value));
+                yenidenCiz();
             });
+            sag.appendChild(altinaSelect);
+
+            if (blok.tip !== "ayirici" && derinlik < MAX_BLOK_DERINLIK) {
+                const icineSelect = document.createElement("select");
+                icineSelect.className = "form-select form-select-sm YazarInput";
+                icineSelect.style.width = "auto";
+                icineSelect.setAttribute("aria-label", "Kutunun içine bileşen ekle");
+                const icOpt = document.createElement("option");
+                icOpt.value = "";
+                icOpt.textContent = "+ İçine Ekle...";
+                icineSelect.appendChild(icOpt);
+                BLOK_TIPLERI.forEach((t) => {
+                    const opt = document.createElement("option");
+                    opt.value = t.tip;
+                    opt.textContent = t.ad;
+                    icineSelect.appendChild(opt);
+                });
+                icineSelect.addEventListener("change", () => {
+                    if (!icineSelect.value) return;
+                    if (!Array.isArray(blok.altBloklar)) blok.altBloklar = [];
+                    blok.altBloklar.push(varsayilanBlokOlustur(icineSelect.value));
+                    yenidenCiz();
+                });
+                sag.appendChild(icineSelect);
+            }
 
             const yukariBtn = document.createElement("button");
             yukariBtn.type = "button";
@@ -924,8 +1457,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             yukariBtn.disabled = indeks === 0;
             yukariBtn.addEventListener("click", () => {
                 if (indeks === 0) return;
-                [icerikBloklari[indeks - 1], icerikBloklari[indeks]] = [icerikBloklari[indeks], icerikBloklari[indeks - 1]];
-                bloklariCiz();
+                [blokDizisi[indeks - 1], blokDizisi[indeks]] = [blokDizisi[indeks], blokDizisi[indeks - 1]];
+                yenidenCiz();
             });
 
             const asagiBtn = document.createElement("button");
@@ -933,11 +1466,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             asagiBtn.className = "btn btn-sm KayitButonu py-0 px-2";
             asagiBtn.innerHTML = '<i class="bi bi-arrow-down"></i>';
             asagiBtn.title = "Aşağı Taşı";
-            asagiBtn.disabled = indeks === icerikBloklari.length - 1;
+            asagiBtn.disabled = indeks === blokDizisi.length - 1;
             asagiBtn.addEventListener("click", () => {
-                if (indeks >= icerikBloklari.length - 1) return;
-                [icerikBloklari[indeks + 1], icerikBloklari[indeks]] = [icerikBloklari[indeks], icerikBloklari[indeks + 1]];
-                bloklariCiz();
+                if (indeks >= blokDizisi.length - 1) return;
+                [blokDizisi[indeks + 1], blokDizisi[indeks]] = [blokDizisi[indeks], blokDizisi[indeks + 1]];
+                yenidenCiz();
             });
 
             const kopyaBtn = document.createElement("button");
@@ -947,8 +1480,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             kopyaBtn.title = "Bileşeni Çoğalt";
             kopyaBtn.addEventListener("click", () => {
                 const kopya = JSON.parse(JSON.stringify(blok));
-                icerikBloklari.splice(indeks + 1, 0, kopya);
-                bloklariCiz();
+                blokDizisi.splice(indeks + 1, 0, kopya);
+                yenidenCiz();
             });
 
             const silBtn = document.createElement("button");
@@ -957,14 +1490,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             silBtn.innerHTML = '<i class="bi bi-trash3"></i>';
             silBtn.title = "Bileşeni Sil";
             silBtn.addEventListener("click", () => {
-                icerikBloklari.splice(indeks, 1);
-                if (icerikBloklari.length === 0) {
-                    icerikBloklari.push(varsayilanBlokOlustur("paragraf"));
+                blokDizisi.splice(indeks, 1);
+                if (bosVarsayilanEkle && blokDizisi.length === 0) {
+                    blokDizisi.push(varsayilanBlokOlustur("paragraf"));
                 }
-                bloklariCiz();
+                yenidenCiz();
             });
 
-            sag.appendChild(altinaSelect);
             sag.appendChild(yukariBtn);
             sag.appendChild(asagiBtn);
             sag.appendChild(kopyaBtn);
@@ -974,27 +1506,69 @@ document.addEventListener("DOMContentLoaded", async function () {
             ust.appendChild(sag);
 
             kart.appendChild(ust);
-            kart.appendChild(blokGovdesiOlustur(blok));
-            bloklarListesiEl.appendChild(kart);
+            kart.appendChild(blokGovdesiOlustur(blok, derinlik, yenidenCiz));
+
+            if (blok.tip !== "ayirici" && Array.isArray(blok.altBloklar) && blok.altBloklar.length > 0 && derinlik < MAX_BLOK_DERINLIK) {
+                const altAlan = document.createElement("div");
+                altAlan.className = "YazarAltBlokAlani d-flex flex-column gap-2";
+                blokListesiCiz(altAlan, blok.altBloklar, derinlik + 1, false);
+                kart.appendChild(altAlan);
+            }
+
+            hedefEl.appendChild(kart);
         });
     }
 
-    function bloklariTemizleVeDogrula(zorunluMu = true) {
+    function bloklariCiz() {
+        blokListesiCiz(bloklarListesiEl, icerikBloklari, 0, true);
+    }
+
+    function metinVeHtmlTemizle(hamHtml, hamMetin) {
+        if (window.ZenginMetin) {
+            const temizHtml = hamHtml ? window.ZenginMetin.temizle(hamHtml) : "";
+            const duzMetin = temizHtml
+                ? window.ZenginMetin.duzMetneCevir(temizHtml).trim()
+                : String(hamMetin || "").trim();
+            return { metin: duzMetin, metinHtml: temizHtml };
+        }
+        return { metin: String(hamMetin || "").trim(), metinHtml: "" };
+    }
+
+    function metinVeyaHtmlYaz(el, metinHtml, metin) {
+        if (!el) return;
+        if (window.ZenginMetin && metinHtml) {
+            window.ZenginMetin.hedefeRenderEt(el, metinHtml, metin);
+        } else {
+            el.style.whiteSpace = "pre-line";
+            el.textContent = metin || "";
+        }
+    }
+
+    function blokDizisiniTemizle(dizi, derinlik = 0) {
         const temiz = [];
-        (icerikBloklari || []).forEach((b) => {
+        (Array.isArray(dizi) ? dizi : []).forEach((b) => {
             if (!b || !b.tip) return;
+            const altBloklar = (b.tip !== "ayirici" && derinlik < MAX_BLOK_DERINLIK && Array.isArray(b.altBloklar))
+                ? blokDizisiniTemizle(b.altBloklar, derinlik + 1)
+                : [];
+
             switch (b.tip) {
                 case "paragraf":
                 case "alt_baslik": {
-                    const metin = String(b.metin || "").trim();
-                    if (metin) temiz.push({ tip: b.tip, metin });
+                    const { metin, metinHtml } = metinVeHtmlTemizle(b.metinHtml, b.metin);
+                    if (metin || altBloklar.length > 0) {
+                        const obj = { tip: b.tip, metin };
+                        if (metinHtml) obj.metinHtml = metinHtml;
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
+                    }
                     break;
                 }
                 case "gorsel": {
                     const g = b.gorsel || {};
                     const deger = String(g.deger || "").trim();
-                    if (deger) {
-                        temiz.push({
+                    if (deger || altBloklar.length > 0) {
+                        const obj = {
                             tip: "gorsel",
                             hizalama: ["tam", "orta", "sol", "sag"].includes(b.hizalama) ? b.hizalama : "tam",
                             gorsel: {
@@ -1003,7 +1577,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                                 alt: String(g.alt || "").trim(),
                                 aciklama: String(g.aciklama || "").trim()
                             }
-                        });
+                        };
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
                     }
                     break;
                 }
@@ -1020,48 +1596,136 @@ document.addEventListener("DOMContentLoaded", async function () {
                             };
                         })
                         .filter(Boolean);
-                    if (ogeler.length > 0) temiz.push({ tip: "galeri", ogeler });
+                    if (ogeler.length > 0 || altBloklar.length > 0) {
+                        const obj = { tip: "galeri", ogeler };
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
+                    }
                     break;
                 }
                 case "alinti": {
-                    const metin = String(b.metin || "").trim();
-                    if (metin) temiz.push({ tip: "alinti", metin, kaynak: String(b.kaynak || "").trim() });
+                    const { metin, metinHtml } = metinVeHtmlTemizle(b.metinHtml, b.metin);
+                    if (metin || altBloklar.length > 0) {
+                        const obj = { tip: "alinti", metin, kaynak: String(b.kaynak || "").trim() };
+                        if (metinHtml) obj.metinHtml = metinHtml;
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
+                    }
                     break;
                 }
                 case "liste": {
                     const ogeler = (Array.isArray(b.ogeler) ? b.ogeler : [])
-                        .map((x) => String(x || "").trim())
+                        .map((x) => {
+                            if (x && typeof x === "object") {
+                                const { metin, metinHtml } = metinVeHtmlTemizle(x.metinHtml, x.metin);
+                                const maddeAlt = derinlik < MAX_BLOK_DERINLIK && Array.isArray(x.altBloklar)
+                                    ? blokDizisiniTemizle(x.altBloklar, derinlik + 1)
+                                    : [];
+                                if (!metin && maddeAlt.length === 0) return null;
+                                const ogeObj = { metin };
+                                if (metinHtml) ogeObj.metinHtml = metinHtml;
+                                if (maddeAlt.length > 0) ogeObj.altBloklar = maddeAlt;
+                                return ogeObj;
+                            }
+                            const metin = String(x || "").trim();
+                            return metin ? { metin } : null;
+                        })
                         .filter(Boolean);
-                    if (ogeler.length > 0) {
-                        temiz.push({ tip: "liste", listeTipi: b.listeTipi === "numarali" ? "numarali" : "madde", ogeler });
+                    if (ogeler.length > 0 || altBloklar.length > 0) {
+                        const obj = {
+                            tip: "liste",
+                            listeTipi: b.listeTipi === "numarali" ? "numarali" : "madde",
+                            ogeler
+                        };
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
                     }
                     break;
                 }
                 case "bilgi_kutusu": {
-                    const metin = String(b.metin || "").trim();
+                    const { metin, metinHtml } = metinVeHtmlTemizle(b.metinHtml, b.metin);
                     const baslik = String(b.baslik || "").trim();
-                    if (metin || baslik) {
-                        temiz.push({
+                    if (metin || baslik || altBloklar.length > 0) {
+                        const obj = {
                             tip: "bilgi_kutusu",
                             stil: ["info", "warning", "success"].includes(b.stil) ? b.stil : "info",
                             baslik,
                             metin
-                        });
+                        };
+                        if (metinHtml) obj.metinHtml = metinHtml;
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
                     }
                     break;
                 }
                 case "kod": {
                     const icerik = String(b.icerik || "").trim();
-                    if (icerik) temiz.push({ tip: "kod", baslik: String(b.baslik || "").trim(), icerik });
+                    if (icerik || altBloklar.length > 0) {
+                        const obj = { tip: "kod", baslik: String(b.baslik || "").trim(), icerik };
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
+                    }
                     break;
                 }
                 case "tablo": {
-                    const basliklar = (Array.isArray(b.basliklar) ? b.basliklar : []).map((x) => String(x || "").trim()).filter(Boolean);
-                    const satirlar = (Array.isArray(b.satirlar) ? b.satirlar : [])
-                        .map((s) => Array.isArray(s) ? s.map((c) => String(c || "").trim()) : [])
-                        .filter((s) => s.some(Boolean));
-                    if (basliklar.length > 0 || satirlar.length > 0) {
-                        temiz.push({ tip: "tablo", baslik: String(b.baslik || "").trim(), basliklar, satirlar });
+                    const ilkSatirBaslikMi = b.ilkSatirBaslikMi !== undefined
+                        ? Boolean(b.ilkSatirBaslikMi)
+                        : (Array.isArray(b.basliklar) && b.basliklar.length > 0);
+                    const hamBaslikHtml = Array.isArray(b.basliklarHtml) ? b.basliklarHtml : [];
+                    const basliklar = [];
+                    const basliklarHtml = [];
+                    let herhangiHtmlVar = false;
+
+                    if (ilkSatirBaslikMi) {
+                        (Array.isArray(b.basliklar) ? b.basliklar : []).forEach((x, idx) => {
+                            const { metin, metinHtml } = metinVeHtmlTemizle(hamBaslikHtml[idx], x);
+                            basliklar.push(metin);
+                            basliklarHtml.push(metinHtml || metin);
+                            if (metinHtml && metinHtml !== metin) herhangiHtmlVar = true;
+                        });
+                    }
+
+                    const hamSatirlarHtml = Array.isArray(b.satirlarHtml) ? b.satirlarHtml : [];
+                    const satirlar = [];
+                    const satirlarHtml = [];
+                    (Array.isArray(b.satirlar) ? b.satirlar : []).forEach((s, rIdx) => {
+                        if (!Array.isArray(s)) return;
+                        const htmlSatir = Array.isArray(hamSatirlarHtml[rIdx]) ? hamSatirlarHtml[rIdx] : [];
+                        const temizMetinSatir = [];
+                        const temizHtmlSatir = [];
+                        s.forEach((c, cIdx) => {
+                            const { metin, metinHtml } = metinVeHtmlTemizle(htmlSatir[cIdx], c);
+                            temizMetinSatir.push(metin);
+                            temizHtmlSatir.push(metinHtml || metin);
+                            if (metinHtml && metinHtml !== metin) herhangiHtmlVar = true;
+                        });
+                        if (temizMetinSatir.some(Boolean)) {
+                            satirlar.push(temizMetinSatir);
+                            satirlarHtml.push(temizHtmlSatir);
+                        }
+                    });
+
+                    const baslikDoluMu = basliklar.some(Boolean);
+                    const tabloBaslik = String(b.baslik || "").trim();
+                    const baslikSutunlari = Array.isArray(b.baslikSutunlari)
+                        ? [...new Set(b.baslikSutunlari.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n >= 0))].sort((a, x) => a - x)
+                        : [];
+
+                    if (baslikDoluMu || satirlar.length > 0 || altBloklar.length > 0) {
+                        const obj = {
+                            tip: "tablo",
+                            baslik: tabloBaslik,
+                            ilkSatirBaslikMi,
+                            baslikSutunlari,
+                            basliklar: ilkSatirBaslikMi ? basliklar : [],
+                            satirlar
+                        };
+                        if (herhangiHtmlVar) {
+                            if (ilkSatirBaslikMi) obj.basliklarHtml = basliklarHtml;
+                            obj.satirlarHtml = satirlarHtml;
+                        }
+                        if (altBloklar.length > 0) obj.altBloklar = altBloklar;
+                        temiz.push(obj);
                     }
                     break;
                 }
@@ -1071,12 +1735,211 @@ document.addEventListener("DOMContentLoaded", async function () {
                 }
             }
         });
+        return temiz;
+    }
 
-        const gercekIcerikVarMi = temiz.some((b) => b.tip !== "ayirici");
-        if (zorunluMu && !gercekIcerikVarMi) {
+    function gercekIcerikVarMiKontrolEt(dizi) {
+        return (Array.isArray(dizi) ? dizi : []).some((b) => {
+            if (!b || !b.tip) return false;
+            if (b.tip !== "ayirici") return true;
+            return false;
+        });
+    }
+
+    function bloklariTemizleVeDogrula(zorunluMu = true) {
+        const temiz = blokDizisiniTemizle(icerikBloklari, 0);
+        if (zorunluMu && !gercekIcerikVarMiKontrolEt(temiz)) {
             return { gecerli: false, mesaj: "Lütfen en az bir paragraf, görsel veya içerik bileşeni doldurun." };
         }
         return { gecerli: true, bloklar: temiz };
+    }
+
+    function onizlemeBloklariniCiz(hedefEl, bloklar, derinlik = 0) {
+        if (!hedefEl || !Array.isArray(bloklar)) return;
+
+        bloklar.forEach((b) => {
+            if (!b || !b.tip) return;
+            let altKonteyner = hedefEl;
+
+            if (b.tip === "paragraf") {
+                if (b.metin || b.metinHtml) {
+                    const p = document.createElement("p");
+                    p.className = "lh-lg mb-0";
+                    metinVeyaHtmlYaz(p, b.metinHtml, b.metin);
+                    hedefEl.appendChild(p);
+                }
+            } else if (b.tip === "alt_baslik") {
+                if (b.metin || b.metinHtml) {
+                    const h = document.createElement("h3");
+                    h.className = "h5 fw-bold mt-2 mb-0";
+                    metinVeyaHtmlYaz(h, b.metinHtml, b.metin);
+                    hedefEl.appendChild(h);
+                }
+            } else if (b.tip === "gorsel") {
+                if (b.gorsel && b.gorsel.deger) {
+                    const fig = document.createElement("figure");
+                    fig.className = "mb-0";
+                    const img = document.createElement("img");
+                    img.src = window.VeriYoneticisi.gorselUrlCoz(b.gorsel);
+                    img.alt = b.gorsel.alt || "";
+                    img.className = "img-fluid rounded-3 border w-100";
+                    img.style.maxHeight = "340px";
+                    img.style.objectFit = "cover";
+                    fig.appendChild(img);
+                    if (b.gorsel.aciklama) {
+                        const cap = document.createElement("figcaption");
+                        cap.className = "small opacity-75 text-center mt-1";
+                        cap.textContent = `${b.gorsel.aciklama} (Hizalama: ${b.hizalama || "tam"})`;
+                        fig.appendChild(cap);
+                    }
+                    hedefEl.appendChild(fig);
+                }
+            } else if (b.tip === "galeri") {
+                if (Array.isArray(b.ogeler) && b.ogeler.length > 0) {
+                    const row = document.createElement("div");
+                    row.className = "row g-2";
+                    b.ogeler.forEach((o) => {
+                        const col = document.createElement("div");
+                        col.className = b.ogeler.length === 1 ? "col-12" : "col-6";
+                        const img = document.createElement("img");
+                        img.src = window.VeriYoneticisi.gorselUrlCoz(o);
+                        img.alt = o.alt || "";
+                        img.className = "w-100 rounded-3 border";
+                        img.style.height = "160px";
+                        img.style.objectFit = "cover";
+                        col.appendChild(img);
+                        row.appendChild(col);
+                    });
+                    hedefEl.appendChild(row);
+                }
+            } else if (b.tip === "alinti") {
+                const bq = document.createElement("blockquote");
+                bq.className = "border-start border-4 border-primary ps-3 py-1 fst-italic mb-0";
+                if (b.metin || b.metinHtml) {
+                    const met = document.createElement("div");
+                    const icMetin = document.createElement("span");
+                    metinVeyaHtmlYaz(icMetin, b.metinHtml, b.metin);
+                    met.appendChild(document.createTextNode('"'));
+                    met.appendChild(icMetin);
+                    met.appendChild(document.createTextNode(`"${b.kaynak ? " — " + b.kaynak : ""}`));
+                    bq.appendChild(met);
+                }
+                hedefEl.appendChild(bq);
+                altKonteyner = bq;
+            } else if (b.tip === "liste") {
+                const lst = document.createElement(b.listeTipi === "numarali" ? "ol" : "ul");
+                lst.className = "mb-0 ps-4";
+                (b.ogeler || []).forEach((m) => {
+                    const li = document.createElement("li");
+                    li.className = "mb-2";
+                    if (m && typeof m === "object") {
+                        if (m.metin || m.metinHtml) {
+                            const div = document.createElement("div");
+                            metinVeyaHtmlYaz(div, m.metinHtml, m.metin);
+                            li.appendChild(div);
+                        }
+                        if (Array.isArray(m.altBloklar) && m.altBloklar.length > 0 && derinlik < MAX_BLOK_DERINLIK) {
+                            const ic = document.createElement("div");
+                            ic.className = "YazarAltBlokAlani d-flex flex-column gap-2 mt-2";
+                            onizlemeBloklariniCiz(ic, m.altBloklar, derinlik + 1);
+                            li.appendChild(ic);
+                        }
+                    } else {
+                        li.style.whiteSpace = "pre-line";
+                        li.textContent = String(m || "");
+                    }
+                    lst.appendChild(li);
+                });
+                hedefEl.appendChild(lst);
+            } else if (b.tip === "bilgi_kutusu") {
+                const box = document.createElement("div");
+                box.className = `alert alert-${b.stil || "info"} mb-0 small`;
+                if (b.baslik) {
+                    const st = document.createElement("strong");
+                    st.className = "d-block mb-1";
+                    st.textContent = b.baslik;
+                    box.appendChild(st);
+                }
+                if (b.metin || b.metinHtml) {
+                    const p = document.createElement("div");
+                    metinVeyaHtmlYaz(p, b.metinHtml, b.metin);
+                    box.appendChild(p);
+                }
+                hedefEl.appendChild(box);
+                altKonteyner = box;
+            } else if (b.tip === "kod") {
+                const pre = document.createElement("pre");
+                pre.className = "p-3 rounded-3 border small mb-0";
+                pre.style.backgroundColor = "var(--arka-plan)";
+                pre.textContent = (b.baslik ? `// ${b.baslik}\n` : "") + (b.icerik || "");
+                hedefEl.appendChild(pre);
+            } else if (b.tip === "tablo") {
+                const wrap = document.createElement("div");
+                if (b.baslik) {
+                    const tbBaslik = document.createElement("div");
+                    tbBaslik.className = "small fw-bold mb-1 opacity-75";
+                    tbBaslik.textContent = b.baslik;
+                    wrap.appendChild(tbBaslik);
+                }
+                const resp = document.createElement("div");
+                resp.className = "table-responsive";
+                const tbl = document.createElement("table");
+                tbl.className = "table table-bordered table-sm mb-0 small";
+                const baslikSutunlari = Array.isArray(b.baslikSutunlari) ? b.baslikSutunlari : [];
+                const ilkSatirBaslikMi = b.ilkSatirBaslikMi !== undefined
+                    ? Boolean(b.ilkSatirBaslikMi)
+                    : (Array.isArray(b.basliklar) && b.basliklar.length > 0);
+
+                const basliklarHtml = Array.isArray(b.basliklarHtml) ? b.basliklarHtml : [];
+                const satirlarHtml = Array.isArray(b.satirlarHtml) ? b.satirlarHtml : [];
+                if (ilkSatirBaslikMi && Array.isArray(b.basliklar) && b.basliklar.length > 0) {
+                    const thd = document.createElement("thead");
+                    const tr = document.createElement("tr");
+                    b.basliklar.forEach((h, cIdx) => {
+                        const th = document.createElement("th");
+                        metinVeyaHtmlYaz(th, basliklarHtml[cIdx], h);
+                        tr.appendChild(th);
+                    });
+                    thd.appendChild(tr);
+                    tbl.appendChild(thd);
+                }
+                if (Array.isArray(b.satirlar) && b.satirlar.length > 0) {
+                    const tbd = document.createElement("tbody");
+                    b.satirlar.forEach((s, rIdx) => {
+                        const tr = document.createElement("tr");
+                        const htmlSatir = Array.isArray(satirlarHtml[rIdx]) ? satirlarHtml[rIdx] : [];
+                        (Array.isArray(s) ? s : []).forEach((c, cIdx) => {
+                            const hucre = baslikSutunlari.includes(cIdx)
+                                ? document.createElement("th")
+                                : document.createElement("td");
+                            if (baslikSutunlari.includes(cIdx)) {
+                                hucre.setAttribute("scope", "row");
+                                hucre.className = "YazarTabloBaslikHucre";
+                            }
+                            metinVeyaHtmlYaz(hucre, htmlSatir[cIdx], c);
+                            tr.appendChild(hucre);
+                        });
+                        tbd.appendChild(tr);
+                    });
+                    tbl.appendChild(tbd);
+                }
+                resp.appendChild(tbl);
+                wrap.appendChild(resp);
+                hedefEl.appendChild(wrap);
+            } else if (b.tip === "ayirici") {
+                const d = document.createElement("div");
+                d.className = "text-center small opacity-75 border-top pt-2";
+                d.textContent = b.etiket ? `— ${b.etiket} —` : "— Bölüm Sonu —";
+                hedefEl.appendChild(d);
+            }
+
+            if (Array.isArray(b.altBloklar) && b.altBloklar.length > 0 && derinlik < MAX_BLOK_DERINLIK) {
+                const altAlan = document.createElement("div");
+                altAlan.className = "YazarAltBlokAlani d-flex flex-column gap-2 mt-2";
+                onizlemeBloklariniCiz(altAlan, b.altBloklar, derinlik + 1);
+                altKonteyner.appendChild(altAlan);
+            }
+        });
     }
 
     function canliOnizlemeAc() {
@@ -1113,119 +1976,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 p.textContent = "Henüz görüntülenecek içerik bileşeni bulunmuyor.";
                 blokAlan.appendChild(p);
             } else {
-                bloklar.forEach((b) => {
-                    if (b.tip === "paragraf") {
-                        const p = document.createElement("p");
-                        p.className = "lh-lg mb-0";
-                        p.textContent = b.metin;
-                        blokAlan.appendChild(p);
-                    } else if (b.tip === "alt_baslik") {
-                        const h = document.createElement("h3");
-                        h.className = "h5 fw-bold mt-2 mb-0";
-                        h.textContent = b.metin;
-                        blokAlan.appendChild(h);
-                    } else if (b.tip === "gorsel") {
-                        const fig = document.createElement("figure");
-                        fig.className = "mb-0";
-                        const img = document.createElement("img");
-                        img.src = window.VeriYoneticisi.gorselUrlCoz(b.gorsel);
-                        img.alt = b.gorsel.alt || "";
-                        img.className = "img-fluid rounded-3 border w-100";
-                        img.style.maxHeight = "340px";
-                        img.style.objectFit = "cover";
-                        fig.appendChild(img);
-                        if (b.gorsel.aciklama) {
-                            const cap = document.createElement("figcaption");
-                            cap.className = "small opacity-75 text-center mt-1";
-                            cap.textContent = `${b.gorsel.aciklama} (Hizalama: ${b.hizalama || "tam"})`;
-                            fig.appendChild(cap);
-                        }
-                        blokAlan.appendChild(fig);
-                    } else if (b.tip === "galeri") {
-                        const row = document.createElement("div");
-                        row.className = "row g-2";
-                        b.ogeler.forEach((o) => {
-                            const col = document.createElement("div");
-                            col.className = b.ogeler.length === 1 ? "col-12" : "col-6";
-                            const img = document.createElement("img");
-                            img.src = window.VeriYoneticisi.gorselUrlCoz(o);
-                            img.alt = o.alt || "";
-                            img.className = "w-100 rounded-3 border";
-                            img.style.height = "160px";
-                            img.style.objectFit = "cover";
-                            col.appendChild(img);
-                            row.appendChild(col);
-                        });
-                        blokAlan.appendChild(row);
-                    } else if (b.tip === "alinti") {
-                        const bq = document.createElement("blockquote");
-                        bq.className = "border-start border-4 border-primary ps-3 py-1 fst-italic mb-0";
-                        bq.textContent = `"${b.metin}"${b.kaynak ? " — " + b.kaynak : ""}`;
-                        blokAlan.appendChild(bq);
-                    } else if (b.tip === "liste") {
-                        const lst = document.createElement(b.listeTipi === "numarali" ? "ol" : "ul");
-                        lst.className = "mb-0 ps-4";
-                        b.ogeler.forEach((m) => {
-                            const li = document.createElement("li");
-                            li.textContent = m;
-                            lst.appendChild(li);
-                        });
-                        blokAlan.appendChild(lst);
-                    } else if (b.tip === "bilgi_kutusu") {
-                        const box = document.createElement("div");
-                        box.className = `alert alert-${b.stil || "info"} mb-0 small`;
-                        if (b.baslik) {
-                            const st = document.createElement("strong");
-                            st.className = "d-block mb-1";
-                            st.textContent = b.baslik;
-                            box.appendChild(st);
-                        }
-                        box.appendChild(document.createTextNode(b.metin || ""));
-                        blokAlan.appendChild(box);
-                    } else if (b.tip === "kod") {
-                        const pre = document.createElement("pre");
-                        pre.className = "p-3 rounded-3 border small mb-0";
-                        pre.style.backgroundColor = "var(--arka-plan)";
-                        pre.textContent = (b.baslik ? `// ${b.baslik}\n` : "") + b.icerik;
-                        blokAlan.appendChild(pre);
-                    } else if (b.tip === "tablo") {
-                        const wrap = document.createElement("div");
-                        wrap.className = "table-responsive";
-                        const tbl = document.createElement("table");
-                        tbl.className = "table table-bordered table-sm mb-0 small";
-                        if (b.basliklar.length > 0) {
-                            const thd = document.createElement("thead");
-                            const tr = document.createElement("tr");
-                            b.basliklar.forEach((h) => {
-                                const th = document.createElement("th");
-                                th.textContent = h;
-                                tr.appendChild(th);
-                            });
-                            thd.appendChild(tr);
-                            tbl.appendChild(thd);
-                        }
-                        if (b.satirlar.length > 0) {
-                            const tbd = document.createElement("tbody");
-                            b.satirlar.forEach((s) => {
-                                const tr = document.createElement("tr");
-                                s.forEach((c) => {
-                                    const td = document.createElement("td");
-                                    td.textContent = c;
-                                    tr.appendChild(td);
-                                });
-                                tbd.appendChild(tr);
-                            });
-                            tbl.appendChild(tbd);
-                        }
-                        wrap.appendChild(tbl);
-                        blokAlan.appendChild(wrap);
-                    } else if (b.tip === "ayirici") {
-                        const d = document.createElement("div");
-                        d.className = "text-center small opacity-75 border-top pt-2";
-                        d.textContent = b.etiket ? `— ${b.etiket} —` : "— Bölüm Sonu —";
-                        blokAlan.appendChild(d);
-                    }
-                });
+                onizlemeBloklariniCiz(blokAlan, bloklar, 0);
             }
         }
 
@@ -1261,12 +2012,37 @@ document.addEventListener("DOMContentLoaded", async function () {
         bloklariCiz();
     }
 
+    function etkinHaberDurumu(haber) {
+        if (!haber) return "taslak";
+        if (haber.durum === "yayinda" && haber.gorunurMu === false) return "gizli";
+        return haber.durum || "yayinda";
+    }
+
+    function bekleyenDuzenlemeOnayiVarMi(haber) {
+        return Boolean(haber && haber.duzenlemeOnayBekliyor && haber.bekleyenDuzenleme);
+    }
+
+    function bekleyenDuzenlemeDurumuAl(haber) {
+        if (!haber || !haber.bekleyenDuzenleme) return null;
+        return haber.duzenlemeDurumu || null;
+    }
+
     function haberiFormaYukle(haber) {
         if (!haber) return;
         mesajiTemizle();
 
-        // Bekleyen düzenlemesi varsa son düzenlenmiş taslağı, yoksa mevcut haberi yükle
-        const kaynak = (haber.duzenlemeOnayBekliyor && haber.bekleyenDuzenleme)
+        const etkinDurum = etkinHaberDurumu(haber);
+        const duzDurum = bekleyenDuzenlemeDurumuAl(haber);
+
+        // Bekleyen düzenleme/taslak/revize varsa onu, yoksa mevcut haberi yükle
+        const bekleyenDuzModu = Boolean(
+            haber.bekleyenDuzenleme &&
+            (bekleyenDuzenlemeOnayiVarMi(haber) ||
+                duzDurum === "taslak" ||
+                duzDurum === "revize" ||
+                duzDurum === "reddedildi")
+        );
+        const kaynak = bekleyenDuzModu
             ? { ...haber, ...haber.bekleyenDuzenleme }
             : haber;
 
@@ -1318,17 +2094,21 @@ document.addEventListener("DOMContentLoaded", async function () {
             formBaslikEl.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Haberi Düzenle (Onaya Gider)';
         }
         if (formAltBilgiEl) {
-            formAltBilgiEl.textContent = (haber.durum === "yayinda" || haber.durum === "gizli")
-                ? "Bu haber onaylı durumda. Yaptığınız değişiklikler admin onayına gidecek, onaylanana kadar mevcut sürüm korunacaktır."
+            formAltBilgiEl.textContent = (etkinDurum === "yayinda" || etkinDurum === "gizli")
+                ? "Bu haber onaylı durumda. Değişiklikleri taslak olarak kaydedebilir veya admin onayına gönderebilirsiniz; onaylanana kadar mevcut sürüm korunacaktır."
                 : "Değişiklikleri taslak olarak kaydedebilir veya doğrudan admin onayına gönderebilirsiniz.";
         }
         if (formTaslakBtn) {
-            formTaslakBtn.classList.toggle("d-none", haber.durum === "yayinda" || haber.durum === "gizli");
+            formTaslakBtn.classList.remove("d-none");
         }
         if (formGonderBtn) {
             formGonderBtn.innerHTML = '<i class="bi bi-send-check me-1"></i>Düzenlemeyi Onaya Gönder';
         }
         if (duzenlemeIptalBtn) duzenlemeIptalBtn.classList.remove("d-none");
+
+        if ((etkinDurum === "revize" || duzDurum === "revize") && haber.revizeMesaji) {
+            mesajGoster("warning", `Admin Revize Notu: ${haber.revizeMesaji}`, false);
+        }
 
         formEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -1338,15 +2118,125 @@ document.addEventListener("DOMContentLoaded", async function () {
             .filter((h) => h.yazar && h.yazar.id === aktifKullanici.id);
     }
 
+    function listeKategoriFiltresiniDoldur() {
+        if (!listeKategoriSelect) return;
+        const oncekiDeger = listeKategoriSelect.value || aktifKategoriFiltre || "tumu";
+        const kategoriler = window.VeriYoneticisi.kategorileriGetir();
+        listeKategoriSelect.replaceChildren();
+
+        const tumOpt = document.createElement("option");
+        tumOpt.value = "tumu";
+        tumOpt.textContent = "Tüm Kategoriler";
+        listeKategoriSelect.appendChild(tumOpt);
+
+        kategoriler.forEach((kat) => {
+            const opt = document.createElement("option");
+            opt.value = kat.id;
+            opt.textContent = kat.ad;
+            listeKategoriSelect.appendChild(opt);
+        });
+
+        const gecerliMi = oncekiDeger === "tumu" || kategoriler.some((k) => k.id === oncekiDeger);
+        aktifKategoriFiltre = gecerliMi ? oncekiDeger : "tumu";
+        listeKategoriSelect.value = aktifKategoriFiltre;
+    }
+
+    function sayfaDugmeleriDizisi(sayfa, toplamSayfa) {
+        if (toplamSayfa <= 7) {
+            return Array.from({ length: toplamSayfa }, (_, i) => i + 1);
+        }
+        const dugmeler = [1];
+        const sol = Math.max(2, sayfa - 1);
+        const sag = Math.min(toplamSayfa - 1, sayfa + 1);
+        if (sol > 2) dugmeler.push("...");
+        for (let i = sol; i <= sag; i++) dugmeler.push(i);
+        if (sag < toplamSayfa - 1) dugmeler.push("...");
+        dugmeler.push(toplamSayfa);
+        return dugmeler;
+    }
+
+    function sayfalamaCiz(toplamEleman, toplamSayfa, baslangic, bitis) {
+        if (!listeSayfalamaEl) return;
+        listeSayfalamaEl.replaceChildren();
+
+        if (toplamEleman <= 0) {
+            listeSayfalamaEl.classList.add("d-none");
+            return;
+        }
+
+        listeSayfalamaEl.classList.remove("d-none");
+        const sarma = document.createElement("div");
+        sarma.className = "d-flex flex-wrap justify-content-between align-items-center gap-2";
+
+        const bilgi = document.createElement("span");
+        bilgi.className = "small opacity-75";
+        bilgi.textContent = `${baslangic + 1}–${bitis} / Toplam ${toplamEleman} haber (Sayfa ${aktifSayfa} / ${toplamSayfa})`;
+        sarma.appendChild(bilgi);
+
+        if (toplamSayfa > 1) {
+            const nav = document.createElement("nav");
+            nav.className = "d-flex flex-wrap align-items-center gap-1";
+            nav.setAttribute("aria-label", "Yazar haberleri sayfalama");
+
+            const dugmeOlustur = (etiketHtml, hedefSayfa, devreDisi, aktifMi, ariaEtiket) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `YazarSayfaBtn${aktifMi ? " Aktif" : ""}`;
+                btn.innerHTML = etiketHtml;
+                btn.disabled = Boolean(devreDisi);
+                if (ariaEtiket) btn.setAttribute("aria-label", ariaEtiket);
+                if (aktifMi) btn.setAttribute("aria-current", "page");
+                if (!devreDisi && !aktifMi) {
+                    btn.addEventListener("click", () => {
+                        aktifSayfa = hedefSayfa;
+                        ozetVeListeyiCiz();
+                        if (haberlerimBolumEl) {
+                            haberlerimBolumEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                    });
+                }
+                return btn;
+            };
+
+            nav.appendChild(dugmeOlustur('<i class="bi bi-chevron-left"></i>', aktifSayfa - 1, aktifSayfa <= 1, false, "Önceki sayfa"));
+
+            sayfaDugmeleriDizisi(aktifSayfa, toplamSayfa).forEach((oge) => {
+                if (oge === "...") {
+                    const nokta = document.createElement("span");
+                    nokta.className = "px-1 small opacity-75";
+                    nokta.textContent = "…";
+                    nav.appendChild(nokta);
+                } else {
+                    nav.appendChild(dugmeOlustur(String(oge), oge, false, oge === aktifSayfa, `Sayfa ${oge}`));
+                }
+            });
+
+            nav.appendChild(dugmeOlustur('<i class="bi bi-chevron-right"></i>', aktifSayfa + 1, aktifSayfa >= toplamSayfa, false, "Sonraki sayfa"));
+            sarma.appendChild(nav);
+        }
+
+        listeSayfalamaEl.appendChild(sarma);
+    }
+
+    function filtreSifirlaBtnGuncelle() {
+        if (!filtreSifirlaBtn) return;
+        const sorgu = listeAramaInput ? listeAramaInput.value.trim() : "";
+        const filtreAktif = aktifFiltre !== "tumu" ||
+            aktifKategoriFiltre !== "tumu" ||
+            aktifSiralama !== "yeni" ||
+            sorgu.length > 0;
+        filtreSifirlaBtn.classList.toggle("d-none", !filtreAktif);
+    }
+
     function ozetVeListeyiCiz() {
         const yazarHaberleri = yazarHaberleriniGetir();
-        const bekleyenYeni = yazarHaberleri.filter((h) => h.durum === "onay_bekliyor").length;
-        const bekleyenDuzenleme = yazarHaberleri.filter((h) => Boolean(h.duzenlemeOnayBekliyor)).length;
-        const yayinda = yazarHaberleri.filter((h) => h.durum === "yayinda").length;
-        const gizli = yazarHaberleri.filter((h) => h.durum === "gizli").length;
-        const revize = yazarHaberleri.filter((h) => h.durum === "revize").length;
-        const taslak = yazarHaberleri.filter((h) => h.durum === "taslak").length;
-        const iptal = yazarHaberleri.filter((h) => h.durum === "reddedildi").length;
+        const bekleyenYeni = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "onay_bekliyor").length;
+        const bekleyenDuzenleme = yazarHaberleri.filter((h) => bekleyenDuzenlemeOnayiVarMi(h)).length;
+        const yayinda = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "yayinda").length;
+        const gizli = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "gizli").length;
+        const revize = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "revize" || bekleyenDuzenlemeDurumuAl(h) === "revize").length;
+        const taslak = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "taslak" || bekleyenDuzenlemeDurumuAl(h) === "taslak").length;
+        const iptal = yazarHaberleri.filter((h) => etkinHaberDurumu(h) === "reddedildi" || bekleyenDuzenlemeDurumuAl(h) === "reddedildi").length;
 
         if (ozetAlani) {
             ozetAlani.replaceChildren();
@@ -1366,28 +2256,76 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
         }
 
+        filtreSifirlaBtnGuncelle();
+
         const sorgu = turkceKucult(listeAramaInput ? listeAramaInput.value : "").trim();
         const suzulmus = yazarHaberleri.filter((h) => {
-            const onayBekliyorMu = h.durum === "onay_bekliyor" || Boolean(h.duzenlemeOnayBekliyor);
+            const etkinDurum = etkinHaberDurumu(h);
+            const duzDurum = bekleyenDuzenlemeDurumuAl(h);
+            const onayBekliyorMu = etkinDurum === "onay_bekliyor" || bekleyenDuzenlemeOnayiVarMi(h);
             if (aktifFiltre === "onay" && !onayBekliyorMu) return false;
-            if (aktifFiltre === "yayinda" && h.durum !== "yayinda") return false;
-            if (aktifFiltre === "gizli" && h.durum !== "gizli") return false;
-            if (aktifFiltre === "revize" && h.durum !== "revize") return false;
-            if (aktifFiltre === "taslak" && h.durum !== "taslak") return false;
-            if (aktifFiltre === "reddedildi" && h.durum !== "reddedildi") return false;
+            if (aktifFiltre === "yayinda" && etkinDurum !== "yayinda") return false;
+            if (aktifFiltre === "gizli" && etkinDurum !== "gizli") return false;
+            if (aktifFiltre === "revize" && etkinDurum !== "revize" && duzDurum !== "revize") return false;
+            if (aktifFiltre === "taslak" && etkinDurum !== "taslak" && duzDurum !== "taslak") return false;
+            if (aktifFiltre === "reddedildi" && etkinDurum !== "reddedildi" && duzDurum !== "reddedildi") return false;
+
+            if (aktifKategoriFiltre !== "tumu") {
+                const mevcutKatlar = haberKategoriIdleriniAl(h);
+                const bekleyenKatlar = h.bekleyenDuzenleme ? haberKategoriIdleriniAl(h.bekleyenDuzenleme) : [];
+                if (!mevcutKatlar.includes(aktifKategoriFiltre) && !bekleyenKatlar.includes(aktifKategoriFiltre)) {
+                    return false;
+                }
+            }
+
             if (!sorgu) return true;
+            const blokMetniFn = typeof window.VeriYoneticisi._icerikBlokMetniniTopla === "function"
+                ? (bloklar) => window.VeriYoneticisi._icerikBlokMetniniTopla(bloklar)
+                : () => "";
             const birlesik = [
                 h.baslik,
                 h.ozet,
+                h.bekleyenDuzenleme && h.bekleyenDuzenleme.baslik,
+                h.bekleyenDuzenleme && h.bekleyenDuzenleme.ozet,
                 ...haberKategoriAdlariniAl(h),
-                ...(h.etiketler || [])
+                ...(h.bekleyenDuzenleme ? haberKategoriAdlariniAl(h.bekleyenDuzenleme) : []),
+                ...(h.etiketler || []),
+                ...(h.bekleyenDuzenleme && Array.isArray(h.bekleyenDuzenleme.etiketler) ? h.bekleyenDuzenleme.etiketler : []),
+                blokMetniFn(h.icerikBloklari),
+                h.bekleyenDuzenleme ? blokMetniFn(h.bekleyenDuzenleme.icerikBloklari) : ""
             ].join(" ");
             return turkceKucult(birlesik).includes(sorgu);
+        });
+
+        suzulmus.sort((a, b) => {
+            if (aktifSiralama === "eski") {
+                return String(a.yayinTarihi || "").localeCompare(String(b.yayinTarihi || ""));
+            }
+            if (aktifSiralama === "baslik_az") {
+                const bA = (a.bekleyenDuzenleme && a.bekleyenDuzenleme.baslik) || a.baslik || "";
+                const bB = (b.bekleyenDuzenleme && b.bekleyenDuzenleme.baslik) || b.baslik || "";
+                return bA.localeCompare(bB, "tr-TR");
+            }
+            if (aktifSiralama === "baslik_za") {
+                const bA = (a.bekleyenDuzenleme && a.bekleyenDuzenleme.baslik) || a.baslik || "";
+                const bB = (b.bekleyenDuzenleme && b.bekleyenDuzenleme.baslik) || b.baslik || "";
+                return bB.localeCompare(bA, "tr-TR");
+            }
+            return String(b.yayinTarihi || "").localeCompare(String(a.yayinTarihi || ""));
         });
 
         if (listeSayacEl) {
             listeSayacEl.textContent = `${suzulmus.length} Haber`;
         }
+
+        const toplamSayfa = Math.max(1, Math.ceil(suzulmus.length / SAYFA_BOYUTU));
+        if (aktifSayfa > toplamSayfa) aktifSayfa = toplamSayfa;
+        if (aktifSayfa < 1) aktifSayfa = 1;
+        const baslangic = (aktifSayfa - 1) * SAYFA_BOYUTU;
+        const gosterilecek = suzulmus.slice(baslangic, baslangic + SAYFA_BOYUTU);
+        const bitis = baslangic + gosterilecek.length;
+
+        sayfalamaCiz(suzulmus.length, toplamSayfa, baslangic, bitis);
 
         if (!haberlerListesiEl) return;
         haberlerListesiEl.replaceChildren();
@@ -1400,8 +2338,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        suzulmus.forEach((haber) => {
-            const gosterilen = (haber.duzenlemeOnayBekliyor && haber.bekleyenDuzenleme)
+        gosterilecek.forEach((haber) => {
+            const etkinDurum = etkinHaberDurumu(haber);
+            const duzOnayBekliyor = bekleyenDuzenlemeOnayiVarMi(haber);
+            const duzDurum = bekleyenDuzenlemeDurumuAl(haber);
+            const duzenlemeVarMi = Boolean(
+                haber.bekleyenDuzenleme &&
+                (duzOnayBekliyor ||
+                    duzDurum === "taslak" ||
+                    duzDurum === "revize" ||
+                    duzDurum === "reddedildi")
+            );
+            const gosterilen = duzenlemeVarMi
                 ? { ...haber, ...haber.bekleyenDuzenleme }
                 : haber;
 
@@ -1422,24 +2370,32 @@ document.addEventListener("DOMContentLoaded", async function () {
             ustRozetler.className = "d-flex flex-wrap align-items-center gap-1 mb-2";
 
             const durumRozet = document.createElement("span");
-            if (haber.duzenlemeOnayBekliyor) {
+            const anaDurumOnEk = etkinDurum === "gizli" ? "Gizli" : "Yayında";
+            if (duzOnayBekliyor) {
                 durumRozet.className = "badge text-bg-warning text-dark";
-                durumRozet.textContent = haber.durum === "gizli"
-                    ? "Gizli (Düzenleme Onay Bekliyor)"
-                    : "Yayında (Düzenleme Onay Bekliyor)";
-            } else if (haber.durum === "onay_bekliyor") {
+                durumRozet.textContent = `${anaDurumOnEk} (Düzenleme Onay Bekliyor)`;
+            } else if (duzDurum === "taslak") {
+                durumRozet.className = "badge text-bg-secondary";
+                durumRozet.textContent = `${anaDurumOnEk} (Düzenleme Taslağı)`;
+            } else if (duzDurum === "revize") {
+                durumRozet.className = "badge text-bg-danger";
+                durumRozet.textContent = `${anaDurumOnEk} (Düzenleme Revizesi)`;
+            } else if (duzDurum === "reddedildi") {
+                durumRozet.className = "badge text-bg-dark";
+                durumRozet.textContent = `${anaDurumOnEk} (Düzenleme İptal Edildi)`;
+            } else if (etkinDurum === "onay_bekliyor") {
                 durumRozet.className = "badge text-bg-warning text-dark";
                 durumRozet.textContent = "Onay Bekliyor";
-            } else if (haber.durum === "yayinda") {
+            } else if (etkinDurum === "yayinda") {
                 durumRozet.className = "badge text-bg-success";
                 durumRozet.textContent = "Yayında";
-            } else if (haber.durum === "gizli") {
+            } else if (etkinDurum === "gizli") {
                 durumRozet.className = "badge text-bg-info text-dark";
                 durumRozet.textContent = "Gizli";
-            } else if (haber.durum === "revize") {
+            } else if (etkinDurum === "revize") {
                 durumRozet.className = "badge text-bg-danger";
                 durumRozet.textContent = "Revize İstendi";
-            } else if (haber.durum === "reddedildi") {
+            } else if (etkinDurum === "reddedildi") {
                 durumRozet.className = "badge text-bg-dark";
                 durumRozet.textContent = "İptal Edildi";
             } else {
@@ -1480,7 +2436,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             icerik.appendChild(baslikH3);
             icerik.appendChild(ozetP);
 
-            if (haber.durum === "revize" && haber.revizeMesaji) {
+            if ((etkinDurum === "revize" || duzDurum === "revize") && haber.revizeMesaji) {
                 const revizeKutu = document.createElement("div");
                 revizeKutu.className = "alert alert-warning py-2 px-3 small mb-2";
                 const ikon = document.createElement("i");
@@ -1509,20 +2465,20 @@ document.addEventListener("DOMContentLoaded", async function () {
             duzenleBtn.addEventListener("click", () => haberiFormaYukle(haber));
             aksiyonlar.appendChild(duzenleBtn);
 
-            if (haber.durum === "onay_bekliyor" || haber.duzenlemeOnayBekliyor) {
+            if (etkinDurum === "onay_bekliyor" || duzOnayBekliyor) {
                 const iptalBtn = document.createElement("button");
                 iptalBtn.type = "button";
                 iptalBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold btn-outline-warning";
-                iptalBtn.innerHTML = haber.duzenlemeOnayBekliyor
+                iptalBtn.innerHTML = duzOnayBekliyor
                     ? '<i class="bi bi-x-circle me-1"></i>Düzenlemeyi Geri Çek'
                     : '<i class="bi bi-arrow-counterclockwise me-1"></i>Onaydan Geri Çek';
                 iptalBtn.addEventListener("click", () => {
-                    if (haber.duzenlemeOnayBekliyor) {
+                    if (duzOnayBekliyor) {
                         window.VeriYoneticisi.haberGuncelle(haber.id, {
                             duzenlemeOnayBekliyor: false,
-                            bekleyenDuzenleme: null
+                            duzenlemeDurumu: "taslak"
                         });
-                        mesajGoster("info", `"${haber.baslik}" için düzenleme onayı geri çekildi. Yayındaki sürüm korundu.`);
+                        mesajGoster("info", `"${haber.baslik}" için düzenleme onayı geri çekildi ve taslak olarak saklandı. Yayındaki sürüm korundu.`);
                     } else {
                         window.VeriYoneticisi.haberGuncelle(haber.id, {
                             durum: "taslak"
@@ -1535,24 +2491,27 @@ document.addEventListener("DOMContentLoaded", async function () {
                 aksiyonlar.appendChild(iptalBtn);
             }
 
-            if (haber.durum === "taslak" || haber.durum === "revize" || haber.durum === "reddedildi") {
+            const onayliDuzenlemeTaslakMi = (etkinDurum === "yayinda" || etkinDurum === "gizli") &&
+                (duzDurum === "taslak" || duzDurum === "revize" || duzDurum === "reddedildi") &&
+                haber.bekleyenDuzenleme;
+
+            if (etkinDurum === "taslak" || etkinDurum === "revize" || etkinDurum === "reddedildi" || onayliDuzenlemeTaslakMi) {
                 const tekrarBtn = document.createElement("button");
                 tekrarBtn.type = "button";
                 tekrarBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold GirisButonu";
-                tekrarBtn.innerHTML = haber.durum === "taslak"
-                    ? '<i class="bi bi-send me-1"></i>Onaya Gönder'
-                    : '<i class="bi bi-send me-1"></i>Tekrar Onaya Gönder';
+                tekrarBtn.innerHTML = onayliDuzenlemeTaslakMi
+                    ? '<i class="bi bi-send me-1"></i>Düzenlemeyi Onaya Gönder'
+                    : (etkinDurum === "taslak"
+                        ? '<i class="bi bi-send me-1"></i>Onaya Gönder'
+                        : '<i class="bi bi-send me-1"></i>Tekrar Onaya Gönder');
                 tekrarBtn.addEventListener("click", () => {
-                    const baslikGecerli = String(haber.baslik || "").trim().length >= 5;
-                    const ozetGecerli = String(haber.ozet || "").trim().length >= 10;
-                    const katGecerli = haberKategoriIdleriniAl(haber).length > 0;
-                    const icerikGecerli = Array.isArray(haber.icerikBloklari) && haber.icerikBloklari.some((b) => {
-                        if (!b || !b.tip || b.tip === "ayirici") return false;
-                        if (b.tip === "gorsel") return Boolean(b.gorsel && String(b.gorsel.deger || "").trim());
-                        if (b.tip === "galeri" || b.tip === "liste") return Array.isArray(b.ogeler) && b.ogeler.length > 0;
-                        if (b.tip === "tablo") return (Array.isArray(b.basliklar) && b.basliklar.length > 0) || (Array.isArray(b.satirlar) && b.satirlar.length > 0);
-                        return Boolean(String(b.metin || b.icerik || b.baslik || "").trim());
-                    });
+                    const kontrolHedef = onayliDuzenlemeTaslakMi ? gosterilen : haber;
+                    const baslikGecerli = String(kontrolHedef.baslik || "").trim().length >= 5;
+                    const ozetGecerli = String(kontrolHedef.ozet || "").trim().length >= 10;
+                    const katGecerli = haberKategoriIdleriniAl(kontrolHedef).length > 0;
+                    const icerikGecerli = gercekIcerikVarMiKontrolEt(
+                        blokDizisiniTemizle(kontrolHedef.icerikBloklari, 0)
+                    );
 
                     if (!baslikGecerli || !ozetGecerli || !katGecerli || !icerikGecerli) {
                         haberiFormaYukle(haber);
@@ -1560,18 +2519,48 @@ document.addEventListener("DOMContentLoaded", async function () {
                         return;
                     }
 
-                    window.VeriYoneticisi.haberGuncelle(haber.id, {
-                        durum: "onay_bekliyor",
-                        revizeMesaji: ""
-                    });
+                    if (onayliDuzenlemeTaslakMi) {
+                        window.VeriYoneticisi.haberGuncelle(haber.id, {
+                            duzenlemeOnayBekliyor: true,
+                            duzenlemeDurumu: "onay_bekliyor",
+                            revizeMesaji: ""
+                        });
+                        mesajGoster("success", `"${kontrolHedef.baslik}" düzenlemesi admin onayına gönderildi.`);
+                    } else {
+                        window.VeriYoneticisi.haberGuncelle(haber.id, {
+                            durum: "onay_bekliyor",
+                            revizeMesaji: ""
+                        });
+                        mesajGoster("success", `"${haber.baslik}" admin onayına gönderildi.`);
+                    }
                     window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
-                    mesajGoster("success", `"${haber.baslik}" admin onayına gönderildi.`);
                     ozetVeListeyiCiz();
                 });
                 aksiyonlar.appendChild(tekrarBtn);
             }
 
-            if (haber.durum === "yayinda") {
+            if (onayliDuzenlemeTaslakMi) {
+                const taslakTemizleBtn = document.createElement("button");
+                taslakTemizleBtn.type = "button";
+                taslakTemizleBtn.className = "btn btn-sm rounded-pill px-3 fw-semibold btn-outline-secondary";
+                taslakTemizleBtn.innerHTML = '<i class="bi bi-eraser me-1"></i>Düzenlemeyi At';
+                taslakTemizleBtn.addEventListener("click", () => {
+                    if (!window.confirm("Bekleyen düzenleme taslağını silip yayındaki sürümü olduğu gibi bırakmak istiyor musunuz?")) return;
+                    window.VeriYoneticisi.haberGuncelle(haber.id, {
+                        duzenlemeOnayBekliyor: false,
+                        duzenlemeDurumu: null,
+                        bekleyenDuzenleme: null,
+                        revizeMesaji: ""
+                    });
+                    if (duzenlenenHaberId === haber.id) formuSifirla();
+                    window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
+                    mesajGoster("info", "Bekleyen düzenleme temizlendi, yayındaki/onaylı sürüm korundu.");
+                    ozetVeListeyiCiz();
+                });
+                aksiyonlar.appendChild(taslakTemizleBtn);
+            }
+
+            if (etkinDurum === "yayinda") {
                 const goruntuleLink = document.createElement("a");
                 goruntuleLink.href = `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`;
                 goruntuleLink.className = "btn btn-sm rounded-pill px-3 fw-semibold DevaminiOkuBtn text-center";
@@ -1676,18 +2665,18 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (taslakMi) {
             if (baslik.length < 3) {
                 mesajGoster("danger", "Taslak kaydetmek için haber başlığı en az 3 karakter olmalıdır.");
-                baslikInput.focus();
+                baslikInput.focus({ preventScroll: true });
                 return;
             }
         } else {
             if (baslik.length < 5) {
                 mesajGoster("danger", "Haber başlığı en az 5 karakter olmalıdır.");
-                baslikInput.focus();
+                baslikInput.focus({ preventScroll: true });
                 return;
             }
             if (ozet.length < 10) {
                 mesajGoster("danger", "Kısa özet en az 10 karakter olmalıdır.");
-                ozetInput.focus();
+                ozetInput.focus({ preventScroll: true });
                 return;
             }
         }
@@ -1695,6 +2684,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         const { idler: kategoriIdler, adlar: kategoriAdlari } = seciliKategorileriAl();
         if (!taslakMi && kategoriIdler.length === 0) {
             mesajGoster("danger", "Lütfen en az bir kategori seçin.");
+            const ilkKatCb = kategoriAlan && kategoriAlan.querySelector('input[type="checkbox"]');
+            if (ilkKatCb) ilkKatCb.focus({ preventScroll: true });
             return;
         }
 
@@ -1736,11 +2727,52 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return;
             }
 
-            if (taslakMi && mevcut.durum !== "yayinda" && mevcut.durum !== "gizli") {
+            const mevcutEtkinDurum = etkinHaberDurumu(mevcut);
+            if (mevcutEtkinDurum === "yayinda" || mevcutEtkinDurum === "gizli") {
+                if (taslakMi) {
+                    const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
+                        duzenlemeOnayBekliyor: false,
+                        duzenlemeDurumu: "taslak",
+                        bekleyenDuzenleme: {
+                            ...ortakPaket,
+                            gonderimTarihi: bugununTarihiMetin()
+                        }
+                    });
+                    if (!sonuc.basarili) {
+                        mesajGoster("danger", sonuc.mesaj || "Düzenleme taslağı kaydedilemedi.");
+                        return;
+                    }
+                    mesajGoster("success", "Düzenlemeniz taslak olarak kaydedildi. Mevcut yayındaki/onaylı sürüm korundu.");
+                } else {
+                    // HER DÜZENLEME ONAYA GİDER:
+                    // Yayındaki/onaylı haberlerde mevcut sürüm korunur, yeni sürüm bekleyenDuzenleme içine alınır.
+                    const guncelleme = {
+                        duzenlemeOnayBekliyor: true,
+                        duzenlemeDurumu: "onay_bekliyor",
+                        revizeMesaji: "",
+                        bekleyenDuzenleme: {
+                            ...ortakPaket,
+                            gonderimTarihi: bugununTarihiMetin()
+                        }
+                    };
+                    if (mevcut.durum === "yayinda" && mevcut.gorunurMu === false) {
+                        guncelleme.gorunurMu = false;
+                    } else if (mevcut.durum === "yayinda") {
+                        guncelleme.gorunurMu = true;
+                    }
+                    const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, guncelleme);
+                    if (!sonuc.basarili) {
+                        mesajGoster("danger", sonuc.mesaj || "Düzenleme gönderilemedi.");
+                        return;
+                    }
+                    mesajGoster("success", "Düzenleme talebiniz admin onayına gönderildi. Onaylanana kadar mevcut sürüm korunacaktır.");
+                }
+            } else if (taslakMi) {
                 const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
                     ...ortakPaket,
                     durum: "taslak",
                     duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: null,
                     bekleyenDuzenleme: null
                 });
                 if (!sonuc.basarili) {
@@ -1748,26 +2780,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                     return;
                 }
                 mesajGoster("success", "Haberiniz taslak olarak kaydedildi.");
-            } else if (mevcut.durum === "yayinda" || mevcut.durum === "gizli") {
-                // HER DÜZENLEME ONAYA GİDER:
-                // Yayındaki/onaylı haberlerde mevcut sürüm korunur, yeni sürüm bekleyenDuzenleme içine alınır.
-                const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
-                    duzenlemeOnayBekliyor: true,
-                    bekleyenDuzenleme: {
-                        ...ortakPaket,
-                        gonderimTarihi: bugununTarihiMetin()
-                    }
-                });
-                if (!sonuc.basarili) {
-                    mesajGoster("danger", sonuc.mesaj || "Düzenleme gönderilemedi.");
-                    return;
-                }
-                mesajGoster("success", "Düzenleme talebiniz admin onayına gönderildi. Onaylanana kadar mevcut sürüm korunacaktır.");
             } else {
                 const sonuc = window.VeriYoneticisi.haberGuncelle(mevcut.id, {
                     ...ortakPaket,
                     durum: "onay_bekliyor",
                     duzenlemeOnayBekliyor: false,
+                    duzenlemeDurumu: null,
                     bekleyenDuzenleme: null,
                     revizeMesaji: ""
                 });
@@ -1825,21 +2843,79 @@ document.addEventListener("DOMContentLoaded", async function () {
     filtreBtnler.forEach((btn) => {
         btn.addEventListener("click", () => {
             aktifFiltre = btn.getAttribute("data-yazar-filtre") || "tumu";
+            aktifSayfa = 1;
             filtreBtnler.forEach((b) => b.classList.toggle("Aktif", b === btn));
             ozetVeListeyiCiz();
         });
     });
 
     if (listeAramaInput) {
-        listeAramaInput.addEventListener("input", ozetVeListeyiCiz);
+        listeAramaInput.addEventListener("input", () => {
+            aktifSayfa = 1;
+            ozetVeListeyiCiz();
+        });
+    }
+
+    if (listeKategoriSelect) {
+        listeKategoriSelect.addEventListener("change", () => {
+            aktifKategoriFiltre = listeKategoriSelect.value || "tumu";
+            aktifSayfa = 1;
+            ozetVeListeyiCiz();
+        });
+    }
+
+    if (listeSiralaSelect) {
+        listeSiralaSelect.addEventListener("change", () => {
+            aktifSiralama = listeSiralaSelect.value || "yeni";
+            aktifSayfa = 1;
+            ozetVeListeyiCiz();
+        });
+    }
+
+    if (filtreSifirlaBtn) {
+        filtreSifirlaBtn.addEventListener("click", () => {
+            aktifFiltre = "tumu";
+            aktifKategoriFiltre = "tumu";
+            aktifSiralama = "yeni";
+            aktifSayfa = 1;
+            if (listeAramaInput) listeAramaInput.value = "";
+            if (listeKategoriSelect) listeKategoriSelect.value = "tumu";
+            if (listeSiralaSelect) listeSiralaSelect.value = "yeni";
+            filtreBtnler.forEach((b) => b.classList.toggle("Aktif", (b.getAttribute("data-yazar-filtre") || "tumu") === "tumu"));
+            ozetVeListeyiCiz();
+        });
     }
 
     window.addEventListener("tbd:haberlerDegisti", ozetVeListeyiCiz);
     window.addEventListener("tbd:kategorilerDegisti", () => {
         const secililer = seciliKategorileriAl().idler;
         kategoriCheckboxlariniCiz(secililer);
+        listeKategoriFiltresiniDoldur();
+        ozetVeListeyiCiz();
     });
     window.addEventListener("tbd:etiketlerDegisti", etiketCheckboxlariniCiz);
+    window.addEventListener("storage", (olay) => {
+        if (!olay || !olay.key || olay.key === "tbd_haberler") {
+            ozetVeListeyiCiz();
+        } else if (olay.key === "tbd_kategoriler") {
+            const secililer = seciliKategorileriAl().idler;
+            kategoriCheckboxlariniCiz(secililer);
+            listeKategoriFiltresiniDoldur();
+            ozetVeListeyiCiz();
+        } else if (olay.key === "tbd_etiketler") {
+            etiketCheckboxlariniCiz();
+        }
+    });
+    window.addEventListener("pageshow", () => {
+        if (yetkiVeOturumKontrolEt()) {
+            ozetVeListeyiCiz();
+        }
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && yetkiVeOturumKontrolEt()) {
+            ozetVeListeyiCiz();
+        }
+    });
 
     blokEkleBtnler.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1854,6 +2930,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     formuSifirla();
+    listeKategoriFiltresiniDoldur();
     ozetVeListeyiCiz();
 
     const duzenleParamId = new URLSearchParams(window.location.search).get("duzenle");
@@ -1862,9 +2939,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (hedefHaber && ((hedefHaber.yazar && hedefHaber.yazar.id === aktifKullanici.id) || aktifKullanici.rol === "admin")) {
             haberiFormaYukle(hedefHaber);
             if (hedefHaber.revizeMesaji) {
-                mesajGoster("warning", `Admin Revize Notu: ${hedefHaber.revizeMesaji}`);
+                mesajGoster("warning", `Admin Revize Notu: ${hedefHaber.revizeMesaji}`, false);
             } else {
-                mesajGoster("info", `"${hedefHaber.baslik}" düzenleme için yüklendi.`);
+                mesajGoster("info", `"${hedefHaber.baslik}" düzenleme için yüklendi.`, false);
             }
         }
     }

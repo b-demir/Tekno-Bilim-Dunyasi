@@ -21,6 +21,7 @@
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/zengin-metin.js" defer></script>
     <script src="js/yazar-panel.js" defer></script>
 </head>
 
@@ -194,12 +195,16 @@
 
                                 <div id="yazar_blok_alt_ekle" class="YazarBlokAltEkle d-flex flex-wrap align-items-center gap-2 mt-3 p-2">
                                     <span class="small fw-semibold opacity-75 me-1">Sona hızlı ekle:</span>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="paragraf">+ Paragraf</button>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alt_baslik">+ Alt Başlık</button>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="gorsel">+ Görsel</button>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="galeri">+ Galeri</button>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="bilgi_kutusu">+ Bilgi Kutusu</button>
-                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="tablo">+ Tablo</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="paragraf"><i class="bi bi-text-paragraph me-1"></i>Paragraf</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alt_baslik"><i class="bi bi-type-h2 me-1"></i>Alt Başlık</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="gorsel"><i class="bi bi-image me-1"></i>Görsel</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="galeri"><i class="bi bi-images me-1"></i>Galeri</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="alinti"><i class="bi bi-quote me-1"></i>Alıntı</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="liste"><i class="bi bi-list-ul me-1"></i>Liste</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="bilgi_kutusu"><i class="bi bi-info-square me-1"></i>Bilgi Kutusu</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="kod"><i class="bi bi-code-square me-1"></i>Kod Bloğu</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="tablo"><i class="bi bi-table me-1"></i>Tablo</button>
+                                    <button type="button" class="btn btn-sm YazarBlokEkleBtn" data-blok-ekle="ayirici"><i class="bi bi-hr me-1"></i>Ayırıcı</button>
                                 </div>
                             </div>
                         </div>
@@ -219,13 +224,13 @@
                 </section>
 
                 <!-- Yazarın Haberleri Listesi -->
-                <section aria-label="Haberlerim">
+                <section id="yazar_haberlerim_bolum" aria-label="Haberlerim">
                     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 BolumBaslikKutusu mb-3 pb-2">
                         <h2 class="h5 fw-bold text-uppercase mb-0">Haberlerim</h2>
                         <span id="yazar_liste_sayac" class="badge rounded-pill EditorRozet px-3 py-2">0 Haber</span>
                     </div>
 
-                    <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-stretch align-items-md-center mb-4">
+                    <div class="d-flex flex-column gap-2 mb-4">
                         <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Haber durumu filtresi">
                             <button type="button" class="btn YazarFiltreBtn Aktif" data-yazar-filtre="tumu">Tümü</button>
                             <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="onay">Onay Bekleyenler</button>
@@ -236,13 +241,33 @@
                             <button type="button" class="btn YazarFiltreBtn" data-yazar-filtre="reddedildi">İptal Edildi</button>
                         </div>
 
-                        <div class="input-group input-group-sm" style="max-width: 320px;">
-                            <span class="input-group-text YazarInputIkon"><i class="bi bi-search" aria-hidden="true"></i></span>
-                            <input type="search" id="yazar_liste_arama" class="form-control YazarInput" placeholder="Haberlerimde ara...">
+                        <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-stretch align-items-md-center">
+                            <div class="input-group input-group-sm flex-grow-1" style="max-width: 380px;">
+                                <span class="input-group-text YazarInputIkon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                <input type="search" id="yazar_liste_arama" class="form-control YazarInput" placeholder="Başlık, özet, etiket veya içerikte ara...">
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <select id="yazar_liste_kategori" class="form-select form-select-sm YazarInput" style="width: auto; min-width: 170px;" aria-label="Kategoriye göre filtrele">
+                                    <option value="tumu">Tüm Kategoriler</option>
+                                </select>
+
+                                <select id="yazar_liste_sirala" class="form-select form-select-sm YazarInput" style="width: auto; min-width: 150px;" aria-label="Sıralama ölçütü">
+                                    <option value="yeni">En Yeni</option>
+                                    <option value="eski">En Eski</option>
+                                    <option value="baslik_az">Başlık (A-Z)</option>
+                                    <option value="baslik_za">Başlık (Z-A)</option>
+                                </select>
+
+                                <button type="button" id="yazar_filtre_sifirla_btn" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu d-none">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Sıfırla
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <div id="yazar_haberler_listesi" class="d-flex flex-column gap-3"></div>
+                    <div id="yazar_liste_sayfalama" class="mt-3 pt-3 border-top YazarAyirac d-none"></div>
                 </section>
 
             </div>

@@ -898,9 +898,11 @@
 
         let guncellemeVerisi;
         let duzenlemeOnayiMi = false;
+        let oncekiYayindaMi = false;
 
         if (mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
             duzenlemeOnayiMi = true;
+            oncekiYayindaMi = (mevcut.durum || "yayinda") === "yayinda" && mevcut.gorunurMu !== false;
             const bekleyen = mevcut.bekleyenDuzenleme;
             const katIdler = haberKategoriIdleriniAl(bekleyen);
             const katAdlar = haberKategoriAdlariniAl(bekleyen);
@@ -915,10 +917,11 @@
                 etiketler: Array.isArray(bekleyen.etiketler) ? bekleyen.etiketler : mevcut.etiketler,
                 kapakGorsel: bekleyen.kapakGorsel || mevcut.kapakGorsel,
                 icerikBloklari: Array.isArray(bekleyen.icerikBloklari) ? bekleyen.icerikBloklari : mevcut.icerikBloklari,
-                durum: "gizli",
-                gorunurMu: false,
+                durum: oncekiYayindaMi ? "yayinda" : "gizli",
+                gorunurMu: oncekiYayindaMi,
                 onaylandiMi: true,
                 duzenlemeOnayBekliyor: false,
+                duzenlemeDurumu: null,
                 bekleyenDuzenleme: null,
                 revizeMesaji: "",
                 goreceliTarih: "Güncellendi"
@@ -930,6 +933,7 @@
                 gorunurMu: false,
                 onaylandiMi: true,
                 duzenlemeOnayBekliyor: false,
+                duzenlemeDurumu: null,
                 bekleyenDuzenleme: null,
                 revizeMesaji: "",
                 goreceliTarih: mevcut.goreceliTarih || "Az önce",
@@ -943,9 +947,11 @@
             if (mevcut.yazar && mevcut.yazar.id) {
                 bildirimEkle({
                     kullaniciId: mevcut.yazar.id,
-                    tur: "haber_onaylandi",
-                    baslik: `"${sonuc.veri.baslik}" onaylandı`,
-                    ozet: "Haberiniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.",
+                    tur: oncekiYayindaMi ? "haber_yayinlandi" : "haber_onaylandi",
+                    baslik: oncekiYayindaMi ? `"${sonuc.veri.baslik}" düzenlemesi yayınlandı` : `"${sonuc.veri.baslik}" onaylandı`,
+                    ozet: oncekiYayindaMi
+                        ? "Haber düzenlemeniz admin tarafından onaylandı ve yayındaki sürüm güncellendi."
+                        : "Haberiniz admin tarafından onaylandı (görünürlük şu an kapalı). Yayına alındığında okuyuculara açılacaktır.",
                     kategoriAdi: (haberKategoriAdlariniAl(sonuc.veri)[0]) || "Haber",
                     haberId: sonuc.veri.id,
                     gorsel: global.VeriYoneticisi.gorselUrlCoz(sonuc.veri.kapakGorsel),
@@ -954,7 +960,7 @@
             }
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
         }
-        return { ...sonuc, duzenlemeOnayiMi };
+        return { ...sonuc, duzenlemeOnayiMi, yayindaKaldiMi: oncekiYayindaMi };
     }
 
     function haberGorunurlukDegistir(id, gorunurMu) {
@@ -968,14 +974,19 @@
         const acik = Boolean(gorunurMu);
         const ilkYayinMi = acik && !mevcut.bildirimGonderildiMi;
 
-        const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
+        const guncellemePaket = {
             durum: acik ? "yayinda" : "gizli",
             gorunurMu: acik,
             onaylandiMi: true,
             revizeMesaji: acik ? "" : (mevcut.revizeMesaji || ""),
             bildirimGonderildiMi: acik ? true : Boolean(mevcut.bildirimGonderildiMi),
             yayinTarihiMetin: mevcut.yayinTarihiMetin || bugununTarihiMetin()
-        });
+        };
+        if (!mevcut.bekleyenDuzenleme) {
+            guncellemePaket.duzenlemeOnayBekliyor = false;
+            guncellemePaket.duzenlemeDurumu = null;
+        }
+        const sonuc = global.VeriYoneticisi.haberGuncelle(id, guncellemePaket);
 
         if (sonuc && sonuc.basarili && sonuc.veri) {
             if (ilkYayinMi) {
@@ -998,13 +1009,61 @@
         const mevcut = global.VeriYoneticisi.haberGetir(id);
         if (!mevcut) return { basarili: false, mesaj: "Haber bulunamadı." };
 
-        const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
-            durum: "revize",
-            gorunurMu: false,
-            revizeMesaji: temizMesaj,
-            duzenlemeOnayBekliyor: false,
-            bekleyenDuzenleme: null
-        });
+        const yayindaMi = (mevcut.durum || "yayinda") === "yayinda" && mevcut.gorunurMu !== false;
+        let sonuc;
+        if (yayindaMi) {
+            const yedekTaslak = (mevcut.bekleyenDuzenleme && typeof mevcut.bekleyenDuzenleme === "object")
+                ? mevcut.bekleyenDuzenleme
+                : {
+                    baslik: mevcut.baslik,
+                    ozet: mevcut.ozet,
+                    okumaSuresi: mevcut.okumaSuresi,
+                    kategoriId: mevcut.kategoriId,
+                    kategoriAdi: mevcut.kategoriAdi,
+                    kategoriIdler: mevcut.kategoriIdler,
+                    kategoriAdlari: mevcut.kategoriAdlari,
+                    etiketler: mevcut.etiketler,
+                    kapakGorsel: mevcut.kapakGorsel,
+                    icerikBloklari: mevcut.icerikBloklari
+                };
+            sonuc = global.VeriYoneticisi.haberGuncelle(id, {
+                durum: "yayinda",
+                gorunurMu: true,
+                revizeMesaji: temizMesaj,
+                duzenlemeOnayBekliyor: false,
+                duzenlemeDurumu: "revize",
+                bekleyenDuzenleme: yedekTaslak
+            });
+        } else {
+            let guncellemePaket = {};
+            if (mevcut.bekleyenDuzenleme && typeof mevcut.bekleyenDuzenleme === "object") {
+                const bekleyen = mevcut.bekleyenDuzenleme;
+                const katIdler = haberKategoriIdleriniAl(bekleyen);
+                const katAdlar = haberKategoriAdlariniAl(bekleyen);
+                guncellemePaket = {
+                    baslik: bekleyen.baslik || mevcut.baslik,
+                    ozet: bekleyen.ozet !== undefined ? bekleyen.ozet : mevcut.ozet,
+                    okumaSuresi: bekleyen.okumaSuresi || mevcut.okumaSuresi,
+                    kategoriId: katIdler[0] || mevcut.kategoriId,
+                    kategoriAdi: katAdlar[0] || mevcut.kategoriAdi,
+                    kategoriIdler: katIdler,
+                    kategoriAdlari: katAdlar,
+                    etiketler: Array.isArray(bekleyen.etiketler) ? bekleyen.etiketler : mevcut.etiketler,
+                    kapakGorsel: bekleyen.kapakGorsel || mevcut.kapakGorsel,
+                    icerikBloklari: Array.isArray(bekleyen.icerikBloklari) ? bekleyen.icerikBloklari : mevcut.icerikBloklari
+                };
+            }
+
+            sonuc = global.VeriYoneticisi.haberGuncelle(id, {
+                ...guncellemePaket,
+                durum: "revize",
+                gorunurMu: false,
+                revizeMesaji: temizMesaj,
+                duzenlemeOnayBekliyor: false,
+                duzenlemeDurumu: null,
+                bekleyenDuzenleme: null
+            });
+        }
 
         if (sonuc && sonuc.basarili && sonuc.veri) {
             if (mevcut.yazar && mevcut.yazar.id) {
@@ -1049,7 +1108,7 @@
         if (mevcut && mevcut.duzenlemeOnayBekliyor && mevcut.bekleyenDuzenleme) {
             const sonuc = global.VeriYoneticisi.haberGuncelle(id, {
                 duzenlemeOnayBekliyor: false,
-                bekleyenDuzenleme: null
+                duzenlemeDurumu: "reddedildi"
             });
             if (sonuc.basarili) {
                 _redBildirimiGonder(sonuc.veri || mevcut, true);

@@ -998,3 +998,163 @@ body {
         height: 42px;
     }
 }
+
+/* ==================== TEMA UYUMLU ZENGİN METİN STİLLERİ ==================== */
+
+.tbd-renk-varsayilan { color: var(--metin-ana); }
+.tbd-renk-siyah { color: #0F172A; }
+.tbd-renk-gri { color: #475569; }
+.tbd-renk-kirmizi { color: #DC2626; }
+.tbd-renk-turuncu { color: #EA580C; }
+.tbd-renk-sari { color: #A16207; }
+.tbd-renk-yesil { color: #15803D; }
+.tbd-renk-turkuaz { color: #0F766E; }
+.tbd-renk-mavi { color: #1D4ED8; }
+.tbd-renk-mor { color: #6D28D9; }
+.tbd-renk-pembe { color: #BE185D; }
+.tbd-ozel-renk { color: var(--tbd-c-light, inherit); }
+
+[data-bs-theme="dark"] .tbd-renk-siyah { color: #F8FAFC; }
+[data-bs-theme="dark"] .tbd-renk-gri { color: #CBD5E1; }
+[data-bs-theme="dark"] .tbd-renk-kirmizi { color: #F87171; }
+[data-bs-theme="dark"] .tbd-renk-turuncu { color: #FB923C; }
+[data-bs-theme="dark"] .tbd-renk-sari { color: #FACC15; }
+[data-bs-theme="dark"] .tbd-renk-yesil { color: #4ADE80; }
+[data-bs-theme="dark"] .tbd-renk-turkuaz { color: #2DD4BF; }
+[data-bs-theme="dark"] .tbd-renk-mavi { color: #60A5FA; }
+[data-bs-theme="dark"] .tbd-renk-mor { color: #A78BFA; }
+[data-bs-theme="dark"] .tbd-renk-pembe { color: #F472B6; }
+[data-bs-theme="dark"] .tbd-ozel-renk { color: var(--tbd-c-dark, var(--tbd-c-light, inherit)); }
+
+/* Vurgu arka planları */
+.tbd-zemin-yok { background-color: transparent; padding: 0; }
+.tbd-zemin-sari { background-color: rgba(250, 204, 21, 0.34); border-radius: 4px; padding: 0.05em 0.25em; }
+.tbd-zemin-yesil { background-color: rgba(34, 197, 94, 0.22); border-radius: 4px; padding: 0.05em 0.25em; }
+.tbd-zemin-mavi { background-color: rgba(59, 130, 246, 0.20); border-radius: 4px; padding: 0.05em 0.25em; }
+.tbd-zemin-kirmizi { background-color: rgba(239, 68, 68, 0.20); border-radius: 4px; padding: 0.05em 0.25em; }
+.tbd-zemin-mor { background-color: rgba(168, 85, 247, 0.22); border-radius: 4px; padding: 0.05em 0.25em; }
+
+/* Boyut ve yazı tipi sınıfları */
+.tbd-boyut-xs { font-size: 0.84em; }
+.tbd-boyut-normal { font-size: 1em; }
+.tbd-boyut-lg { font-size: 1.15em; }
+.tbd-boyut-xl { font-size: 1.35em; line-height: 1.35; }
+.tbd-boyut-2xl { font-size: 1.6em; line-height: 1.3; }
+
+.tbd-font-varsayilan { font-family: inherit; }
+.tbd-font-sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.tbd-font-serif { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }
+.tbd-font-mono { font-family: "Courier New", Courier, monospace; }
+
+.tbd-satir-kod {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.9em;
+    padding: 0.1em 0.38em;
+    border-radius: 5px;
+    background-color: var(--ikon-buton-bg);
+    border: 1px solid var(--kenarlik);
+}
+
+/* Yazar Paneli Zengin Metin Editörü */
+.YazarZenginKapsayici {
+    border: 1px solid var(--kenarlik);
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--arka-plan);
+}
+
+.YazarZenginToolbar {
+    background-color: var(--header-alt);
+    border-bottom: 1px solid var(--kenarlik);
+}
+
+.YazarZenginBtn {
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
+}
+
+.YazarZenginBtn:hover,
+.YazarZenginBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarZenginBtn.Aktif {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.YazarZenginSelect {
+    width: auto;
+    max-width: 155px;
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    border-color: var(--kenarlik);
+    font-size: 0.78rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+}
+
+.YazarZenginSelect.Aktif {
+    border-color: var(--vurgu-renk);
+    box-shadow: 0 0 0 1px var(--vurgu-renk);
+}
+
+.YazarTabloZenginToolbar {
+    border: 1px solid var(--kenarlik);
+    border-radius: 10px;
+}
+
+.YazarZenginHucre {
+    min-height: 32px;
+    max-height: 150px;
+    overflow-y: auto;
+    line-height: 1.45;
+    padding: 0.3rem 0.5rem;
+    white-space: normal;
+    word-break: break-word;
+    cursor: text;
+}
+
+.YazarZenginHucre:focus {
+    outline: none;
+    border-color: var(--vurgu-renk);
+    box-shadow: none;
+}
+
+.YazarZenginHucre:empty::before {
+    content: attr(data-placeholder);
+    color: var(--metin-ana);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.YazarZenginRenkInput {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.YazarZenginEditor {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none;
+    overflow-y: auto;
+    max-height: 360px;
+    line-height: 1.65;
+    padding: 0.6rem 0.75rem;
+}
+
+.YazarZenginEditor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--metin-ana);
+    opacity: 0.5;
+    pointer-events: none;
+}

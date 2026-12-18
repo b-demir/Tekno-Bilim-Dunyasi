@@ -291,8 +291,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                 if (!eslesti) return false;
             }
             if (!sorguKucuk) return true;
-            const blokMetin = Array.isArray(h.icerikBloklari)
-                ? h.icerikBloklari.map((b) => {
+            const blokMetinTopla = (blokList) => {
+                if (!Array.isArray(blokList)) return "";
+                return blokList.map((b) => {
                     if (!b || typeof b !== "object") return "";
                     const parcalar = [b.metin, b.baslik, b.kaynak, b.icerik, b.etiket];
                     if (b.gorsel && typeof b.gorsel === "object") {
@@ -301,7 +302,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                     if (Array.isArray(b.ogeler)) {
                         b.ogeler.forEach((o) => {
                             if (typeof o === "string") parcalar.push(o);
-                            else if (o && typeof o === "object") parcalar.push(o.alt, o.aciklama);
+                            else if (o && typeof o === "object") {
+                                parcalar.push(o.metin, o.alt, o.aciklama);
+                                if (Array.isArray(o.altBloklar) && o.altBloklar.length > 0) {
+                                    parcalar.push(blokMetinTopla(o.altBloklar));
+                                }
+                            }
                         });
                     }
                     if (Array.isArray(b.basliklar)) parcalar.push(...b.basliklar);
@@ -310,9 +316,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                             if (Array.isArray(s)) parcalar.push(...s);
                         });
                     }
+                    if (Array.isArray(b.altBloklar) && b.altBloklar.length > 0) {
+                        parcalar.push(blokMetinTopla(b.altBloklar));
+                    }
                     return parcalar.filter(Boolean).join(" ");
-                }).join(" ")
-                : "";
+                }).join(" ");
+            };
+            const blokMetin = blokMetinTopla(h.icerikBloklari);
             const aranacak = [
                 h.baslik,
                 h.ozet,

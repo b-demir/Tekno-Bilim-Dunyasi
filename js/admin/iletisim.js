@@ -24,8 +24,11 @@
         beklemede: { metin: "Beklemede", sinif: "text-bg-warning text-dark" },
         inceleniyor: { metin: "İnceleniyor", sinif: "text-bg-info text-dark" },
         yanitlandi: { metin: "Yanıtlandı", sinif: "text-bg-success" },
-        kapatildi: { metin: "Kapatıldı", sinif: "text-bg-secondary" }
+        kapatildi: { metin: "Kapatıldı", sinif: "text-bg-secondary" },
+        arsivlendi: { metin: "Arşivlendi", sinif: "text-bg-dark" },
+        spam: { metin: "Spam / Geçersiz", sinif: "text-bg-danger" }
     };
+    const KAPALI_DURUMLAR = new Set(["kapatildi", "arsivlendi", "spam"]);
 
     let aktifTalepId = null;
 
@@ -63,6 +66,15 @@
                             <div id="admin_talep_yanitlar" class="d-flex flex-column gap-2"></div>
                         </div>
 
+                        <div>
+                            <div class="small fw-bold mb-2">İşlem Geçmişi (Denetim İzi)</div>
+                            <div id="admin_talep_gecmis" class="d-flex flex-column gap-1"></div>
+                        </div>
+
+                        <div class="alert alert-secondary py-2 px-3 small mb-0">
+                            <i class="bi bi-shield-lock me-1"></i>Hesap verebilirlik gereği iletişim talepleri kalıcı olarak silinemez; durum değişiklikleri ve yanıtlar admin adı ve zamanıyla kaydedilir.
+                        </div>
+
                         <div class="row g-3 pt-2 border-top" style="border-color: var(--kenarlik) !important;">
                             <div class="col-md-5">
                                 <label for="admin_talep_durum_select" class="form-label small fw-bold">Talep Durumu</label>
@@ -71,6 +83,8 @@
                                     <option value="inceleniyor">İnceleniyor</option>
                                     <option value="yanitlandi">Yanıtlandı</option>
                                     <option value="kapatildi">Kapatıldı</option>
+                                    <option value="arsivlendi">Arşivlendi</option>
+                                    <option value="spam">Spam / Geçersiz</option>
                                 </select>
                             </div>
                             <div class="col-md-7 d-flex align-items-end">
@@ -80,6 +94,9 @@
                             </div>
 
                             <div class="col-12">
+                                <div id="admin_talep_kapali_uyari" class="alert alert-warning py-2 px-3 small mb-2 d-none">
+                                    <i class="bi bi-lock-fill me-1"></i>Bu talep kapatıldığı / arşivlendiği veya spam işaretlendiği için artık yanıt verilemez. Yanıtlamak için önce yukarıdan durumu <strong>İnceleniyor</strong> veya <strong>Beklemede</strong> yapıp güncelleyin.
+                                </div>
                                 <label for="admin_talep_yanit_metin" class="form-label small fw-bold">Yanıtınız</label>
                                 <textarea id="admin_talep_yanit_metin" rows="4" class="form-control AdminInput"
                                     placeholder="Kullanıcıya görüntülenecek yanıtı yazın..."></textarea>
@@ -91,7 +108,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm rounded-pill px-3 AdminBtnIkincil" data-bs-dismiss="modal">Kapat</button>
-                        <button type="submit" class="btn btn-sm rounded-pill px-4 fw-semibold AdminBtnOnay">
+                        <button type="submit" id="admin_talep_yanit_gonder_btn" class="btn btn-sm rounded-pill px-4 fw-semibold AdminBtnOnay">
                             <i class="bi bi-send-check me-1"></i>Yanıtı Gönder
                         </button>
                     </div>
@@ -124,7 +141,7 @@
             const durumSelect = document.getElementById("admin_talep_durum_select");
             const metin = metinEl ? metinEl.value.trim() : "";
             const secilenDurum = durumSelect ? durumSelect.value : "yanitlandi";
-            const hedefDurum = (secilenDurum === "kapatildi") ? "kapatildi" : "yanitlandi";
+            const hedefDurum = ["yanitlandi", "kapatildi", "arsivlendi"].includes(secilenDurum) ? secilenDurum : "yanitlandi";
 
             const sonuc = global.VeriYoneticisi.iletisimMesajiYanitla(aktifTalepId, metin, hedefDurum);
             if (sonuc && sonuc.basarili) {
@@ -146,7 +163,11 @@
         const konuEl = document.getElementById("admin_talep_konu");
         const mesajEl = document.getElementById("admin_talep_mesaj");
         const yanitlarEl = document.getElementById("admin_talep_yanitlar");
+        const gecmisEl = document.getElementById("admin_talep_gecmis");
         const durumSelect = document.getElementById("admin_talep_durum_select");
+        const yanitMetinEl = document.getElementById("admin_talep_yanit_metin");
+        const kapaliUyariEl = document.getElementById("admin_talep_kapali_uyari");
+        const yanitGonderBtn = document.getElementById("admin_talep_yanit_gonder_btn");
         const notEl = document.getElementById("admin_talep_yanit_not");
 
         if (rozetAlani) {
@@ -192,6 +213,19 @@
             durumSelect.value = talep.durum || "beklemede";
         }
 
+        const kapaliMi = KAPALI_DURUMLAR.has(talep.durum);
+        if (kapaliUyariEl) {
+            kapaliUyariEl.classList.toggle("d-none", !kapaliMi);
+        }
+        if (yanitMetinEl) {
+            yanitMetinEl.disabled = kapaliMi;
+            if (kapaliMi) yanitMetinEl.value = "";
+        }
+        if (yanitGonderBtn) {
+            yanitGonderBtn.classList.toggle("d-none", kapaliMi);
+            yanitGonderBtn.disabled = kapaliMi;
+        }
+
         if (notEl) {
             if (!talep.takipEdilebilir && !talep.kullaniciId) {
                 notEl.textContent = "Not: Bu talep takipsiz ziyaretçi mesajı olduğu için kullanıcı kodu ile sorgulanamaz; kayıt amaçlı panelde tutulur.";
@@ -212,19 +246,27 @@
                 yanitlarEl.appendChild(bos);
             } else {
                 yanitlar.forEach((y) => {
+                    const kullaniciMi = y.gonderenTipi === "kullanici";
                     const kutu = document.createElement("div");
-                    kutu.className = "p-2 px-3 rounded-3 border small";
+                    kutu.className = `p-2 px-3 rounded-3 border small${kullaniciMi ? " border-start border-3 border-primary" : ""}`;
                     kutu.style.borderColor = "var(--kenarlik)";
                     kutu.style.backgroundColor = "var(--arka-plan)";
 
                     const ust = document.createElement("div");
                     ust.className = "d-flex justify-content-between align-items-center gap-2 mb-1";
+                    const solUst = document.createElement("div");
+                    solUst.className = "d-flex align-items-center gap-2";
                     const ad = document.createElement("strong");
-                    ad.textContent = y.adminAd || "Site Yönetimi";
+                    ad.textContent = y.adminAd || (kullaniciMi ? "Kullanıcı" : "Site Yönetimi");
+                    const rolRozet = document.createElement("span");
+                    rolRozet.className = kullaniciMi ? "badge text-bg-primary" : "badge text-bg-success";
+                    rolRozet.textContent = kullaniciMi ? "Kullanıcı Yanıtı" : "Site Yönetimi";
+                    solUst.append(ad, rolRozet);
+
                     const tr = document.createElement("span");
                     tr.className = "opacity-75";
                     tr.textContent = y.tarih || "";
-                    ust.appendChild(ad);
+                    ust.appendChild(solUst);
                     ust.appendChild(tr);
 
                     const met = document.createElement("div");
@@ -234,6 +276,41 @@
                     kutu.appendChild(ust);
                     kutu.appendChild(met);
                     yanitlarEl.appendChild(kutu);
+                });
+            }
+        }
+
+        if (gecmisEl) {
+            gecmisEl.replaceChildren();
+            const gecmis = Array.isArray(talep.islemGecmisi) ? talep.islemGecmisi : [];
+            if (gecmis.length === 0) {
+                const bos = document.createElement("div");
+                bos.className = "small opacity-75 fst-italic";
+                bos.textContent = `Talep ${talep.tarih || ""} tarihinde oluşturuldu.`;
+                gecmisEl.appendChild(bos);
+            } else {
+                gecmis.forEach((g) => {
+                    const satir = document.createElement("div");
+                    satir.className = "p-2 px-3 rounded-3 border small d-flex flex-wrap justify-content-between align-items-center gap-2";
+                    satir.style.borderColor = "var(--kenarlik)";
+                    satir.style.backgroundColor = "var(--arka-plan)";
+
+                    const sol = document.createElement("div");
+                    const yapanAd = document.createElement("strong");
+                    yapanAd.textContent = g.yapan || "Sistem";
+                    const islemYazi = document.createElement("span");
+                    const oncekiBilgi = g.oncekiDurum
+                        ? ` (${(DURUM_ETIKETLERI[g.oncekiDurum] && DURUM_ETIKETLERI[g.oncekiDurum].metin) || g.oncekiDurum} → ${(DURUM_ETIKETLERI[g.durum] && DURUM_ETIKETLERI[g.durum].metin) || g.durum})`
+                        : (g.durum ? ` (${(DURUM_ETIKETLERI[g.durum] && DURUM_ETIKETLERI[g.durum].metin) || g.durum})` : "");
+                    islemYazi.textContent = ` • ${g.islem || "İşlem"}${oncekiBilgi}`;
+                    sol.append(yapanAd, islemYazi);
+
+                    const sag = document.createElement("span");
+                    sag.className = "opacity-75";
+                    sag.textContent = g.tarih || "";
+
+                    satir.append(sol, sag);
+                    gecmisEl.appendChild(satir);
                 });
             }
         }
@@ -278,16 +355,18 @@
                             placeholder="Kod, ad soyad, e-posta veya mesaj ara..." aria-label="İletişim taleplerinde ara">
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2">
-                        <select class="form-select form-select-sm AdminInput" style="max-width: 170px;" data-rol="durum-filtre" aria-label="Durum filtresi">
+                    <div class="d-flex flex-wrap flex-sm-nowrap gap-2">
+                        <select class="form-select form-select-sm AdminInput" style="width: auto; min-width: 170px; max-width: 100%;" data-rol="durum-filtre" aria-label="Durum filtresi">
                             <option value="tumu">Tüm Durumlar</option>
                             <option value="beklemede">Beklemede</option>
                             <option value="inceleniyor">İnceleniyor</option>
                             <option value="yanitlandi">Yanıtlandı</option>
                             <option value="kapatildi">Kapatıldı</option>
+                            <option value="arsivlendi">Arşivlendi</option>
+                            <option value="spam">Spam / Geçersiz</option>
                         </select>
 
-                        <select class="form-select form-select-sm AdminInput" style="max-width: 210px;" data-rol="konu-filtre" aria-label="Konu filtresi">
+                        <select class="form-select form-select-sm AdminInput" style="width: auto; min-width: 170px; max-width: 100%;" data-rol="konu-filtre" aria-label="Konu filtresi">
                             <option value="tumu">Tüm Konular</option>
                             <option value="haber_onerisi">Haber / İçerik Önerisi</option>
                             <option value="duzeltme">Hata veya Bilgi Düzeltme</option>
@@ -329,6 +408,8 @@
             const inceleniyorSayi = tumTalepler.filter((m) => m.durum === "inceleniyor").length;
             const yanitlandiSayi = tumTalepler.filter((m) => m.durum === "yanitlandi").length;
             const kapatildiSayi = tumTalepler.filter((m) => m.durum === "kapatildi").length;
+            const arsivlendiSayi = tumTalepler.filter((m) => m.durum === "arsivlendi").length;
+            const spamSayi = tumTalepler.filter((m) => m.durum === "spam").length;
             const takipsizSayi = tumTalepler.filter((m) => !m.takipEdilebilir).length;
 
             ozetCipAlani.replaceChildren();
@@ -338,6 +419,8 @@
                 `İnceleniyor: ${inceleniyorSayi}`,
                 `Yanıtlandı: ${yanitlandiSayi}`,
                 `Kapatıldı: ${kapatildiSayi}`,
+                `Arşivlendi: ${arsivlendiSayi}`,
+                `Spam / Geçersiz: ${spamSayi}`,
                 `Takipsiz: ${takipsizSayi}`
             ].forEach((yazi) => {
                 const cip = document.createElement("span");
@@ -448,7 +531,9 @@
                     const inceleBtn = document.createElement("button");
                     inceleBtn.type = "button";
                     inceleBtn.className = "btn btn-sm AdminBtnBirincil";
-                    inceleBtn.innerHTML = '<i class="bi bi-chat-left-text me-1"></i>İncele / Yanıtla';
+                    inceleBtn.innerHTML = KAPALI_DURUMLAR.has(m.durum)
+                        ? '<i class="bi bi-eye me-1"></i>İncele'
+                        : '<i class="bi bi-chat-left-text me-1"></i>İncele / Yanıtla';
                     inceleBtn.addEventListener("click", () => inceleModaliniAc(m));
                     btnGrup.appendChild(inceleBtn);
 
@@ -470,21 +555,45 @@
                         btnGrup.appendChild(incelemeyeAlBtn);
                     }
 
-                    const silBtn = document.createElement("button");
-                    silBtn.type = "button";
-                    silBtn.className = "btn btn-sm AdminBtnTehlike";
-                    silBtn.title = "Talebi Sil";
-                    silBtn.setAttribute("aria-label", "Talebi Sil");
-                    silBtn.innerHTML = '<i class="bi bi-trash3"></i>';
-                    silBtn.addEventListener("click", () => {
-                        const etiket = m.takipKodu || m.adSoyad;
-                        if (!global.confirm(`"${etiket}" iletişim talebini silmek istiyor musunuz?`)) return;
-                        const sonuc = global.VeriYoneticisi.iletisimMesajiSil(m.id);
-                        if (sonuc && sonuc.basarili) {
-                            global.AdminOrtak.toastGoster("warning", "İletişim talebi silindi.");
-                        }
-                    });
-                    btnGrup.appendChild(silBtn);
+                    if (m.durum !== "arsivlendi") {
+                        const arsivleBtn = document.createElement("button");
+                        arsivleBtn.type = "button";
+                        arsivleBtn.className = "btn btn-sm AdminBtnIkincil";
+                        arsivleBtn.title = "Talebi Arşivle (Silinmez, denetim kaydı korunur)";
+                        arsivleBtn.setAttribute("aria-label", "Talebi Arşivle");
+                        arsivleBtn.innerHTML = '<i class="bi bi-archive"></i>';
+                        arsivleBtn.addEventListener("click", () => {
+                            const sonuc = global.VeriYoneticisi.iletisimMesajiGuncelle(m.id, {
+                                durum: "arsivlendi",
+                                okundu: true
+                            });
+                            if (sonuc && sonuc.basarili) {
+                                global.AdminOrtak.toastGoster("info", "Talep arşivlendi (kayıt silinmeden korundu).");
+                            }
+                        });
+                        btnGrup.appendChild(arsivleBtn);
+                    }
+
+                    if (m.durum !== "spam") {
+                        const spamBtn = document.createElement("button");
+                        spamBtn.type = "button";
+                        spamBtn.className = "btn btn-sm AdminBtnUyari";
+                        spamBtn.title = "Spam / Geçersiz Olarak İşaretle";
+                        spamBtn.setAttribute("aria-label", "Spam veya Geçersiz İşaretle");
+                        spamBtn.innerHTML = '<i class="bi bi-shield-exclamation"></i>';
+                        spamBtn.addEventListener("click", () => {
+                            const etiket = m.takipKodu || m.adSoyad;
+                            if (!global.confirm(`"${etiket}" talebini Spam / Geçersiz olarak işaretlemek istiyor musunuz? (Kayıt denetim için korunur.)`)) return;
+                            const sonuc = global.VeriYoneticisi.iletisimMesajiGuncelle(m.id, {
+                                durum: "spam",
+                                okundu: true
+                            });
+                            if (sonuc && sonuc.basarili) {
+                                global.AdminOrtak.toastGoster("warning", "Talep Spam / Geçersiz olarak işaretlendi.");
+                            }
+                        });
+                        btnGrup.appendChild(spamBtn);
+                    }
 
                     tdIslem.appendChild(btnGrup);
 
@@ -497,18 +606,24 @@
             }
 
             altBilgi.replaceChildren();
-            altBilgi.appendChild(
-                global.AdminOrtak.sayfalamaCubuguOlustur(
-                    filtrelenmis.length,
-                    durum.sayfa,
-                    SAYFA_BOYUTU,
-                    "talep",
-                    (yeniSayfa) => {
-                        durum.sayfa = yeniSayfa;
-                        listeyiYenile();
-                    }
-                )
-            );
+            const sayfalamaEl = global.AdminOrtak.sayfalamaCubuguOlustur({
+                toplamEleman: filtrelenmis.length,
+                aktifSayfa: durum.sayfa,
+                sayfaBoyutu: SAYFA_BOYUTU,
+                birim: "talep",
+                onDegis: (yeniSayfa) => {
+                    durum.sayfa = yeniSayfa;
+                    listeyiYenile();
+                }
+            });
+            if (sayfalamaEl) {
+                altBilgi.appendChild(sayfalamaEl);
+            } else {
+                const bosBilgi = document.createElement("span");
+                bosBilgi.className = "small opacity-75";
+                bosBilgi.textContent = "Gösterilecek talep yok.";
+                altBilgi.appendChild(bosBilgi);
+            }
 
             if (ozetModu) {
                 const sag = document.createElement("div");
@@ -547,6 +662,11 @@
         }
 
         global.addEventListener("tbd:iletisimDegisti", listeyiYenile);
+        global.addEventListener("storage", (olay) => {
+            if (!olay || !olay.key || olay.key === "tbd_iletisim_mesajlari") {
+                listeyiYenile();
+            }
+        });
         listeyiYenile();
     }
 

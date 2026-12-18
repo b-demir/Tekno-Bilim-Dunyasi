@@ -223,3 +223,65 @@
 [data-bs-theme="dark"] .YazarModalIcerik .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
 }
+
+/* İç içe bileşen kapsayıcısı ve liste/tablo editör stilleri */
+.YazarAltBlokAlani {
+    border-left: 3px solid var(--vurgu-renk);
+    padding-left: 0.85rem;
+    margin-top: 0.75rem;
+}
+
+.YazarListeMaddeKart {
+    background-color: var(--header-alt);
+    color: var(--metin-ana);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
+    padding: 0.75rem;
+}
+
+.YazarTabloEdit {
+    --bs-table-bg: var(--arka-plan);
+    --bs-table-color: var(--metin-ana);
+    --bs-table-border-color: var(--kenarlik);
+}
+
+.YazarTabloBaslikHucre {
+    background-color: color-mix(in srgb, var(--vurgu-renk) 13%, var(--arka-plan)) !important;
+    font-weight: 700;
+}
+
+.YazarTabloHucreInput {
+    min-width: 110px;
+}
+
+.YazarSayfaBtn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--kenarlik);
+    background-color: var(--arka-plan);
+    color: var(--metin-ana);
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.YazarSayfaBtn:hover:not(:disabled) {
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-renk);
+}
+
+.YazarSayfaBtn.Aktif {
+    background-color: var(--vurgu-renk);
+    border-color: var(--vurgu-renk);
+    color: var(--vurgu-metin);
+}
+
+.YazarSayfaBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
