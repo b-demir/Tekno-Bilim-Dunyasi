@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const okunanlariSilBtn = document.getElementById("bildirim_okunanlari_sil_btn");
     const filtreButonlari = document.querySelectorAll("[data-bildirim-filtre]");
 
+    // Bildirimler sayfasında (pages/bildirimler.html) aktif oturumu kontrol eder, yoksa ana sayfaya yönlendirir
     const aktifKullanici = window.VeriYoneticisi.aktifKullaniciyiGetir();
     if (!aktifKullanici) {
         if (girisUyariEl) girisUyariEl.classList.remove("d-none");
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
+    // Bildirimler sayfasında çıkış yapıldığında korumalı sayfadan ana sayfaya otomatik yönlendirir
     function oturumKontrolEtVeYonlendir() {
         const guncel = window.VeriYoneticisi ? window.VeriYoneticisi.aktifKullaniciyiGetir() : null;
         if (!guncel) {
@@ -113,6 +115,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         tumDepoBildirimleriniYaz(ornekler);
     }
 
+    // Bildirimler sayfasında okunmamış bildirim listesini yerel depodan veya VeriYoneticisi'nden alır
     function kullaniciBildirimleriniGetir() {
         if (typeof window.VeriYoneticisi.bildirimleriGetir === "function") {
             return window.VeriYoneticisi.bildirimleriGetir(aktifKullanici.id) || [];
@@ -121,6 +124,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return tumu.filter((b) => !b.kullaniciId || b.kullaniciId === aktifKullanici.id);
     }
 
+    // Bildirimler sayfasında tek bir bildirimin okundu veya okunmadı durumunu değiştirir
     function bildirimOkunduDegistir(id, okunduMu) {
         if (okunduMu) {
             if (typeof window.VeriYoneticisi.bildirimOkunduIsaretle === "function") {
@@ -139,6 +143,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         tumDepoBildirimleriniYaz(liste);
     }
 
+    // Bildirimler sayfasında seçilen tekil bildirimi kullanıcının listesinden kalıcı olarak siler
     function bildirimSil(id) {
         if (typeof window.VeriYoneticisi.bildirimSil === "function") {
             window.VeriYoneticisi.bildirimSil(id);
@@ -148,6 +153,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         tumDepoBildirimleriniYaz(liste);
     }
 
+    // Bildirimler sayfasında "Tümünü Okundu İşaretle" butonuyla tüm bildirimleri günceller
     function tumunuOkunduYap() {
         if (typeof window.VeriYoneticisi.tumBildirimleriOkunduIsaretle === "function") {
             window.VeriYoneticisi.tumBildirimleriOkunduIsaretle(aktifKullanici.id);

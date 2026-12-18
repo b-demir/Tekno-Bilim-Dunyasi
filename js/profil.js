@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const iptalBtn = document.getElementById("profil_iptal_btn");
     const kaydetBtn = document.getElementById("profil_kaydet_btn");
 
+    // Profil sayfasında (pages/profil.html) oturum açan kullanıcı yoksa uyarı kartını gösterir
     let aktifKullanici = window.VeriYoneticisi.aktifKullaniciyiGetir();
     if (!aktifKullanici) {
         if (girisUyariEl) girisUyariEl.classList.remove("d-none");
@@ -46,6 +47,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (icerikEl) icerikEl.classList.remove("d-none");
     if (durumRozeti) durumRozeti.classList.remove("d-none");
 
+    // Profil sayfasının sol özet kartındaki yuvarlak avatar için ad soyad baş harflerini üretir
     function basHarfHesapla(adSoyad) {
         const parcalar = String(adSoyad || "Kullanıcı").trim().split(/\s+/).filter(Boolean);
         if (parcalar.length === 0) return "TB";
@@ -53,6 +55,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return (parcalar[0][0] + parcalar[parcalar.length - 1][0]).toLocaleUpperCase("tr-TR");
     }
 
+    // Profil sayfasındaki ilgi alanı açılır listesini sistemdeki güncel kategorilerle doldurur
     function ilgiAlanlariniDoldur() {
         if (!ilgiAlaniSelect) return;
         const kategoriler = window.VeriYoneticisi.kategorileriGetir();
@@ -79,6 +82,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return liste.find((k) => k.id === id) || aktifKullanici;
     }
 
+    // Profil sayfasının sol kolonundaki kullanıcı özet kartını, rozetleri ve hızlı linkleri günceller
     function ozetKartiniCiz(kullanici) {
         if (!kullanici) return;
         const harfler = kullanici.basHarf || basHarfHesapla(kullanici.adSoyad);
@@ -138,6 +142,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let ilkDegerler = null;
 
+    // Profil sayfasının sağ kolonundaki hesap düzenleme formunu mevcut kullanıcı bilgileriyle doldurur
     function formuDoldur(kullanici) {
         adSoyadInput.value = kullanici.adSoyad || "";
         kullaniciAdiInput.value = kullanici.kullaniciAdi || "";

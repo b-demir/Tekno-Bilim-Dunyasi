@@ -8,6 +8,7 @@
     let seciliHaberId = null;
     let seciliYorumId = null;
 
+    // Admin yorum denetimi sayfasında (admin/yorumlar.html) yorum kaldırma nedeni modalını hazırlar
     function modalHazirla() {
         if (document.getElementById("admin_yorum_sil_modal")) return;
 
@@ -68,6 +69,7 @@
         });
     }
 
+    // Admin yorum denetimi modalını seçili yorumun yazar ve metin bilgisiyle açar
     function silModaliniAc(yorum) {
         if (!yorum) return;
         modalHazirla();
@@ -88,6 +90,7 @@
         }
     }
 
+    // Admin yorumlar veya admin ana sayfasındaki yorum denetim listesini ve filtreleri çizer
     function bolumCiz(hedefId, secenekler = {}) {
         const kapsayici = document.getElementById(hedefId);
         if (!kapsayici || !global.VeriYoneticisi || !global.AdminOrtak) return;

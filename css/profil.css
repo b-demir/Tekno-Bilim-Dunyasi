@@ -1,9 +1,11 @@
 /* Profil sayfasına özel stiller — açık/koyu tema değişkenlerini css/style.css'ten alır */
 
+/* Profil sayfasındaki (pages/profil.html) ana arka plan rengini tema değişkenine bağlar */
 .ProfilAnaAlan {
     background-color: var(--arka-plan);
 }
 
+/* Profil sayfasındaki sol özet ve sağ form kartlarının görünümünü düzenler */
 .ProfilKarti {
     background-color: var(--header-alt);
     color: var(--metin-ana);
@@ -12,10 +14,12 @@
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
 }
 
-[data-bs-theme="dark"] .ProfilKarti {
+[data-bs-theme="dark"] /* Profil sayfasındaki sol özet ve sağ form kartlarının görünümünü düzenler */
+.ProfilKarti {
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
+/* Profil sayfasının sol kolonundaki kullanıcı baş harflerini taşıyan daire avatarını stillendirir */
 .ProfilAvatar {
     width: 82px;
     height: 82px;
@@ -36,6 +40,7 @@
     opacity: 1;
 }
 
+/* Profil sayfasındaki form girdi alanlarının arka plan ve kenarlık renklerini ayarlar */
 .ProfilInput,
 .ProfilInputIkon {
     background-color: var(--arka-plan);
@@ -60,6 +65,7 @@
     box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vurgu-renk) 24%, transparent);
 }
 
+/* Profil sayfasının sağ üstündeki kaydedilmemiş değişiklik uyarı bandını vurgular */
 .ProfilDegisiklikBand {
     background-color: color-mix(in srgb, #f59e0b 14%, var(--header-alt));
     border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--kenarlik));
@@ -79,6 +85,7 @@
     border: 1px solid color-mix(in srgb, #f59e0b 55%, var(--kenarlik));
 }
 
+/* Profil sayfasındaki değişiklikleri kalıcılaştıran ana Kaydet butonunun stilini belirler */
 .ProfilKaydetBtn {
     background-color: var(--vurgu-renk);
     color: var(--vurgu-metin);

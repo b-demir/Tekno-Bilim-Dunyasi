@@ -15,12 +15,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/arama.css">
 
+    <!-- Bootstrap, jQuery ve gelişmiş arama sayfası scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/arama.js" defer></script>
 </head>
 
@@ -62,17 +65,20 @@
                     </div>
                 </form>
 
-                <!-- Popüler ve Son Aramalar -->
+                <!-- Arama sayfasındaki popüler etiket önerileri ve jQuery show/hide açma düğmesi -->
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                     <span class="small fw-semibold opacity-75 me-1">Popüler:</span>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Kuantum">Kuantum</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Yapay Zeka">Yapay Zeka</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Mars">Mars</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="CRISPR">CRISPR</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Fotonik">Fotonik</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Siber">Siber</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Robot">Robot</button>
-                    <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="6G">6G</button>
+                    <div id="arama_populer_liste" class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Kuantum">Kuantum</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Yapay Zeka">Yapay Zeka</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Mars">Mars</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="CRISPR">CRISPR</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Fotonik">Fotonik</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Siber">Siber</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="Robot">Robot</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 AramaOneriCip AramaOneriBtn" data-oneri="6G">6G</button>
+                    </div>
+                    <button type="button" id="arama_populer_toggle_btn" class="btn btn-sm rounded-pill px-3 AramaGorunumBtn ms-auto">Gizle</button>
                 </div>
 
                 <div id="son_aramalar_satiri" class="d-flex flex-wrap align-items-center gap-2 mt-2 d-none"></div>
@@ -95,7 +101,7 @@
 
                     <div id="arama_filtre_collapse" class="collapse d-lg-block">
                         <div class="AramaFiltreSidebar p-3 p-md-4">
-                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--kenarlik) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom KenarlikTema">
                                 <h2 class="h6 fw-bold text-uppercase mb-0">
                                     <i class="bi bi-funnel-fill me-2"></i>Filtreler
                                 </h2>
@@ -200,13 +206,13 @@
                 <section class="col-lg-9" id="arama_sonuc_bolumu" aria-label="Arama sonuçları">
 
                     <!-- Araç Çubuğu: Sonuç Özeti, Sıralama ve Görünüm Modu -->
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom" style="border-color: var(--kenarlik) !important;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom KenarlikTema">
                         <div id="arama_sonuc_ozeti" class="small fw-semibold">
                             Sonuçlar hazırlanıyor...
                         </div>
 
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <select id="arama_siralama_select" class="form-select form-select-sm AramaFormKontrol" style="width: auto;" aria-label="Sıralama ölçütü">
+                            <select id="arama_siralama_select" class="form-select form-select-sm AramaFormKontrol AramaSiralamaSelect" aria-label="Sıralama ölçütü">
                                 <option value="ilgililik">İlgililik / En Yeni</option>
                                 <option value="en-cok-okunan">En Çok Okunan</option>
                                 <option value="en-eski">En Eski</option>

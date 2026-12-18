@@ -6,6 +6,7 @@
 
     let duzenlenenKategoriId = null;
 
+    // Admin kategori sayfasında (admin/kategoriler.html) kategori düzenleme modalında sunulan ikonları listeler
     const HAZIR_IKONLAR = [
         { sinif: "bi-cpu", ad: "İşlemci / Yapay Zeka" },
         { sinif: "bi-stars", ad: "Uzay / Yıldız" },
@@ -18,6 +19,7 @@
         { sinif: "bi-tag", ad: "Genel Etiket" }
     ];
 
+    // Admin kategori sayfasında yeni kategori ekleme ve düzenleme modalını oluşturur
     function modalHazirla() {
         if (document.getElementById("admin_kategori_modal")) return;
 

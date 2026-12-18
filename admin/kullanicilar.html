@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
 
+    <!-- Bootstrap, ortak yönetim altyapısı ve kullanıcı yönetimi scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
@@ -24,11 +25,13 @@
 
 <body class="d-flex flex-column min-vh-100 AdminBody" data-admin-sayfa="kullanicilar">
 
-    <!-- Özel Admin Navbar (admin-ortak.js tarafından doldurulur) -->
+    <!-- Admin kullanıcılar sayfası üst menüsü (js/admin/ortak.js tarafından doldurulur) -->
     <header id="admin_navbar_alani"></header>
 
+    <!-- Admin kullanıcılar sayfası ana gövdesi: başlık ve üye yetkilendirme tablosu -->
     <main class="flex-grow-1 py-4 py-lg-5">
         <div class="container">
+            <!-- Admin kullanıcılar sayfasının üst başlık ve açıklama bandı -->
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 AdminSayfaBaslikAlan pb-3 mb-4">
                 <div>
                     <span class="badge rounded-pill AdminOzetCip mb-2">
@@ -41,10 +44,12 @@
                 </div>
             </div>
 
+            <!-- Admin kullanıcılar sayfasında js/admin/kullanicilar.js tarafından doldurulan üye tablosu -->
             <div id="admin_kullanicilar_alani"></div>
         </div>
     </main>
 
+    <!-- Admin kullanıcılar sayfası alt bilgi alanı (js/admin/ortak.js tarafından doldurulur) -->
     <footer id="admin_footer_alani"></footer>
 
 </body>

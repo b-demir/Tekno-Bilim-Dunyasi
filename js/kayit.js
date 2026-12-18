@@ -87,6 +87,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
+    // Kayıt ol sayfasındaki (pages/kayit.html) alanların geçerlik ve hata mesajı sınıflarını ayarlar
     function alanDurumuAyarla(eleman, gecerli, hataId, mesaj) {
         eleman.classList.toggle("is-valid", gecerli);
         eleman.classList.toggle("is-invalid", !gecerli);
@@ -97,6 +98,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return gecerli;
     }
 
+    // Kayıt ol formunda ad soyad alanının boş olmamasını ve uzunluğunu kontrol eder
     function adSoyadDogrula() {
         const deger = adSoyadInput.value.trim();
         if (!deger) return alanDurumuAyarla(adSoyadInput, false, "adSoyadHata", "Ad soyad alanı boş bırakılamaz.");
@@ -104,6 +106,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return alanDurumuAyarla(adSoyadInput, true);
     }
 
+    // Kayıt ol formunda kullanıcı adının harf, rakam, nokta ve alt çizgi kurallarını denetler
     function kullaniciAdiDogrula() {
         const deger = kullaniciAdiInput.value.trim();
         if (!deger) return alanDurumuAyarla(kullaniciAdiInput, false, "kullaniciAdiHata", "Kullanıcı adı boş bırakılamaz.");
@@ -113,6 +116,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return alanDurumuAyarla(kullaniciAdiInput, true);
     }
 
+    // Kayıt ol formunda e-posta adresinin geçerli formatta yazılıp yazılmadığını kontrol eder
     function epostaDogrula() {
         const deger = epostaInput.value.trim();
         if (!deger) return alanDurumuAyarla(epostaInput, false, "kayitEpostaHata", "E-posta adresi boş bırakılamaz.");
@@ -122,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return alanDurumuAyarla(epostaInput, true);
     }
 
+    // Kayıt ol formunda şifre uzunluğunu denetler ve şifre gücü çubuğunu anlık günceller
     function sifreDogrula() {
         const deger = sifreInput.value;
         sifreGucunuGuncelle(deger);
@@ -130,6 +135,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return alanDurumuAyarla(sifreInput, true);
     }
 
+    // Kayıt ol formunda şifre tekrar alanının ilk şifreyle birebir eşleşmesini kontrol eder
     function sifreTekrarDogrula() {
         const s1 = sifreInput.value;
         const s2 = sifreTekrarInput.value;

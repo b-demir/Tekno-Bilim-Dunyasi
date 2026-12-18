@@ -150,7 +150,11 @@ function yukariCikButonunuHazirla() {
         }
     });
 
+    // jQuery yüklü değilse yukarı çık butonunu saf JavaScript yumuşak kaydırmasıyla çalıştırır
     yukari_butonu.addEventListener("click", function () {
+        if (typeof window.jQuery === "function") {
+            return;
+        }
         window.scrollTo({
             top: 0,
             behavior: "smooth"

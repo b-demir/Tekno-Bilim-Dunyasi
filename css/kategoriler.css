@@ -1,6 +1,7 @@
 /* Kategoriler sayfasına özel stiller: tema değişkenleri style.css içinden gelir */
 
 /* Üst filtreleme, anlık arama ve sıralama paneli */
+/* Kategoriler sayfasında (pages/kategoriler.html) filtreleme, arama ve sıralama panelini düzenler */
 .KategoriFiltrePaneli {
     background-color: var(--header-alt);
     color: var(--metin-ana);
@@ -10,7 +11,8 @@
     transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
-[data-bs-theme="dark"] .KategoriFiltrePaneli {
+[data-bs-theme="dark"] /* Kategoriler sayfasında (pages/kategoriler.html) filtreleme, arama ve sıralama panelini düzenler */
+.KategoriFiltrePaneli {
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
 }
 
@@ -60,6 +62,7 @@
     }
 }
 
+/* Kategoriler sayfasındaki haber kartlarının alt karartma katmanını ve metin boşluğunu ayarlar */
 .KategoriKartOverlay {
     padding: 20px;
     background: linear-gradient(to top,
@@ -92,6 +95,7 @@
     color: var(--vurgu-metin);
 }
 
+/* Kategoriler sayfasında sonuç bulunamadığında gösterilen boş durum kartını stillendirir */
 /* Eşleşen haber yoksa gösterilen boş durum kartı */
 .KategoriBosKart {
     background-color: var(--header-alt);

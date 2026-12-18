@@ -6,6 +6,7 @@
 
     const SAYFA_BOYUTU = 10;
 
+    // Admin iletişim sayfasında (admin/iletisim.html) talep durumlarını ve etiketlerini eşler
     const KONU_ETIKETLERI = {
         haber_onerisi: "Haber / İçerik Önerisi",
         duzeltme: "Hata veya Bilgi Düzeltme",
@@ -14,12 +15,14 @@
         diger: "Diğer"
     };
 
+    // Admin iletişim sayfasındaki (admin/iletisim.html) öncelik rozeti renk ve metinlerini tanımlar
     const ONCELIK_ETIKETLERI = {
         normal: { metin: "Normal", sinif: "text-bg-secondary" },
         acil: { metin: "Acil", sinif: "text-bg-danger" },
         bilgi: { metin: "Sadece Bilgi", sinif: "text-bg-info text-dark" }
     };
 
+    // Admin iletişim sayfasındaki talep durumu rozeti renk ve metinlerini tanımlar
     const DURUM_ETIKETLERI = {
         beklemede: { metin: "Beklemede", sinif: "text-bg-warning text-dark" },
         inceleniyor: { metin: "İnceleniyor", sinif: "text-bg-info text-dark" },

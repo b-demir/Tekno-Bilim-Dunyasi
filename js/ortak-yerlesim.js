@@ -22,6 +22,7 @@
         { slug: "donanim", ad: "Donanım", footerAd: "Donanım ve Yazılım" }
     ];
 
+    // Tüm genel sayfalarda gövde data-aktif-sayfa niteliğine veya URL'ye göre aktif sayfayı belirler
     function aktifSayfaAnahtariniCoz() {
         const bodyAnahtar = document.body && document.body.dataset ? document.body.dataset.aktifSayfa : "";
         if (bodyAnahtar) return String(bodyAnahtar).trim().toLowerCase();
@@ -32,6 +33,7 @@
         return dosya.replace(/\.html$/, "");
     }
 
+    // Tüm genel sayfalardaki masaüstü "Sayfalar" açılır menüsünün liste öğelerini oluşturur
     function masaustuSayfaOgeleriHtml(aktifAnahtar) {
         return SAYFA_LINKLERI.map((s) => {
             const aktifMi = s.anahtar === aktifAnahtar;
@@ -42,6 +44,7 @@
         }).join("");
     }
 
+    // Mobil hamburger menüdeki (offcanvas) "Sayfalar" alt bağlantı listesini HTML olarak üretir
     function mobilSayfaOgeleriHtml(aktifAnahtar) {
         return SAYFA_LINKLERI.map((s) => {
             const aktifMi = s.anahtar === aktifAnahtar;
@@ -53,6 +56,7 @@
         }).join("");
     }
 
+    // Tüm genel sayfalarda üst çubuk, ana navbar ve mobil offcanvas çekmecesini oluşturur
     function headerVeOffcanvasHtml(aktifAnahtar) {
         const sayfaMenudeAktifMi = SAYFA_LINKLERI.some((s) => s.anahtar === aktifAnahtar);
         const dropdownTetikSinif = sayfaMenudeAktifMi ? "nav-link dropdown-toggle active fw-semibold" : "nav-link dropdown-toggle fw-semibold";
@@ -189,6 +193,7 @@
         `;
     }
 
+    // Tüm genel sayfalarda ortak alt bilgi (footer) ve yukarı çık butonunu üretir
     function footerVeYukariButonHtml() {
         const footerSayfaHtml = SAYFA_LINKLERI.map((s) =>
             `<li><a href="${s.href}" class="FooterLink">${s.ad}</a></li>`

@@ -239,6 +239,12 @@
     font-size: 0.78rem;
 }
 
+/* Arama sayfasındaki (pages/arama.html) aktif filtre çipinin üzerine gelince vurgu kenarlığı verir */
 .AktifFiltreCip:hover {
     border-color: var(--vurgu-renk);
+}
+
+/* Arama sonuçları üst araç çubuğundaki sıralama seçicisinin genişliğini içeriğe göre ayarlar */
+.AramaSiralamaSelect {
+    width: auto;
 }

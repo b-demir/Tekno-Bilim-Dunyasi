@@ -1158,3 +1158,40 @@ body {
     opacity: 0.5;
     pointer-events: none;
 }
+
+/* Tüm sayfalardaki Bootstrap Toast bildirim kapsayıcısını diğer öğelerin üzerinde tutar */
+.ToastKatman {
+    z-index: 1090;
+}
+
+/* Bölümler arası yatay kenarlık çizgilerinin rengini aktif tema değişkenine bağlar */
+.KenarlikTema {
+    border-color: var(--kenarlik) !important;
+}
+
+/* Profil, Bildirim ve Yazar Paneli yetki uyarı kartlarının genişliğini ortalı sınırlar */
+.DarUyariKart {
+    max-width: 560px;
+}
+
+/* Hakkımızda sayfasındaki (pages/hakkimizda.html) üç sütunlu yayın odak kartlarını CSS Grid ile hizalar */
+.HakkimizdaOzellikGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+/* Tablet ve mobil ekranlarda Hakkımızda özellik kartlarını tek sütuna düşürür */
+@media (max-width: 767.98px) {
+    .HakkimizdaOzellikGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Hakkımızda sayfasındaki yayın ilkeleri açılır kutusunun zemin ve kenarlık stilini ayarlar */
+.HakkimizdaIlkeKutusu {
+    background-color: var(--arka-plan);
+    border: 1px solid var(--kenarlik);
+    border-radius: 12px;
+    display: none;
+}

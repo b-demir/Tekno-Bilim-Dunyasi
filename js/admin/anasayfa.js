@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     window.AdminOrtak.baslat("anasayfa");
     if (!window.AdminOrtak.yetkiKontrolEt()) return;
 
+    // Admin paneli ana sayfasındaki (admin/index.html) altı özet KPI kartının sayılarını günceller
     function kpiKartlariniGuncelle() {
         const kulEl = document.getElementById("kpi_kullanici_sayisi");
         const onayEl = document.getElementById("kpi_onay_sayisi");
@@ -43,11 +44,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     kpiKartlariniGuncelle();
 
+    // Veri deposunda değişiklik olduğunda admin ana sayfasındaki KPI kartlarını canlı olarak yeniler
     ["tbd:kullanicilarDegisti", "tbd:haberlerDegisti", "tbd:kategorilerDegisti", "tbd:etiketlerDegisti", "tbd:iletisimDegisti"]
         .forEach((olay) => {
             window.addEventListener(olay, kpiKartlariniGuncelle);
         });
 
+    // Admin ana sayfasındaki altı yönetim modülünün özet bölümlerini sırayla sayfaya yerleştirir
     if (window.AdminKullanicilar) {
         window.AdminKullanicilar.bolumCiz("admin_ana_kullanicilar", { ozetModu: true });
     }

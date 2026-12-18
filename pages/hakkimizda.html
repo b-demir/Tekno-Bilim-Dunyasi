@@ -25,12 +25,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         crossorigin="anonymous" defer></script>
 
-    <!-- Tema değiştirme, arama kutusu ve yukarı çık butonunu yöneten ortak JS dosyamız -->
+    <!-- Tema değiştirme, arama kutusu, jQuery efektleri ve ortak yerleşim JS dosyaları -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
 
     <!-- Tarayıcı sekmesinde görünen sayfa başlığı -->
     <title>Hakkımızda – Tekno Bilim Dünyası</title>
@@ -67,10 +69,42 @@
                     Yapay zekâdan siber güvenliğe, uzay araştırmalarından yazılım ve donanım dünyasına kadar geniş bir yelpazede haber, röportaj ve inceleme içerikleri yayınlıyoruz. Her içeriğimiz doğruluk ve kalite standartlarımız doğrultusunda titizlikle hazırlanır.
                 </p>
 
-                <!-- Son paragrafta TabloBaslikLink sınıfıyla tema renginde altı çizili ana sayfa bağlantısı verdik -->
+                <!-- Son paragraf: platformun okuyucu odaklı bilgi merkezi vizyonunu açıklar -->
                 <p class="text-body-secondary lh-lg mb-4">
                     <strong>Tekno Bilim Dünyası</strong>, teknolojiye ve bilime ilgi duyan herkesin bilgiye hızlı, güvenilir ve keyifli bir şekilde ulaşabileceği bir merkez olmayı hedefler.
                 </p>
+
+                <!-- CSS Grid yapısıyla dizilen üç temel yayın odağı kutucuğu (style.css: .HakkimizdaOzellikGrid) -->
+                <div class="HakkimizdaOzellikGrid mb-4">
+                    <div class="border rounded-3 p-3 KenarlikTema">
+                        <h3 class="h6 fw-bold mb-1"><i class="bi bi-cpu me-2"></i>Teknoloji &amp; Yapay Zeka</h3>
+                        <p class="small text-body-secondary mb-0">Çip mimarileri, yapay zeka modelleri ve yazılım dünyasından güncel incelemeler.</p>
+                    </div>
+                    <div class="border rounded-3 p-3 KenarlikTema">
+                        <h3 class="h6 fw-bold mb-1"><i class="bi bi-stars me-2"></i>Uzay &amp; Astronomi</h3>
+                        <p class="small text-body-secondary mb-0">Derin uzay teleskopları, gezegen görevleri ve astrofizik keşifleri.</p>
+                    </div>
+                    <div class="border rounded-3 p-3 KenarlikTema">
+                        <h3 class="h6 fw-bold mb-1"><i class="bi bi-heart-pulse me-2"></i>Biyoteknoloji &amp; Bilim</h3>
+                        <p class="small text-body-secondary mb-0">Gen düzenleme, tıp teknolojileri ve temel bilim araştırmalarından analizler.</p>
+                    </div>
+                </div>
+
+                <!-- jQuery slideToggle ile açılıp kapanabilen yayın ilkeleri bilgilendirme alanı -->
+                <div class="mb-4">
+                    <button type="button" id="hakkimizda_ilkeler_btn" class="btn btn-sm rounded-pill px-4 py-2 fw-semibold KayitButonu"
+                        aria-expanded="false" aria-controls="hakkimizda_ilkeler_panel">
+                        <i class="bi bi-shield-check me-2"></i>Yayın İlkelerini Göster
+                    </button>
+                    <div id="hakkimizda_ilkeler_panel" class="HakkimizdaIlkeKutusu p-3 p-md-4 mt-3">
+                        <h3 class="h6 fw-bold mb-2">Editoryal Doğrulama ve Yayın İlkelerimiz</h3>
+                        <ul class="small text-body-secondary mb-0 ps-3">
+                            <li>Her içerik yayınlanmadan önce kaynak doğruluğu ve teknik tutarlılık kontrolünden geçer.</li>
+                            <li>Yazarların hazırladığı veya güncellediği yazılar editör onayı sonrasında okura sunulur.</li>
+                            <li>Okuyucu geri bildirimleri ve düzeltme talepleri iletişim kanalı üzerinden takip edilir.</li>
+                        </ul>
+                    </div>
+                </div>
 
                 <!-- İletişim sayfasına doğrudan yönlendirme kutusu -->
                 <div class="border rounded-3 p-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mt-4">

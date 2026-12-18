@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Kullanıcı giriş sayfası: JSON + localStorage veri katmanı üzerinden oturum açma ve demo hesap desteği -->
+<!-- Kullanıcı giriş sayfası (pages/giris.html): yerel veri katmanı üzerinden e-posta veya kullanıcı adıyla oturum açma ekranı -->
 <html lang="tr" data-bs-theme="light">
 
 <head>
@@ -15,12 +15,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/giris.css">
 
+    <!-- Bootstrap, jQuery ve giriş sayfası oturum doğrulama scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/giris.js" defer></script>
 </head>
 
@@ -75,32 +78,16 @@
                                     <input class="form-check-input" type="checkbox" id="beniHatirla">
                                     <label for="beniHatirla" class="form-check-label small">E-postamı hatırla</label>
                                 </div>
-                                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> JSON Demo Oturum</span>
+                                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Yerel Oturum</span>
                             </div>
 
+                            <!-- Giriş formunu doğrulayarak oturumu başlatan gönderme butonu -->
                             <button class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3" type="submit">
                                 Giriş Yap <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </button>
                         </form>
 
-                        <!-- Demo hesaplar tek-tık doldurma kutusu -->
-                        <div class="DemoHesapKutusu p-3 mt-4">
-                            <div class="small fw-bold mb-2 d-flex align-items-center gap-2">
-                                <i class="bi bi-key-fill"></i>
-                                <span>Hazır Demo Hesaplar (Tek Tıkla Doldur)</span>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-sm rounded-pill fw-semibold DemoHesapBtn"
-                                    data-demo-eposta="admin@teknobilim.com" data-demo-sifre="admin123">
-                                    <i class="bi bi-shield-lock me-1"></i>Admin (admin@teknobilim.com)
-                                </button>
-                                <button type="button" class="btn btn-sm rounded-pill fw-semibold DemoHesapBtn"
-                                    data-demo-eposta="uye@teknobilim.com" data-demo-sifre="123456">
-                                    <i class="bi bi-person me-1"></i>Üye (uye@teknobilim.com)
-                                </button>
-                            </div>
-                        </div>
-
+                        <!-- Kayıt ol ve ana sayfaya dönüş bağlantılarını barındıran kart alt bölümü -->
                         <div class="GirisAltBolum text-center mt-4 pt-3 d-flex flex-column gap-2">
                             <p class="small mb-1">
                                 Hesabın yok mu?
@@ -121,8 +108,8 @@
     <!-- Ortak alt bilgi ve yukarı çık butonu (js/ortak-yerlesim.js tarafından yüklenir) -->
     <div id="site_footer_alani"></div>
 
-    <!-- Sağ alt bildirim Toast -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090">
+    <!-- Sağ alt köşede hata veya başarı bildirimlerini gösteren Bootstrap Toast kapsayıcısı -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 ToastKatman">
         <div id="girisBildirim" class="toast GirisToast" role="status" aria-live="polite" aria-atomic="true">
             <div class="d-flex align-items-center">
                 <div id="girisBildirimMetni" class="toast-body fw-semibold small"></div>

@@ -30,6 +30,7 @@ const DURUM_ETIKETLERI = {
 };
 const KAPALI_DURUMLAR = new Set(["kapatildi", "arsivlendi", "spam"]);
 
+// İletişim sayfasındaki (pages/iletisim.html) talep takip ve admin yanıt kartını DOM olarak üretir
 function talepKartiOlustur(kayit, vurguluKod = "", secenekler = {}) {
     const kart = document.createElement("article");
     const kodVurguluMu = Boolean(vurguluKod && kayit.takipKodu && kayit.takipKodu.toUpperCase() === vurguluKod.toUpperCase());
@@ -210,6 +211,7 @@ function talepKartiOlustur(kayit, vurguluKod = "", secenekler = {}) {
     return kart;
 }
 
+// İletişim sayfasının "Mesaj Gönder" sekmesindeki form doğrulama ve kayıt akışını yönetir
 class IletisimFormYoneticisi {
 
     constructor(takipYoneticisi) {
@@ -237,6 +239,7 @@ class IletisimFormYoneticisi {
         this.temizle_buton = document.getElementById("iletisim_temizle_btn");
     }
 
+    // İletişim formundaki olay dinleyicilerini ve başlangıç takip durumunu sayfaya bağlar
     baslat() {
         if (!this.form_elemani) {
             return;
@@ -585,6 +588,7 @@ class IletisimTakipYoneticisi {
         this.vurguluTakipKodu = "";
     }
 
+    // İletişim formundaki olay dinleyicilerini ve başlangıç takip durumunu sayfaya bağlar
     baslat() {
         if (this.tabGonderBtn) {
             this.tabGonderBtn.addEventListener("click", () => this.sekmeAc("gonder"));

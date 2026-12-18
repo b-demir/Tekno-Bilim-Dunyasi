@@ -1,5 +1,6 @@
 /* Bildirimler sayfasına özel stiller — Ana sayfadaki SonYazilarTablo yapısını genişletir */
 
+/* Bildirimler sayfasında (pages/bildirimler.html) oturum yoksa çıkan uyarı kartını stillendirir */
 .BildirimBosKart {
     background-color: var(--header-alt);
     color: var(--metin-ana);
@@ -34,6 +35,7 @@
     color: var(--vurgu-metin);
 }
 
+/* Bildirimler sayfasındaki tümünü okundu işaretleme toplu aksiyon butonunu düzenler */
 .BildirimTopluBtn {
     background-color: var(--ikon-buton-bg);
     color: var(--metin-ana);
@@ -66,6 +68,7 @@
 }
 
 /* Yazar olarak atandınız bildirimlerinde TabloGorsel ile aynı yükseklikte görsel kutu */
+/* Bildirimler sayfasındaki yazar ataması bildirimlerinde sol sütun görsel kutusunu oluşturur */
 .BildirimYazarGorselKutu {
     width: 100%;
     height: 220px;
@@ -117,6 +120,7 @@
     border: 1px solid var(--kenarlik);
 }
 
+/* Bildirimler sayfasındaki tekil okundu/okunmadı ve silme butonlarının görünümünü ayarlar */
 /* Satır içi aksiyon butonları */
 .BildirimOkunduBtn {
     background-color: transparent;
@@ -155,7 +159,8 @@
         padding-top: 16px !important;
     }
 
-    .BildirimYazarGorselKutu {
+    /* Bildirimler sayfasındaki yazar ataması bildirimlerinde sol sütun görsel kutusunu oluşturur */
+.BildirimYazarGorselKutu {
         height: 170px;
     }
 }

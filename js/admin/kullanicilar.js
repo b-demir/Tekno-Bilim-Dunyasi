@@ -4,8 +4,10 @@
 (function (global) {
     "use strict";
 
+    // Admin kullanıcılar sayfasında (admin/kullanicilar.html) tek sayfada gösterilecek üye sayısını belirler
     const SAYFA_BOYUTU = 10;
 
+    // Admin kullanıcılar sayfasında veya admin ana sayfasında üye yönetimi tablosunu oluşturur
     function bolumCiz(hedefId, secenekler = {}) {
         const kapsayici = document.getElementById(hedefId);
         if (!kapsayici || !global.VeriYoneticisi || !global.AdminOrtak) return;

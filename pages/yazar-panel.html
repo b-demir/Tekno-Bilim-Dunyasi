@@ -15,12 +15,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/yazar-panel.css">
 
+    <!-- Bootstrap, jQuery, zengin metin editörü ve yazar paneli scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/zengin-metin.js" defer></script>
     <script src="js/yazar-panel.js" defer></script>
 </head>
@@ -42,7 +45,7 @@
 
             <!-- Yetkisiz veya oturumsuz kullanıcı uyarısı -->
             <div id="yazar_yetki_uyari" class="d-none">
-                <div class="YazarKart p-4 p-md-5 text-center mx-auto" style="max-width: 560px;">
+                <div class="YazarKart DarUyariKart p-4 p-md-5 text-center mx-auto">
                     <div class="YazarBosIkon mx-auto mb-3">
                         <i class="bi bi-pen fs-2"></i>
                     </div>
@@ -118,7 +121,7 @@
                             <div class="col-12">
                                 <label class="form-label small fw-bold">Etiketler (Listeden seçin veya elle yeni etiket ekleyin)</label>
                                 <div class="YazarEtiketKutu p-3">
-                                    <div class="input-group input-group-sm mb-3" style="max-width: 460px;">
+                                    <div class="input-group input-group-sm mb-3 YazarYeniEtiketGrup">
                                         <span class="input-group-text YazarInputIkon">#</span>
                                         <input type="text" id="yazar_yeni_etiket_input" class="form-control YazarInput"
                                             placeholder="Yeni etiket yazın (virgülle birden fazla yazabilirsiniz)">
@@ -242,17 +245,17 @@
                         </div>
 
                         <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-stretch align-items-md-center">
-                            <div class="input-group input-group-sm flex-grow-1" style="max-width: 380px;">
+                            <div class="input-group input-group-sm flex-grow-1 YazarListeAramaGrup">
                                 <span class="input-group-text YazarInputIkon"><i class="bi bi-search" aria-hidden="true"></i></span>
                                 <input type="search" id="yazar_liste_arama" class="form-control YazarInput" placeholder="Başlık, özet, etiket veya içerikte ara...">
                             </div>
 
                             <div class="d-flex flex-wrap gap-2">
-                                <select id="yazar_liste_kategori" class="form-select form-select-sm YazarInput" style="width: auto; min-width: 170px;" aria-label="Kategoriye göre filtrele">
+                                <select id="yazar_liste_kategori" class="form-select form-select-sm YazarInput YazarFiltreSelectKat" aria-label="Kategoriye göre filtrele">
                                     <option value="tumu">Tüm Kategoriler</option>
                                 </select>
 
-                                <select id="yazar_liste_sirala" class="form-select form-select-sm YazarInput" style="width: auto; min-width: 150px;" aria-label="Sıralama ölçütü">
+                                <select id="yazar_liste_sirala" class="form-select form-select-sm YazarInput YazarFiltreSelectSirala" aria-label="Sıralama ölçütü">
                                     <option value="yeni">En Yeni</option>
                                     <option value="eski">En Eski</option>
                                     <option value="baslik_az">Başlık (A-Z)</option>
@@ -290,7 +293,7 @@
                 </div>
                 <div class="modal-body">
                     <img id="yazar_onizleme_kapak" src="img/teknoloji_resim1.jpg" alt="Kapak görseli"
-                        class="w-100 rounded-3 border mb-3" style="max-height: 280px; object-fit: cover;">
+                        class="w-100 rounded-3 border mb-3 YazarOnizlemeKapak">
                     <p id="yazar_onizleme_ozet" class="fw-semibold mb-3"></p>
                     <hr class="YazarAyirac">
                     <div id="yazar_onizleme_bloklar" class="d-flex flex-column gap-3"></div>

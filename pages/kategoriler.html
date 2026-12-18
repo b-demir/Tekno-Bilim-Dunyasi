@@ -15,12 +15,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/kategoriler.css">
 
+    <!-- Bootstrap, jQuery ve kategoriler sayfası filtreleme scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/kategoriler.js" defer></script>
 </head>
 
@@ -45,13 +48,22 @@
                 </div>
             </section>
 
-            <!-- Filtreleme, Arama ve Sıralama Paneli -->
+            <!-- Kategoriler sayfasındaki filtreleme, anlık arama ve sıralama araçları paneli -->
             <section class="KategoriFiltrePaneli p-3 p-md-4 mb-4" aria-label="Haber filtreleme araçları">
-                <!-- Kategori butonları -->
-                <div class="mb-3">
-                    <div class="small fw-bold text-uppercase opacity-75 mb-2">
+                <!-- Kategori filtre panelini jQuery slideToggle ile gizleyip açan üst başlık -->
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div class="small fw-bold text-uppercase opacity-75">
                         <i class="bi bi-funnel-fill me-1"></i>Kategori Seç
                     </div>
+                    <button type="button" id="kategori_filtre_toggle_btn" class="btn btn-sm rounded-pill px-3 fw-semibold KayitButonu"
+                        aria-expanded="true" aria-controls="kategori_filtre_govde">
+                        <i class="bi bi-chevron-up me-1"></i>Filtreleri Gizle
+                    </button>
+                </div>
+
+                <!-- Kategoriler sayfasında jQuery slideToggle ile daraltılabilen filtre ve arama gövdesi -->
+                <div id="kategori_filtre_govde">
+                <div class="mb-3">
                     <div id="kategoriler_filtre_butonlari" class="d-flex flex-wrap gap-2" role="group" aria-label="Kategori filtre butonları">
                         <button type="button" class="btn btn-sm rounded-pill px-3 KategoriFiltreBtn Aktif" data-kategori="tumu">
                             Tümü
@@ -59,8 +71,8 @@
                     </div>
                 </div>
 
-                <!-- Anlık arama, sıralama ve sıfırlama -->
-                <div class="row g-3 align-items-center pt-2 border-top" style="border-color: var(--kenarlik) !important;">
+                <!-- Anlık arama, sıralama ve filtre sıfırlama kontrolleri satırı -->
+                <div class="row g-3 align-items-center pt-2 border-top KenarlikTema">
                     <div class="col-12 col-md-6 col-lg-6">
                         <label for="kategori_arama_input" class="visually-hidden">Haberlerde anlık ara</label>
                         <div class="input-group">
@@ -87,6 +99,7 @@
                             <i class="bi bi-arrow-counterclockwise me-1"></i>Sıfırla
                         </button>
                     </div>
+                </div>
                 </div>
             </section>
 

@@ -15,12 +15,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/bildirimler.css">
 
+    <!-- Bootstrap, jQuery ve üye bildirimleri yönetimi scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/bildirimler.js" defer></script>
 </head>
 
@@ -34,7 +37,7 @@
 
             <!-- Oturum açmamış kullanıcı için uyarı kartı -->
             <div id="bildirim_giris_uyari" class="d-none">
-                <div class="BildirimBosKart p-4 p-md-5 text-center mx-auto" style="max-width: 540px;">
+                <div class="BildirimBosKart DarUyariKart p-4 p-md-5 text-center mx-auto">
                     <div class="BildirimBosIkon mx-auto mb-3">
                         <i class="bi bi-bell-slash fs-2"></i>
                     </div>

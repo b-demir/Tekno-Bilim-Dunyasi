@@ -23,16 +23,19 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/iletisim.css">
 
-    <!-- Bootstrap JS ve kendi scriptlerimiz (defer ile HTML okunduktan sonra çalıştırılır) -->
+    <!-- Bootstrap, jQuery ve iletişim sayfası form doğrulama scriptleri -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+        crossorigin="anonymous" defer></script>
 
-    <!-- main.js tema, arama ve yukarı çık butonunu; iletisim.js ise form doğrulamasını yönetir -->
+    <!-- Ortak yerleşim, tema, jQuery efektleri ve iletişim form yöneticisi -->
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
     <script src="js/ortak-yerlesim.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/yazar-menu.js" defer></script>
+    <script src="js/jquery-efektler.js" defer></script>
     <script src="js/iletisim.js" defer></script>
 
     <!-- Tarayıcı sekme başlığı -->
@@ -67,7 +70,7 @@
                     <!-- .IletisimKarti kart zeminini, yuvarlak köşeyi ve gölgeyi verir (iletisim.css) -->
                     <div class="IletisimKarti p-4 p-md-5">
                         <!-- Sekme geçiş çubuğu: Mesaj Gönder / Talep Durumu Sorgula -->
-                        <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--kenarlik) !important;" role="tablist" aria-label="İletişim İşlemleri">
+                        <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom KenarlikTema" role="tablist" aria-label="İletişim İşlemleri">
                             <button type="button" id="tab_mesaj_gonder" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold IletisimSekmeBtn Aktif"
                                 role="tab" aria-selected="true" aria-controls="iletisim_gonder_panel">
                                 <i class="bi bi-envelope-paper-fill me-1"></i>Mesaj Gönder
@@ -315,7 +318,7 @@
                             <div id="takip_sorgu_sonuc" class="d-flex flex-column gap-3 mb-4"></div>
 
                             <!-- Giriş yapmış kullanıcıların kendi hesaplarıyla gönderdikleri talepler -->
-                            <div id="kullanici_taleplerim_alani" class="d-none pt-4 border-top" style="border-color: var(--kenarlik) !important;"></div>
+                            <div id="kullanici_taleplerim_alani" class="d-none pt-4 border-top KenarlikTema"></div>
                         </div>
                     </div>
                 </section>
@@ -323,11 +326,15 @@
                 <!-- Sağ sütun: iletişim bilgileri kartı ve sıkça sorulan sorular (col-lg-4) -->
                 <aside class="col-lg-4 d-flex flex-column gap-4">
 
-                    <!-- Adres, e-posta ve çalışma saatlerini gösteren bilgi kartı -->
+                    <!-- Adres, e-posta ve çalışma saatlerini gösteren ve jQuery slideToggle ile açılıp kapanan bilgi kartı -->
                     <div class="IletisimKarti p-4">
-                        <h2 class="h5 fw-bold mb-3">İletişim Bilgileri</h2>
+                        <button type="button" id="iletisim_bilgi_toggle_btn"
+                            class="btn p-0 w-100 d-flex justify-content-between align-items-center text-start border-0 bg-transparent mb-3">
+                            <h2 class="h5 fw-bold mb-0">İletişim Bilgileri</h2>
+                            <i class="bi bi-chevron-up IletisimToggleIkon" aria-hidden="true"></i>
+                        </button>
 
-                        <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                        <ul id="iletisim_bilgi_listesi" class="list-unstyled d-flex flex-column gap-3 mb-0 small">
                             <!-- Adres satırı: IletisimBilgiIkon 38x38 yuvarlak ikon kutusunu verir, flex-shrink-0 daralmasını engeller -->
                             <li class="d-flex align-items-start gap-3">
                                 <span class="IletisimBilgiIkon rounded-circle flex-shrink-0">
@@ -433,7 +440,7 @@
     <div id="site_footer_alani"></div>
 
     <!-- Form başarıyla gönderilince js/iletisim.js tarafından sağ altta gösterilen Bootstrap Toast bildirimi -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 ToastKatman">
         <!-- .IletisimToast temaya göre arka planı ve sol vurgu şeridini verir -->
         <div id="iletisim_bildirim_toast" class="toast IletisimToast" role="status" aria-live="polite" aria-atomic="true">
             <div class="d-flex align-items-center">

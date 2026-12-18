@@ -6,6 +6,7 @@
 
     let duzenlenenEskiEtiket = null;
 
+    // Admin etiket yönetimi sayfasında (admin/etiketler.html) etiket adı düzenleme modalını oluşturur
     function modalHazirla() {
         if (document.getElementById("admin_etiket_duzenle_modal")) return;
 
@@ -67,6 +68,7 @@
         });
     }
 
+    // Admin etiket yönetimi modalını seçilen etiket adıyla doldurup ekranda açar
     function duzenleModaliniAc(etiketAd) {
         modalHazirla();
         duzenlenenEskiEtiket = etiketAd;
@@ -79,6 +81,7 @@
 
     const SAYFA_BOYUTU = 10;
 
+    // Admin etiketler veya admin ana sayfasındaki etiket yönetimi bölümünü ve tablosunu çizer
     function bolumCiz(hedefId, secenekler = {}) {
         const kapsayici = document.getElementById(hedefId);
         if (!kapsayici || !global.VeriYoneticisi || !global.AdminOrtak) return;

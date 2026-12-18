@@ -1,6 +1,7 @@
-// Giriş sayfasındaki form doğrulama, demo hesap doldurma ve VeriYoneticisi üzerinden oturum açma işlemleri
+// Giriş sayfasındaki (pages/giris.html) form doğrulama ve VeriYoneticisi üzerinden oturum açma işlemlerini yönetir
 
 document.addEventListener("DOMContentLoaded", async function () {
+    // Giriş formunu ve sayfadaki temel DOM bileşenlerini yakalar
     const form = document.getElementById("girisFormu");
     if (!form) return;
 
@@ -11,7 +12,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     const uyariEl = document.getElementById("girisUyari");
     const toastEl = document.getElementById("girisBildirim");
     const toastText = document.getElementById("girisBildirimMetni");
-    const demoButonlari = document.querySelectorAll(".DemoHesapBtn");
     const gonderBtn = form.querySelector('button[type="submit"]');
     let girisTamlandi = false;
 
@@ -19,25 +19,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         await window.VeriYoneticisi.hazirla();
     }
 
-    // URL parametresinde ?eposta= varsa (kayıt sonrası yönlendirmeden geldiyse) e-posta kutusunu otomatik doldur
+    // URL'de ?eposta= parametresi varsa yalnızca kayıt sonrası gelen e-postayı doldurur
     const urlParametreleri = new URLSearchParams(window.location.search);
     const gelenEposta = urlParametreleri.get("eposta");
-    const kayitliEposta = localStorage.getItem("tbd_hatirlanan_eposta");
 
     if (gelenEposta) {
         eposta.value = gelenEposta;
         sifre.focus();
-    } else if (kayitliEposta) {
-        eposta.value = kayitliEposta;
-        hatirla.checked = true;
     }
 
+    // Giriş formunda hata veya başarı uyarı kutusunu sayfa üstünde gösterir
     function uyariGoster(tur, mesaj) {
         if (!uyariEl) return;
         uyariEl.className = `alert alert-${tur} mb-4`;
         uyariEl.textContent = mesaj;
     }
 
+    // Giriş işlemi sonucunda sağ altta görünen Bootstrap Toast bildirimini tetikler
     function toastGoster(mesaj) {
         if (!toastEl || !toastText || typeof bootstrap === "undefined") return;
         toastText.textContent = mesaj;
@@ -55,6 +53,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
+    // Giriş formundaki e-posta/kullanıcı adı ve şifre alanlarının doğruluğunu denetler
     function alaniDenetle(alan) {
         const deger = alan.value.trim();
         let gecerli = false;
@@ -84,22 +83,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         return gecerli;
     }
 
+    // Yazım sırasında hata veya geçerlik sınıflarını anlık olarak günceller
     [eposta, sifre].forEach((alan) => {
         alan.addEventListener("input", () => {
             if (alan.classList.contains("is-invalid") || alan.classList.contains("is-valid")) {
                 alaniDenetle(alan);
             }
-        });
-    });
-
-    // Demo hesap butonlarına tıklanınca giriş bilgilerini form alanlarına doldur
-    demoButonlari.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            eposta.value = btn.getAttribute("data-demo-eposta") || "";
-            sifre.value = btn.getAttribute("data-demo-sifre") || "";
-            alaniDenetle(eposta);
-            alaniDenetle(sifre);
-            uyariGoster("info", "Demo hesap bilgileri dolduruldu. Giriş Yap butonuna basarak devam edebilirsiniz.");
         });
     });
 

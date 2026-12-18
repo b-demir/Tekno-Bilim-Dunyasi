@@ -167,7 +167,7 @@
     background-color: #198754;
 }
 
-/* Giriş ve kayıt kartları arasında geçiş bağlantısı */
+/* Giriş ve kayıt kartları arasındaki geçiş bağlantısının alt çizgi vurgu rengini ayarlar */
 .AuthGecisLink {
     color: var(--metin-ana);
     text-decoration: underline;
@@ -176,26 +176,7 @@
     transition: opacity 0.2s ease;
 }
 
+/* Kayıt ol / Giriş yap geçiş bağlantısının üzerine gelince opaklığı hafifçe azaltır */
 .AuthGecisLink:hover {
     opacity: 0.78;
-}
-
-/* Giriş sayfasındaki demo hesaplar bilgi ve tek-tık doldurma kutusu */
-.DemoHesapKutusu {
-    background-color: var(--arka-plan);
-    border: 1px dashed var(--kenarlik);
-    border-radius: 14px;
-}
-
-.DemoHesapBtn {
-    background-color: var(--ikon-buton-bg);
-    color: var(--metin-ana);
-    border: 1px solid var(--kenarlik);
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.DemoHesapBtn:hover {
-    background-color: var(--vurgu-renk);
-    border-color: var(--vurgu-renk);
-    color: var(--vurgu-metin);
 }
