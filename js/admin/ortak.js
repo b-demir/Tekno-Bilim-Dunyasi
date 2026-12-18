@@ -1,6 +1,6 @@
 // Admin paneli ortak altyapısı:
 // Özel Admin Navbar'ı, tema yönetimi, yetki kontrolü, toast bildirimleri ve
-// 1. Kişi eklentileri hazır olana kadar localStorage üzerinden uyumlu veri yardımcıları sağlar.
+// localStorage veri katmanı üzerinden uyumlu admin yardımcıları sağlar.
 
 (function (global) {
     "use strict";

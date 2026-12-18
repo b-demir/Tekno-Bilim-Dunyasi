@@ -1,6 +1,7 @@
-// Admin Paneli - Onay Bekleyen Haberler Modülü:
+// Admin Paneli - Haber ve Onay Yönetimi Modülü:
 // Hem admin/onay-haberler.html hem de admin/index.html içindeki 2. bölüm tarafından ortak kullanılır.
-// Yeni haberleri ve yayındaki haberler için gelen düzenleme onaylarını, çoklu kategorileri ve checkbox + elle etiketleri destekler.
+// Tüm durum filtreleri (onay bekleyen, yayında, gizli, revize, taslak, iptal), görünürlük yönetimi,
+// yeni haberler, yayındaki haberler için gelen düzenleme onayları, çoklu kategoriler ve checkbox + elle etiketleri destekler.
 
 (function (global) {
     "use strict";

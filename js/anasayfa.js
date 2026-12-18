@@ -1,5 +1,5 @@
 // Ana sayfa denetleyicisi:
-// JSON + localStorage verilerinden manşet carousel, editörün seçimi ve filtrelenebilir son yazılar tablosunu oluşturur.
+// Yerel haber verilerinden (varsayilan-veriler.js + localStorage) manşet carousel, editörün seçimi ve filtrelenebilir son yazılar tablosunu oluşturur.
 
 document.addEventListener("DOMContentLoaded", async function () {
     if (!window.VeriYoneticisi) {

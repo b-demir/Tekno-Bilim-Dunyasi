@@ -1,7 +1,7 @@
 // Tema Uyumlu Zengin Metin Düzenleyici ve Temizleyici Modülü:
-// Yazarların paragraf, alt başlık, alıntı, bilgi kutusu ve liste maddelerinde kelime/bölüm bazlı
-// kalın, italik, altı/üstü çizili, satır içi kod, boyut, yazı tipi, vurgu ve açık/koyu temaya otomatik
-// uyarlanan renk stilleri uygulamasını ve bunların XSS-güvenli biçimde çizilmesini sağlar.
+// Yazarların paragraf, alt başlık, alıntı, bilgi kutusu, liste maddeleri ve tablo hücrelerinde kelime/bölüm bazlı
+// kalın, italik, altı/üstü çizili, satır içi kod, boyut, yazı tipi, vurgu, aktif yazım biçimi / biçim temizleme ve
+// açık/koyu temaya otomatik uyarlanan renk stilleri uygulamasını ve bunların XSS-güvenli biçimde çizilmesini sağlar.
 
 (function (global) {
     "use strict";

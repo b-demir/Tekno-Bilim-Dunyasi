@@ -218,7 +218,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         mesajEl.textContent = "";
     }
 
-    // 1. Kişinin Ortak Veri Sözleşmesi (profilGuncelle) ile tam uyumlu güncelleme; henüz yoksa localStorage yedeği çalışır
+    // Ortak Veri Sözleşmesi (profilGuncelle) ve localStorage üzerinden kullanıcı profilini günceller
     function profiliKaliciGuncelle(id, guncelVeri) {
         if (typeof window.VeriYoneticisi.profilGuncelle === "function") {
             const paket = {

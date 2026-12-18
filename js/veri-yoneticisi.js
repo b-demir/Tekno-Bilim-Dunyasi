@@ -1,6 +1,6 @@
 // Ön yüz (frontend) veri yönetim katmanı:
 // Merkezi başlangıç verilerini js/varsayilan-veriler.js dosyasından alır ve tarayıcının localStorage alanında yönetir.
-// Böylece hem Live Server (http://) hem de doğrudan çift tıklama (file://) üzerinde birebir aynı şekilde çalışır.
+// HTML sayfaları doğrudan tarayıcıda (file://) açıldığında hiçbir sunucu gerektirmeden çalışır.
 
 (function (global) {
     "use strict";
@@ -264,7 +264,7 @@
         return JSON.parse(JSON.stringify(veri));
     }
 
-    // JSON dosyasındaki içerik değişikliklerini sürüm artırılmasa bile algılamak için deterministik imza üretir
+    // Başlangıç veri kaynağındaki içerik değişikliklerini sürüm artırılmasa bile algılamak için deterministik imza üretir
     function metinImzasi(metin) {
         let hash = 5381;
         const str = String(metin || "");
@@ -949,13 +949,19 @@
             return { basarili: true, veri: liste[indeks] };
         }
 
-        // Belirtilen ID'ye sahip haberi kalıcı olarak siler ve değişiklik olayı yayınlar
+        // Belirtilen ID'ye sahip haberi kalıcı olarak siler; onaylı (yayında/gizli) haberler yalnızca admin tarafından silinebilir
         haberSil(id) {
             const liste = this._oku(DEPO_ANAHTARLARI.haberler, this._yedekListeyiAl("haberler", YEDEK_VERILER.haberler));
-            const yeniListe = liste.filter((h) => h.id !== id);
-            if (yeniListe.length === liste.length) {
+            const hedef = liste.find((h) => h.id === id);
+            if (!hedef) {
                 return { basarili: false, mesaj: "Silinecek haber bulunamadı." };
             }
+            const durum = hedef.durum || "yayinda";
+            const onayliHaberMi = durum === "yayinda" || durum === "gizli" || hedef.onaylandiMi === true;
+            if (onayliHaberMi && !this.aktifKullaniciAdminMi()) {
+                return { basarili: false, mesaj: "Onaylanmış (yayında veya gizli) haberler yazar tarafından silinemez." };
+            }
+            const yeniListe = liste.filter((h) => h.id !== id);
             this._yaz(DEPO_ANAHTARLARI.haberler, yeniListe);
             global.dispatchEvent(new CustomEvent("tbd:haberlerDegisti", {
                 detail: { id, islem: "sil" }
@@ -2965,59 +2971,6 @@
 
         bultenAboneleriniGetir() {
             return this._oku(DEPO_ANAHTARLARI.bultenAboneleri, []);
-        }
-
-        // ==================== YEDEKLEME / JSON DIŞA-İÇE AKTARMA ====================
-
-        // Bildirim ve etiket depoları dahil tüm uygulama verilerini tek JSON yedek paketinde dışa aktarır
-        verileriDisaAktar() {
-            const kayitliEtiketler = this._oku(
-                DEPO_ANAHTARLARI.etiketler,
-                this._yedekListeyiAl("etiketler", YEDEK_VERILER.etiketler)
-            );
-            return {
-                disaAktarimTarihi: new Date().toISOString(),
-                kategoriler: { surum: 1, veriler: this.kategorileriGetir() },
-                haberler: { surum: 1, veriler: this.tumHaberleriGetir(false) },
-                kullanicilar: { surum: 1, veriler: this.kullanicilariGetir() },
-                bildirimler: { surum: 1, veriler: this.tumBildirimleriGetir() },
-                etiketler: { surum: 1, veriler: Array.isArray(kayitliEtiketler) ? kayitliEtiketler : [] },
-                iletisimMesajlari: this.iletisimMesajlariniGetir(),
-                bultenAboneleri: this.bultenAboneleriniGetir()
-            };
-        }
-
-        // JSON yedek paketindeki tüm depoları (bildirimler ve etiketler dahil) localStorage'a geri yükler
-        verileriIceAktar(paket) {
-            if (!paket || typeof paket !== "object") {
-                return { basarili: false, mesaj: "Geçersiz yedek paketi." };
-            }
-            if (paket.kategoriler && Array.isArray(paket.kategoriler.veriler)) {
-                this._yaz(DEPO_ANAHTARLARI.kategoriler, paket.kategoriler.veriler);
-            }
-            if (paket.haberler && Array.isArray(paket.haberler.veriler)) {
-                this._yaz(DEPO_ANAHTARLARI.haberler, paket.haberler.veriler);
-            }
-            if (paket.kullanicilar && Array.isArray(paket.kullanicilar.veriler)) {
-                this._yaz(DEPO_ANAHTARLARI.kullanicilar, paket.kullanicilar.veriler);
-            }
-            if (paket.bildirimler && Array.isArray(paket.bildirimler.veriler)) {
-                this._yaz(DEPO_ANAHTARLARI.bildirimler, paket.bildirimler.veriler);
-            } else if (Array.isArray(paket.bildirimler)) {
-                this._yaz(DEPO_ANAHTARLARI.bildirimler, paket.bildirimler);
-            }
-            if (paket.etiketler && Array.isArray(paket.etiketler.veriler)) {
-                this._yaz(DEPO_ANAHTARLARI.etiketler, paket.etiketler.veriler);
-            } else if (Array.isArray(paket.etiketler)) {
-                this._yaz(DEPO_ANAHTARLARI.etiketler, paket.etiketler);
-            }
-            if (Array.isArray(paket.iletisimMesajlari)) {
-                this._yaz(DEPO_ANAHTARLARI.iletisimMesajlari, paket.iletisimMesajlari);
-            }
-            if (Array.isArray(paket.bultenAboneleri)) {
-                this._yaz(DEPO_ANAHTARLARI.bultenAboneleri, paket.bultenAboneleri);
-            }
-            return { basarili: true };
         }
 
         async varsayilanaSifirla() {

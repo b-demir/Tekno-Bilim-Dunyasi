@@ -1,5 +1,6 @@
 // Admin Paneli - İletişim Talepleri Modülü:
 // Hem admin/iletisim.html hem de admin/index.html içindeki 6. bölüm tarafından ortak kullanılır.
+// Durum geçmişi, kalıcı silme yasağı, kapatma/arşivleme koruması ve karşılıklı talep mesajlaşma akışını yönetir.
 
 (function (global) {
     "use strict";

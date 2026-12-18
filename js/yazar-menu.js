@@ -1,5 +1,4 @@
 // Yazar Menüsü & Oturum Arayüzü Tamamlayıcı Modülü:
-// js/main.js ve css/style.css dosyalarına dokunmadan:
 // 1) Yazar/Admin kullanıcıların Profil Dropdown menüsüne "Yazar Paneli" öğesini ekler,
 // 2) Yetkili sayfalarda çıkış/yetki kaybında otomatik ana sayfaya yönlendirir,
 // 3) Giriş yapılmışken Sayfalar dropdown'ı, offcanvas ve footer'daki "Giriş Yap" / "Kayıt Ol" linklerini gizler,

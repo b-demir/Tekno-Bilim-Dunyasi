@@ -1,5 +1,5 @@
 // Admin Paneli Ana Sayfa Denetleyicisi:
-// KPI kartlarını doldurur ve 4 yönetim modülünü (Kullanıcılar, Onay Bekleyen Haberler, Kategoriler, Etiketler)
+// KPI kartlarını doldurur ve yönetim modüllerini (Kullanıcılar, Haber ve Onay, Yorum Denetimi, İletişim Talepleri, Kategoriler, Etiketler)
 // sırasıyla ana sayfaya bağlar.
 
 document.addEventListener("DOMContentLoaded", async function () {

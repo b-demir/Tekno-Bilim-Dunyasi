@@ -291,6 +291,12 @@ body {
     border: 1px solid var(--kenarlik); /* kutunun dış çerçevesi belirir */
 }
 
+/* Masaüstü arama kutusu odaktayken (ID seçici ile) belirgin odak çerçevesi uygular */
+#masaustu_arama_input:focus {
+    border-color: var(--vurgu-renk); /* odaklanan kutunun kenarlığını vurgu rengine çevirir */
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2); /* erişilebilir yumuşak odak halkası */
+}
+
 /* Küçük ekranlarda sağdan açılan Bootstrap Offcanvas mobil menü paneli */
 .MobilOffcanvas {
     width: 100% !important; /* dar telefonlarda ekranı tamamen kaplasın diye Bootstrap genişliğini eziyoruz */
@@ -697,7 +703,13 @@ body {
     transform: translateY(-3px); /* 3 piksel yukarı çıkar */
 }
 
-/* Yazar rozeti ve Admin Yazar Yönetimi butonu / modal stilleri */
+/* Yukarı çık butonuna klavye ile odaklanıldığında (ID seçici ile) odak halkası gösterir */
+#yukari_cik_butonu:focus-visible {
+    outline: 3px solid var(--vurgu-renk); /* klavye erişilebilirliği için dış odak çizgisi */
+    outline-offset: 3px; /* buton ile odak halkası arasında boşluk bırakır */
+}
+
+/* Yazar rozeti ve yönetim butonu stilleri */
 .YazarRozet {
     background-color: var(--vurgu-renk);
     color: var(--vurgu-metin);

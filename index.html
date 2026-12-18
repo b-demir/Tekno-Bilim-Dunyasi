@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Sitenin ana sayfası: JSON + localStorage veri katmanıyla dinamik manşet carousel, filtrelenebilir son yazılar ve editörün seçimi bölümlerini içerir -->
+<!-- Sitenin ana sayfası: Yerel veri katmanıyla dinamik manşet carousel, filtrelenebilir son yazılar ve editörün seçimi bölümlerini içerir -->
 <html lang="tr" data-bs-theme="light">
 
 <head>
@@ -31,7 +31,7 @@
     <div id="site_header_alani"></div>
 
     <main class="flex-grow-1">
-        <!-- Üst manşet bölümü: js/anasayfa.js tarafından JSON verilerinden doldurulur -->
+        <!-- Üst manşet bölümü: js/anasayfa.js tarafından yerel haber verilerinden doldurulur -->
         <section id="manset_bolumu" class="py-4">
             <div class="container">
                 <div id="manset_grid_carousel" class="carousel slide position-relative" data-bs-ride="carousel">
@@ -85,7 +85,7 @@
             </div>
         </section>
 
-        <!-- Editörün Seçimi bölümü: js/anasayfa.js tarafından JSON verilerinden doldurulur -->
+        <!-- Editörün Seçimi bölümü: js/anasayfa.js tarafından yerel haber verilerinden doldurulur -->
         <section id="editorun_secimi_bolumu" class="py-5">
             <div class="container">
                 <div class="d-flex justify-content-between align-items-end BolumBaslikKutusu mb-4 pb-2">

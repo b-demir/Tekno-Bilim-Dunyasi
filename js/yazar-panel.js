@@ -1,6 +1,7 @@
 // Yazar Paneli denetleyicisi:
-// Yazarların çoklu kategorili ve checkbox + elle etiketli haber yazmasını,
-// onay bekleyen haberlerini iptal etmesini ve mevcut haberlerini düzenleyip yeniden onaya göndermesini yönetir.
+// Yazarların çoklu kategorili, checkbox + elle etiketli, esnek blok/tablo ve zengin metin düzenleyicili haber yazmasını,
+// taslak kaydetmesini, onaydaki gönderiyi veya düzenlemeyi geri çekmesini, yazar içi arama/filtreleme yapmasını
+// ve onaylanmış (yayında veya gizli) haberlerde silme koruması altında önizleme/düzenleme işlemlerini yönetir.
 
 document.addEventListener("DOMContentLoaded", async function () {
     "use strict";
@@ -2560,11 +2561,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                 aksiyonlar.appendChild(taslakTemizleBtn);
             }
 
-            if (etkinDurum === "yayinda") {
+            // Onaylanmış (yayında veya gizli) haberlerde silme butonu gizlenir; yayında olanlar açılır, gizliler önizlenir
+            const onayliHaberMi = etkinDurum === "yayinda" || etkinDurum === "gizli" || haber.onaylandiMi === true;
+
+            if (onayliHaberMi) {
                 const goruntuleLink = document.createElement("a");
                 goruntuleLink.href = `pages/haber-detay.html?id=${encodeURIComponent(haber.id)}`;
                 goruntuleLink.className = "btn btn-sm rounded-pill px-3 fw-semibold DevaminiOkuBtn text-center";
-                goruntuleLink.innerHTML = '<i class="bi bi-box-arrow-up-right me-1"></i>Habere Git';
+                goruntuleLink.innerHTML = etkinDurum === "yayinda"
+                    ? '<i class="bi bi-box-arrow-up-right me-1"></i>Habere Git'
+                    : '<i class="bi bi-eye me-1"></i>Haberi Önizle';
                 aksiyonlar.appendChild(goruntuleLink);
             } else {
                 const silBtn = document.createElement("button");
@@ -2573,7 +2579,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                 silBtn.innerHTML = '<i class="bi bi-trash3 me-1"></i>Sil';
                 silBtn.addEventListener("click", () => {
                     if (!window.confirm(`"${gosterilen.baslik}" haberini silmek istiyor musunuz?`)) return;
-                    window.VeriYoneticisi.haberSil(haber.id);
+                    const sonuc = window.VeriYoneticisi.haberSil(haber.id);
+                    if (sonuc && sonuc.basarili === false) {
+                        mesajGoster("danger", sonuc.mesaj || "Haber silinemedi.");
+                        return;
+                    }
                     if (duzenlenenHaberId === haber.id) formuSifirla();
                     window.dispatchEvent(new CustomEvent("tbd:haberlerDegisti"));
                     mesajGoster("warning", "Haber silindi.");

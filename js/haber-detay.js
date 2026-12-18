@@ -1,5 +1,5 @@
 // Haber detay sayfası denetleyicisi:
-// JSON + localStorage üzerinden haberi okur, esnek icerikBloklari dizisini render eder, yorumları ve yan menüyü yönetir.
+// Yerel veri katmanı (varsayilan-veriler.js + localStorage) üzerinden haberi okur, esnek icerikBloklari dizisini render eder, yorumları ve yan menüyü yönetir.
 
 document.addEventListener("DOMContentLoaded", async function () {
     if (!window.VeriYoneticisi) return;
@@ -556,32 +556,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // Paylaşım butonları
-    const paylasX = document.getElementById("paylas_x_btn");
-    const paylasLinkedin = document.getElementById("paylas_linkedin_btn");
-    const paylasKopyala = document.getElementById("paylas_kopyala_btn");
 
-    if (paylasX) {
-        paylasX.addEventListener("click", () => {
-            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(haber.baslik)}&url=${encodeURIComponent(window.location.href)}`;
-            window.open(url, "_blank", "noopener");
-        });
-    }
-    if (paylasLinkedin) {
-        paylasLinkedin.addEventListener("click", () => {
-            const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`;
-            window.open(url, "_blank", "noopener");
-        });
-    }
-    if (paylasKopyala) {
-        paylasKopyala.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(window.location.href);
-                toastGoster("Haber bağlantısı panoya kopyalandı.");
-            } catch {
-                toastGoster("Bağlantı kopyalandı: " + window.location.href);
-            }
-        });
-    }
 
     // ==================== YORUMLAR ====================
     const yorumBaslik = document.getElementById("yorum_baslik");

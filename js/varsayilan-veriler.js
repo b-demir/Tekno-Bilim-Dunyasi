@@ -1,5 +1,5 @@
-// Tekno Bilim Dünyası - Merkezi başlangıç veri kaynağı (kategoriler, kullanıcılar ve 176 haber).
-// Hem Live Server (http://) hem de doğrudan çift tıklama (file://) modunda tek kaynak olarak çalışır.
+// Tekno Bilim Dünyası - Merkezi başlangıç veri kaynağı (kategoriler, kullanıcılar ve başlangıç haberleri).
+// HTML dosyaları doğrudan tarayıcıda (file://) açıldığında sunucu gereksinimi olmadan yerel veri kaynağı olarak çalışır.
 window.TBD_VARSAYILAN_VERILER = {
   kategoriler: {
   "surum": 2,

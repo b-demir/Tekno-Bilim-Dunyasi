@@ -521,11 +521,22 @@ class IletisimFormYoneticisi {
         kopyalaBtn.className = "btn btn-sm IletisimTemizleBtn";
         kopyalaBtn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Kopyala';
         kopyalaBtn.addEventListener("click", () => {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(takipKodu).then(() => {
+            // file:// protokolünde de güvenilir çalışan geçici textarea ile panoya kopyalar
+            const geciciAlan = document.createElement("textarea");
+            geciciAlan.value = takipKodu;
+            geciciAlan.setAttribute("readonly", "");
+            geciciAlan.style.position = "fixed";
+            geciciAlan.style.opacity = "0";
+            document.body.appendChild(geciciAlan);
+            geciciAlan.select();
+            try {
+                if (document.execCommand("copy")) {
                     kopyalaBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Kopyalandı';
-                }).catch(() => {});
+                }
+            } catch {
+                // Tarayıcı kopyalamaya izin vermezse sessizce geç
             }
+            document.body.removeChild(geciciAlan);
         });
 
         const sorgulaBtn = document.createElement("button");

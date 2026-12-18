@@ -42,22 +42,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (aramaInput) aramaInput.value = urlArama;
     }
 
-    function urlGuncelle() {
-        const yeniParams = new URLSearchParams();
-        if (aktifKategori !== "tumu") yeniParams.set("kategori", aktifKategori);
-        if (aktifArama.trim()) yeniParams.set("ara", aktifArama.trim());
-
-        const sorguMetni = yeniParams.toString();
-        const yeniUrl = sorguMetni ? `pages/kategoriler.html?${sorguMetni}` : "pages/kategoriler.html";
-        if (window.history && typeof window.history.replaceState === "function") {
-            try {
-                window.history.replaceState(null, "", new URL(yeniUrl, document.baseURI).href);
-            } catch {
-                // file:// protokolünde replaceState kısıtlı olabileceği için sessizce atla
-            }
-        }
-    }
-
     function baslikVeBreadcrumbGuncelle() {
         const seciliKat = aktifKategori === "tumu"
             ? null
@@ -132,7 +116,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             aktifKategori = kategoriId;
             gorunenSayi = SAYFA_BOYUTU;
             aktifKategoriButonunuIsaretle();
-            urlGuncelle();
             haberleriListele();
         });
 
@@ -233,7 +216,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     aktifArama = temiz;
                     gorunenSayi = SAYFA_BOYUTU;
                     if (aramaInput) aramaInput.value = temiz;
-                    urlGuncelle();
                     haberleriListele();
                 });
                 etiketAlani.appendChild(btn);
@@ -404,7 +386,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (aramaInput) aramaInput.value = "";
         if (siralamaSelect) siralamaSelect.value = "en-yeni";
         aktifKategoriButonunuIsaretle();
-        urlGuncelle();
         haberleriListele();
     }
 
@@ -413,7 +394,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         aramaInput.addEventListener("input", function () {
             aktifArama = aramaInput.value;
             gorunenSayi = SAYFA_BOYUTU;
-            urlGuncelle();
             haberleriListele();
         });
     }
@@ -442,7 +422,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         aktifArama = (olay.detail && olay.detail.sorgu) ? olay.detail.sorgu : "";
         gorunenSayi = SAYFA_BOYUTU;
         if (aramaInput) aramaInput.value = aktifArama;
-        urlGuncelle();
         haberleriListele();
     });
 
