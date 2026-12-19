@@ -489,7 +489,7 @@
             adminNavbarOlaylariBagli = true;
             global.addEventListener("resize", adminNavbarKontrolPlanla);
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(adminNavbarKontrolPlanla).catch(() => {});
+                document.fonts.ready.then(adminNavbarKontrolPlanla).catch(() => { });
             }
         }
 

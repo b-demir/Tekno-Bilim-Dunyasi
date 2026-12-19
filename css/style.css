@@ -2,47 +2,75 @@
 
 /* Sayfadaki tüm etiketlere ortak yazı tipi ve kutu hesaplama kuralı veriyoruz */
 * {
-    font-family: 'Courier New', Courier, monospace; /* projenin genelinde daktilo tarzı monospace yazı tipi kullanıyoruz */
-    box-sizing: border-box; /* padding ve border değerlerini öğenin toplam genişliğine dahil eder, taşmaları önler */
+    font-family: 'Courier New', Courier, monospace;
+    /* projenin genelinde daktilo tarzı monospace yazı tipi kullanıyoruz */
+    box-sizing: border-box;
+    /* padding ve border değerlerini öğenin toplam genişliğine dahil eder, taşmaları önler */
 }
 
 /* Açık tema için renk değişkenleri (:root varsayılan olarak seçilir, html'de data-bs-theme="light" olunca da burası çalışır) */
 :root,
 [data-bs-theme="light"] {
-    --arka-plan: #F8FAFC; /* modern, ferah açık arduvaz-beyaz sayfa zemini */
-    --header-ust: #EFF4FA; /* üst çubuk ve footer için modern açık gri-mavi */
-    --header-alt: #FFFFFF; /* ana menü çubuğu ve kartlar için saf beyaz yüzey */
-    --vurgu-renk: #2563EB; /* modern canlı kobalt/teknoloji mavisi */
-    --vurgu-hover: #1D4ED8; /* hover durumunda derinleşen mavi */
-    --vurgu-metin: #FFFFFF; /* vurgu zeminli buton ve rozetlerde yüksek kontrastlı beyaz yazı */
-    --metin-ana: #0F172A; /* açık zeminde yüksek okunaklı koyu arduvaz yazı rengi */
-    --kenarlik: rgba(15, 23, 42, 0.10); /* ince modern kenarlık ve ayırıcı çizgiler */
-    --ikon-buton-bg: rgba(15, 23, 42, 0.06); /* yuvarlak ikon butonları için hafif yüzey dolgusu */
-    --offcanvas-bg: #FFFFFF; /* mobil açılır menü arka planı */
-    --offcanvas-metin: #0F172A; /* mobil menü yazı rengi */
+    --arka-plan: #F8FAFC;
+    /* modern, ferah açık arduvaz-beyaz sayfa zemini */
+    --header-ust: #EFF4FA;
+    /* üst çubuk ve footer için modern açık gri-mavi */
+    --header-alt: #FFFFFF;
+    /* ana menü çubuğu ve kartlar için saf beyaz yüzey */
+    --vurgu-renk: #2563EB;
+    /* modern canlı kobalt/teknoloji mavisi */
+    --vurgu-hover: #1D4ED8;
+    /* hover durumunda derinleşen mavi */
+    --vurgu-metin: #FFFFFF;
+    /* vurgu zeminli buton ve rozetlerde yüksek kontrastlı beyaz yazı */
+    --metin-ana: #0F172A;
+    /* açık zeminde yüksek okunaklı koyu arduvaz yazı rengi */
+    --kenarlik: rgba(15, 23, 42, 0.10);
+    /* ince modern kenarlık ve ayırıcı çizgiler */
+    --ikon-buton-bg: rgba(15, 23, 42, 0.06);
+    /* yuvarlak ikon butonları için hafif yüzey dolgusu */
+    --offcanvas-bg: #FFFFFF;
+    /* mobil açılır menü arka planı */
+    --offcanvas-metin: #0F172A;
+    /* mobil menü yazı rengi */
 }
 
 /* Koyu tema aktif olduğunda (main.js html etiketine data-bs-theme="dark" verince) aynı değişkenlerin değerleri değişir */
 [data-bs-theme="dark"] {
-    --arka-plan: #222831; /* koyu mod sayfa zemini (koyu antrasit) */
-    --header-ust: #222831; /* üst çubuk ve footer için koyu antrasit */
-    --header-alt: #31363F; /* ana navbar ve kart kutuları için bir ton daha açık koyu gri */
-    --vurgu-renk: #76ABAE; /* koyu modda buton ve rozet vurgusu olarak turkuaz rengi kullanıyoruz */
-    --vurgu-hover: #5E9396; /* üzerine gelince biraz koyulaşan turkuaz */
-    --vurgu-metin: #111418; /* koyu modda açık turkuaz vurgu üstünde koyu metin */
-    --metin-ana: #EEEEEE; /* koyu zeminde net okunan açık gri/beyaz yazı rengi */
-    --kenarlik: rgba(238, 238, 238, 0.12); /* koyu zeminde hafif belli olan açık kenarlık */
-    --ikon-buton-bg: rgba(238, 238, 238, 0.12); /* koyu zeminde yuvarlak buton arka planı */
-    --offcanvas-bg: #222831; /* koyu modda mobil menü arka planı */
-    --offcanvas-metin: #EEEEEE; /* koyu modda mobil menü yazı rengi */
+    --arka-plan: #222831;
+    /* koyu mod sayfa zemini (koyu antrasit) */
+    --header-ust: #222831;
+    /* üst çubuk ve footer için koyu antrasit */
+    --header-alt: #31363F;
+    /* ana navbar ve kart kutuları için bir ton daha açık koyu gri */
+    --vurgu-renk: #76ABAE;
+    /* koyu modda buton ve rozet vurgusu olarak turkuaz rengi kullanıyoruz */
+    --vurgu-hover: #5E9396;
+    /* üzerine gelince biraz koyulaşan turkuaz */
+    --vurgu-metin: #111418;
+    /* koyu modda açık turkuaz vurgu üstünde koyu metin */
+    --metin-ana: #EEEEEE;
+    /* koyu zeminde net okunan açık gri/beyaz yazı rengi */
+    --kenarlik: rgba(238, 238, 238, 0.12);
+    /* koyu zeminde hafif belli olan açık kenarlık */
+    --ikon-buton-bg: rgba(238, 238, 238, 0.12);
+    /* koyu zeminde yuvarlak buton arka planı */
+    --offcanvas-bg: #222831;
+    /* koyu modda mobil menü arka planı */
+    --offcanvas-metin: #EEEEEE;
+    /* koyu modda mobil menü yazı rengi */
 }
 
 /* Sayfa gövdesinin genel görünümü */
 body {
-    background-color: var(--arka-plan); /* arka plan rengini aktif tema değişkeninden alır */
-    color: var(--metin-ana); /* varsayılan yazı rengini tema değişkeninden alır */
-    overflow-x: clip; /* sticky konumlandırmayı bozmadan olası yatay taşmaları engeller */
-    transition: background-color 0.3s ease, color 0.3s ease; /* tema butonuna basınca renkler aniden değil 0.3sn'de yumuşakça geçer */
+    background-color: var(--arka-plan);
+    /* arka plan rengini aktif tema değişkeninden alır */
+    color: var(--metin-ana);
+    /* varsayılan yazı rengini tema değişkeninden alır */
+    overflow-x: clip;
+    /* sticky konumlandırmayı bozmadan olası yatay taşmaları engeller */
+    transition: background-color 0.3s ease, color 0.3s ease;
+    /* tema butonuna basınca renkler aniden değil 0.3sn'de yumuşakça geçer */
 }
 
 /* Masaüstünde en tepede duran arama, tema ve giriş yap çubuğu */
@@ -56,15 +84,19 @@ body {
 }
 
 .UstCubuk {
-    background-color: var(--header-ust); /* açıkta açık gri-mavi, koyuda koyu antrasit arka plan */
-    border-bottom: 1px solid var(--kenarlik); /* altındaki ana navbar'dan ince bir çizgiyle ayırır */
+    background-color: var(--header-ust);
+    /* açıkta açık gri-mavi, koyuda koyu antrasit arka plan */
+    border-bottom: 1px solid var(--kenarlik);
+    /* altındaki ana navbar'dan ince bir çizgiyle ayırır */
 }
 
 /* Masaüstü ana menüsü (.AnaNavbar) ve mobildeki üst bar (.MobilHeader) */
 .AnaNavbar,
 .MobilHeader {
-    background-color: var(--header-alt); /* açıkta beyaz, koyuda koyu gri arka plan */
-    border-bottom: 1px solid var(--kenarlik); /* sayfa içeriğinden ince bir kenarlıkla ayırır */
+    background-color: var(--header-alt);
+    /* açıkta beyaz, koyuda koyu gri arka plan */
+    border-bottom: 1px solid var(--kenarlik);
+    /* sayfa içeriğinden ince bir kenarlıkla ayırır */
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
 }
 
@@ -76,45 +108,63 @@ body {
 /* Sitenin yazı logosu ve masaüstü menü bağlantıları */
 .MarkaLogo,
 .AnaNavbar .nav-link {
-    color: var(--metin-ana); /* tema yazı rengini kullanır, Bootstrap'in varsayılan link rengini ezer */
+    color: var(--metin-ana);
+    /* tema yazı rengini kullanır, Bootstrap'in varsayılan link rengini ezer */
 }
 
 /* Menü linkinin üzerine gelince veya o sayfadaysak (.active) hafif soluklaşarak belirtiyoruz */
 .AnaNavbar .nav-link:hover,
 .AnaNavbar .nav-link.active {
-    opacity: 0.75; /* %75 görünürlüğe düşürerek vurgu yapar */
+    opacity: 0.75;
+    /* %75 görünürlüğe düşürerek vurgu yapar */
 }
 
 /* Header ve carousel oklarında kullandığımız yuvarlak ikon butonları (büyüteç, tema değiştirme, hamburger) */
 .YuvarlakIkonButon {
-    width: 38px; /* sabit genişlik */
-    height: 38px; /* sabit yükseklik, HTML'deki rounded-circle ile tam daire olur */
-    display: flex; /* içindeki ikonu rahat ortalamak için flex düzeni kullanıyoruz */
-    align-items: center; /* ikonu dikeyde ortalar */
-    justify-content: center; /* ikonu yatayda ortalar */
-    background-color: var(--ikon-buton-bg); /* yarı saydam zemin rengi */
-    color: var(--metin-ana); /* ikon rengi */
-    border: none; /* varsayılan buton kenarlığını kaldırır */
-    transition: background-color 0.2s ease, transform 0.2s ease; /* hover renk değişimi ve animasyonlar için yumuşak geçiş */
+    width: 38px;
+    /* sabit genişlik */
+    height: 38px;
+    /* sabit yükseklik, HTML'deki rounded-circle ile tam daire olur */
+    display: flex;
+    /* içindeki ikonu rahat ortalamak için flex düzeni kullanıyoruz */
+    align-items: center;
+    /* ikonu dikeyde ortalar */
+    justify-content: center;
+    /* ikonu yatayda ortalar */
+    background-color: var(--ikon-buton-bg);
+    /* yarı saydam zemin rengi */
+    color: var(--metin-ana);
+    /* ikon rengi */
+    border: none;
+    /* varsayılan buton kenarlığını kaldırır */
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    /* hover renk değişimi ve animasyonlar için yumuşak geçiş */
 }
 
 /* Yuvarlak ikon butonunun üzerine gelince vurgu rengiyle parlar */
 .YuvarlakIkonButon:hover {
-    background-color: var(--vurgu-renk); /* arka plan vurgu rengi olur */
-    color: var(--vurgu-metin); /* vurgu üstünde yüksek kontrastlı metin/ikon */
+    background-color: var(--vurgu-renk);
+    /* arka plan vurgu rengi olur */
+    color: var(--vurgu-metin);
+    /* vurgu üstünde yüksek kontrastlı metin/ikon */
 }
 
 /* Masaüstü üst çubuktaki "GİRİŞ YAP" butonu */
 .GirisButonu {
-    background-color: var(--vurgu-renk); /* arka plan vurgu rengi */
-    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
-    border: none; /* kenarlık yok */
+    background-color: var(--vurgu-renk);
+    /* arka plan vurgu rengi */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı yazı rengi */
+    border: none;
+    /* kenarlık yok */
 }
 
 /* Giriş butonunun üzerine gelince koyu vurgu tonuna geçer */
 .GirisButonu:hover {
-    background-color: var(--vurgu-hover); /* hafif koyulaşmış vurgu tonu */
-    color: var(--vurgu-metin); /* yazı rengini korur */
+    background-color: var(--vurgu-hover);
+    /* hafif koyulaşmış vurgu tonu */
+    color: var(--vurgu-metin);
+    /* yazı rengini korur */
 }
 
 /* Masaüstü üst çubuktaki "KAYIT OL" çerçeveli butonu */
@@ -263,305 +313,427 @@ body {
 
 /* Masaüstü navbar'da kategorilerle sayfa linklerini ayıran "|" işareti */
 .MenuAyraci {
-    color: var(--metin-ana); /* ana metin rengini alır */
-    font-weight: 700; /* çizgiyi kalın yapar */
-    font-size: 1.2rem; /* satır yüksekliğiyle uyumlu biraz büyük boyut */
-    opacity: 0.85; /* hafif yumuşak görünüm */
-    user-select: none; /* kullanıcı yanlışlıkla çizgiyi metin gibi seçemesin */
-    padding: 0 6px; /* sağından solundan 6px boşluk bırakır */
+    color: var(--metin-ana);
+    /* ana metin rengini alır */
+    font-weight: 700;
+    /* çizgiyi kalın yapar */
+    font-size: 1.2rem;
+    /* satır yüksekliğiyle uyumlu biraz büyük boyut */
+    opacity: 0.85;
+    /* hafif yumuşak görünüm */
+    user-select: none;
+    /* kullanıcı yanlışlıkla çizgiyi metin gibi seçemesin */
+    padding: 0 6px;
+    /* sağından solundan 6px boşluk bırakır */
 }
 
 /* Büyüteç butonunun solunda açılan arama kutusu. Başlangıçta kapalı ve görünmez durur */
 .AramaKutusu {
-    width: 0; /* ilk başta genişliği sıfır olduğu için yer kaplamaz */
-    padding-left: 0; /* kapalıyken sol iç boşluğu sıfırlar */
-    padding-right: 0; /* kapalıyken sağ iç boşluğu sıfırlar */
-    opacity: 0; /* tamamen görünmez yapar */
-    border: none; /* kenarlık çizgisini gizler */
-    overflow: hidden; /* daralırken içindeki placeholder yazısı dışarı taşmasın */
-    transition: width 0.3s ease, opacity 0.25s ease, padding 0.3s ease; /* açılıp kapanırken genişlik, opaklık ve boşluklar animasyonlu değişir */
+    width: 0;
+    /* ilk başta genişliği sıfır olduğu için yer kaplamaz */
+    padding-left: 0;
+    /* kapalıyken sol iç boşluğu sıfırlar */
+    padding-right: 0;
+    /* kapalıyken sağ iç boşluğu sıfırlar */
+    opacity: 0;
+    /* tamamen görünmez yapar */
+    border: none;
+    /* kenarlık çizgisini gizler */
+    overflow: hidden;
+    /* daralırken içindeki placeholder yazısı dışarı taşmasın */
+    transition: width 0.3s ease, opacity 0.25s ease, padding 0.3s ease;
+    /* açılıp kapanırken genişlik, opaklık ve boşluklar animasyonlu değişir */
 }
 
 /* js/main.js büyütece basınca bu .Acik sınıfını ekler ve arama kutusu sola doğru açılır */
 .AramaKutusu.Acik {
-    width: 220px; /* 220 piksel genişliğe uzar */
-    padding-left: 0.85rem; /* yazı kenara yapışmasın diye sol boşluk ekler */
-    padding-right: 0.85rem; /* sağ iç boşluk ekler */
-    opacity: 1; /* tam görünür hale gelir */
-    border: 1px solid var(--kenarlik); /* kutunun dış çerçevesi belirir */
+    width: 220px;
+    /* 220 piksel genişliğe uzar */
+    padding-left: 0.85rem;
+    /* yazı kenara yapışmasın diye sol boşluk ekler */
+    padding-right: 0.85rem;
+    /* sağ iç boşluk ekler */
+    opacity: 1;
+    /* tam görünür hale gelir */
+    border: 1px solid var(--kenarlik);
+    /* kutunun dış çerçevesi belirir */
 }
 
 /* Masaüstü arama kutusu odaktayken (ID seçici ile) belirgin odak çerçevesi uygular */
 #masaustu_arama_input:focus {
-    border-color: var(--vurgu-renk); /* odaklanan kutunun kenarlığını vurgu rengine çevirir */
-    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2); /* erişilebilir yumuşak odak halkası */
+    border-color: var(--vurgu-renk);
+    /* odaklanan kutunun kenarlığını vurgu rengine çevirir */
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2);
+    /* erişilebilir yumuşak odak halkası */
 }
 
 /* Küçük ekranlarda sağdan açılan Bootstrap Offcanvas mobil menü paneli */
 .MobilOffcanvas {
-    width: 100% !important; /* dar telefonlarda ekranı tamamen kaplasın diye Bootstrap genişliğini eziyoruz */
-    max-width: 400px; /* tablet gibi biraz daha geniş ekranlarda ise en fazla 400px açılsın */
-    background-color: var(--offcanvas-bg); /* tema değişkeninden gelen arka plan */
-    color: var(--offcanvas-metin); /* tema değişkeninden gelen yazı rengi */
+    width: 100% !important;
+    /* dar telefonlarda ekranı tamamen kaplasın diye Bootstrap genişliğini eziyoruz */
+    max-width: 400px;
+    /* tablet gibi biraz daha geniş ekranlarda ise en fazla 400px açılsın */
+    background-color: var(--offcanvas-bg);
+    /* tema değişkeninden gelen arka plan */
+    color: var(--offcanvas-metin);
+    /* tema değişkeninden gelen yazı rengi */
 }
 
 /* Mobil menüdeki ayırıcı çizgilerin rengini Bootstrap beyazından kurtarıp temaya uyduruyoruz */
 .OffcanvasKenarlik {
-    border-color: var(--kenarlik) !important; /* !important ile Bootstrap border-bottom rengini ezer */
+    border-color: var(--kenarlik) !important;
+    /* !important ile Bootstrap border-bottom rengini ezer */
 }
 
 /* Mobil menünün üst kısmındaki "GİRİŞ YAP" butonu */
 .OffcanvasGirisButonu {
-    background-color: var(--vurgu-renk); /* vurgu rengi zemin */
-    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
-    border: none; /* kenarlıksız */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi zemin */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı yazı rengi */
+    border: none;
+    /* kenarlıksız */
 }
 
 /* Mobil menüdeki giriş butonunun hover hali */
 .OffcanvasGirisButonu:hover {
-    background-color: var(--vurgu-hover); /* koyu vurgu tonu */
-    color: var(--vurgu-metin); /* yazı rengini korur */
+    background-color: var(--vurgu-hover);
+    /* koyu vurgu tonu */
+    color: var(--vurgu-metin);
+    /* yazı rengini korur */
 }
 
 /* Mobil menüyü kapatan "GERİ DÖN" butonu */
 .OffcanvasGeriButonu {
-    background-color: transparent; /* şeffaf zemin */
-    color: var(--offcanvas-metin); /* tema yazı rengi */
-    border: 1px solid var(--kenarlik); /* ince kenarlık */
+    background-color: transparent;
+    /* şeffaf zemin */
+    color: var(--offcanvas-metin);
+    /* tema yazı rengi */
+    border: 1px solid var(--kenarlik);
+    /* ince kenarlık */
 }
 
 /* Geri dön butonunun üzerine gelince hafif zemin verir */
 .OffcanvasGeriButonu:hover {
-    background-color: var(--ikon-buton-bg); /* yarı saydam dolgu */
-    color: var(--offcanvas-metin); /* yazı rengi değişmez */
+    background-color: var(--ikon-buton-bg);
+    /* yarı saydam dolgu */
+    color: var(--offcanvas-metin);
+    /* yazı rengi değişmez */
 }
 
 /* Mobil menü içindeki sayfa ve kategori bağlantıları */
 .OffcanvasLink {
-    color: var(--offcanvas-metin); /* tema rengi */
+    color: var(--offcanvas-metin);
+    /* tema rengi */
 }
 
 /* Mobil menü linkinin üzerine gelince satırı hafifçe boyar */
 .OffcanvasLink:hover {
-    background-color: var(--ikon-buton-bg); /* arka plana hafif ton ekler */
-    color: var(--offcanvas-metin); /* yazı rengini korur */
+    background-color: var(--ikon-buton-bg);
+    /* arka plana hafif ton ekler */
+    color: var(--offcanvas-metin);
+    /* yazı rengini korur */
 }
 
 /* Mobil menünün en altındaki arama formunun "ARA" butonu */
 .OffcanvasAraButonu {
-    background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: var(--vurgu-metin); /* yüksek kontrastlı yazı */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı yazı */
 }
 
 /* Ana sayfadaki üst manşet carousel kartlarının ortak çerçevesi */
 .MansetKart {
-    border-radius: 12px; /* köşeleri yumuşatır */
-    overflow: hidden; /* hover olunca içindeki görsel büyüdüğünde köşelerden dışarı taşmasın */
+    border-radius: 12px;
+    /* köşeleri yumuşatır */
+    overflow: hidden;
+    /* hover olunca içindeki görsel büyüdüğünde köşelerden dışarı taşmasın */
 }
 
 /* Manşet kartlarının içindeki haber fotoğrafları */
 .MansetGorsel {
-    width: 100%; /* kartın genişliğini tamamen kaplar */
-    height: 100%; /* kartın yüksekliğini tamamen kaplar */
-    object-fit: cover; /* resmi sündürmeden kutuyu dolduracak şekilde kırpar */
-    transition: transform 0.4s ease; /* hover büyümesi 0.4 saniyede yumuşakça olur */
+    width: 100%;
+    /* kartın genişliğini tamamen kaplar */
+    height: 100%;
+    /* kartın yüksekliğini tamamen kaplar */
+    object-fit: cover;
+    /* resmi sündürmeden kutuyu dolduracak şekilde kırpar */
+    transition: transform 0.4s ease;
+    /* hover büyümesi 0.4 saniyede yumuşakça olur */
 }
 
 /* Kartın üzerine gelince fotoğrafı hafifçe yakınlaştırıyoruz */
 .MansetKart:hover .MansetGorsel {
-    transform: scale(1.05); /* resmi %5 büyütür */
+    transform: scale(1.05);
+    /* resmi %5 büyütür */
 }
 
 /* Soldaki büyük manşet kartı yüksekliği (sağdaki iki 220px kart + aradaki 8px g-2 boşluğuna denk geliyor: 220+220+8=448px) */
 .MansetBuyuk {
-    height: 448px; /* masaüstünde sağdaki 2x2 küçük kart bloğuyla aynı hizada bitmesi için */
+    height: 448px;
+    /* masaüstünde sağdaki 2x2 küçük kart bloğuyla aynı hizada bitmesi için */
 }
 
 /* Sağdaki 4 küçük manşet kartının yüksekliği */
 .MansetKucuk {
-    height: 220px; /* her bir küçük kartın yüksekliği */
+    height: 220px;
+    /* her bir küçük kartın yüksekliği */
 }
 
 /* Büyük manşet kartında yazılar fotoğrafın üstünde okunsun diye alttan yukarı karartma katmanı */
 .MansetOverlay {
-    padding: 20px; /* kenarlardan iç boşluk */
+    padding: 20px;
+    /* kenarlardan iç boşluk */
     background: linear-gradient(to top,
             rgba(0, 0, 0, 0.92) 0%,
             rgba(0, 0, 0, 0.55) 55%,
-            rgba(0, 0, 0, 0.08) 100%); /* en altta koyu siyah, yukarı çıktıkça şeffaflaşan renk geçişi */
+            rgba(0, 0, 0, 0.08) 100%);
+    /* en altta koyu siyah, yukarı çıktıkça şeffaflaşan renk geçişi */
 }
 
 /* Küçük manşet kartları için biraz daha az iç boşluklu karartma katmanı */
 .MansetOverlayKucuk {
-    padding: 14px; /* küçük kartta alan dar olduğu için 14px padding kullandık */
+    padding: 14px;
+    /* küçük kartta alan dar olduğu için 14px padding kullandık */
     background: linear-gradient(to top,
             rgba(0, 0, 0, 0.90) 0%,
             rgba(0, 0, 0, 0.40) 55%,
-            rgba(0, 0, 0, 0.05) 100%); /* başlıkların net okunması için alttan koyulaşan degrade */
+            rgba(0, 0, 0, 0.05) 100%);
+    /* başlıkların net okunması için alttan koyulaşan degrade */
 }
 
 /* Büyük manşet kartındaki haber başlığı */
 .MansetBaslikBuyuk {
-    font-size: 1.45rem; /* dikkat çekici büyük başlık boyutu */
-    line-height: 1.3; /* satır arası yüksekliği */
+    font-size: 1.45rem;
+    /* dikkat çekici büyük başlık boyutu */
+    line-height: 1.3;
+    /* satır arası yüksekliği */
 }
 
 /* Küçük manşet kartlarındaki haber başlıkları */
 .MansetBaslikKucuk {
-    font-size: 0.95rem; /* dar kutuya sığacak şekilde daha kompakt başlık boyutu */
-    line-height: 1.3; /* satır aralığı */
+    font-size: 0.95rem;
+    /* dar kutuya sığacak şekilde daha kompakt başlık boyutu */
+    line-height: 1.3;
+    /* satır aralığı */
 }
 
 /* Manşet carousel'inin sol ve sağ kenarındaki yarı saydam kaydırma ok butonları */
 .MansetOkButonu {
-    position: absolute; /* carousel kapsayıcısına göre tam kenarlara yerleştirir */
-    top: 50%; /* üstten tam ortaya indirir */
-    transform: translateY(-50%); /* kendi yüksekliğinin yarısı kadar yukarı çekip dikeyde tam ortalar */
-    z-index: 10; /* haber kartlarının üstünde kalsın */
-    width: 40px; /* buton genişliği */
-    height: 44px; /* buton yüksekliği */
-    border: none; /* kenarlık yok */
-    background-color: rgba(255, 255, 255, 0.25); /* %25 saydam beyaz zemin, arkasındaki haber yazısını tamamen kapatmaz */
-    color: #222831; /* ok ikonu rengi */
-    backdrop-filter: blur(2px); /* butonun arkasında kalan görüntüyü hafifçe bulanıklaştırır */
-    display: flex; /* ok ikonunu ortalamak için */
-    align-items: center; /* dikey ortalama */
-    justify-content: center; /* yatay ortalama */
-    font-size: 1.15rem; /* ok ikonu boyutu */
-    cursor: pointer; /* tıklanabilir el imleci */
-    transition: background-color 0.2s ease, color 0.2s ease; /* hover'da renk geçişi */
+    position: absolute;
+    /* carousel kapsayıcısına göre tam kenarlara yerleştirir */
+    top: 50%;
+    /* üstten tam ortaya indirir */
+    transform: translateY(-50%);
+    /* kendi yüksekliğinin yarısı kadar yukarı çekip dikeyde tam ortalar */
+    z-index: 10;
+    /* haber kartlarının üstünde kalsın */
+    width: 40px;
+    /* buton genişliği */
+    height: 44px;
+    /* buton yüksekliği */
+    border: none;
+    /* kenarlık yok */
+    background-color: rgba(255, 255, 255, 0.25);
+    /* %25 saydam beyaz zemin, arkasındaki haber yazısını tamamen kapatmaz */
+    color: #222831;
+    /* ok ikonu rengi */
+    backdrop-filter: blur(2px);
+    /* butonun arkasında kalan görüntüyü hafifçe bulanıklaştırır */
+    display: flex;
+    /* ok ikonunu ortalamak için */
+    align-items: center;
+    /* dikey ortalama */
+    justify-content: center;
+    /* yatay ortalama */
+    font-size: 1.15rem;
+    /* ok ikonu boyutu */
+    cursor: pointer;
+    /* tıklanabilir el imleci */
+    transition: background-color 0.2s ease, color 0.2s ease;
+    /* hover'da renk geçişi */
 }
 
 /* Koyu modda ok butonlarının zeminini koyu yarı saydam, ok rengini açık yapıyoruz */
 [data-bs-theme="dark"] .MansetOkButonu {
-    background-color: rgba(34, 40, 49, 0.25); /* koyu temaya uyumlu %25 saydam antrasit */
-    color: #EEEEEE; /* açık renk ok ikonu */
+    background-color: rgba(34, 40, 49, 0.25);
+    /* koyu temaya uyumlu %25 saydam antrasit */
+    color: #EEEEEE;
+    /* açık renk ok ikonu */
 }
 
 /* Ok butonlarının üzerine gelince sitenin vurgu rengine bürünür */
 .MansetOkButonu:hover {
-    background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: var(--vurgu-metin); /* yüksek kontrastlı ok ikonu */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı ok ikonu */
 }
 
 /* Sol ok butonunu en sol kenara yaslar */
 .MansetOkSol {
-    left: 0; /* sol sıfır konumu */
+    left: 0;
+    /* sol sıfır konumu */
 }
 
 /* Sağ ok butonunu en sağ kenara yaslar */
 .MansetOkSag {
-    right: 0; /* sağ sıfır konumu */
+    right: 0;
+    /* sağ sıfır konumu */
 }
 
 /* Tablet ve telefon boyutlarında (991px ve altı) manşet kartlarını ekrana sığacak şekilde küçültüyoruz */
 @media (max-width: 991px) {
     .MansetBuyuk {
-        height: 260px; /* mobilde büyük kart çok yer kaplamasın diye 260px'e indirdik */
+        height: 260px;
+        /* mobilde büyük kart çok yer kaplamasın diye 260px'e indirdik */
     }
 
     .MansetKucuk {
-        height: 175px; /* küçük kartları da mobilde 175px yaptık */
+        height: 175px;
+        /* küçük kartları da mobilde 175px yaptık */
     }
 
     .MansetBaslikBuyuk {
-        font-size: 1.2rem; /* mobilde büyük başlığı biraz küçülttük */
+        font-size: 1.2rem;
+        /* mobilde büyük başlığı biraz küçülttük */
     }
 
     .MansetBaslikKucuk {
-        font-size: 0.9rem; /* mobilde küçük kart başlığı */
+        font-size: 0.9rem;
+        /* mobilde küçük kart başlığı */
     }
 }
 
 /* Bölüm başlıklarını tutan kapsayıcı (Son Yazılar, Editörün Seçimi, İletişim vs.) */
 .BolumBaslikKutusu {
-    position: relative; /* altındaki düzenlemeler için konum referansı */
-    border-bottom: 1px solid var(--kenarlik); /* başlığın altına ince ayırıcı çizgi çeker */
+    position: relative;
+    /* altındaki düzenlemeler için konum referansı */
+    border-bottom: 1px solid var(--kenarlik);
+    /* başlığın altına ince ayırıcı çizgi çeker */
 }
 
 /* Son Yazılar tablosunda Bootstrap'in kendi beyaz arka plan ve kenarlık değişkenlerini temamıza göre sıfırlıyoruz */
 .SonYazilarTablo {
-    --bs-table-bg: transparent; /* tablo arka planını şeffaf yapar, sayfa rengi görünür */
-    --bs-table-color: var(--metin-ana); /* tablo yazılarını ana metin rengine çevirir */
-    --bs-table-border-color: var(--kenarlik); /* satır arasındaki çizgileri tema kenarlığı yapar */
+    --bs-table-bg: transparent;
+    /* tablo arka planını şeffaf yapar, sayfa rengi görünür */
+    --bs-table-color: var(--metin-ana);
+    /* tablo yazılarını ana metin rengine çevirir */
+    --bs-table-border-color: var(--kenarlik);
+    /* satır arasındaki çizgileri tema kenarlığı yapar */
 }
 
 /* Tablodaki her hücreye yukarıdan aşağıdan rahat boşluk veriyoruz */
 .SonYazilarTablo td {
-    padding: 24px 0; /* satırlar birbirine yapışmasın diye 24px boşluk */
-    vertical-align: middle; /* görsel ve yazıyı dikeyde ortalar */
+    padding: 24px 0;
+    /* satırlar birbirine yapışmasın diye 24px boşluk */
+    vertical-align: middle;
+    /* görsel ve yazıyı dikeyde ortalar */
 }
 
 /* Soldaki görsel sütununun genişliğini sabit tutuyoruz */
 .TabloGorselHucre {
-    width: 38%; /* satırın %38'ini görsele ayırır */
-    padding-right: 28px !important; /* sağdaki yazı hücresiyle araya mesafe koyar */
+    width: 38%;
+    /* satırın %38'ini görsele ayırır */
+    padding-right: 28px !important;
+    /* sağdaki yazı hücresiyle araya mesafe koyar */
 }
 
 /* Son Yazılar tablosundaki haber görselleri */
 .TabloGorsel {
-    width: 100%; /* hücre genişliğini doldurur */
-    height: 220px; /* sabit yükseklik, tüm satırlar hizalı görünür */
-    object-fit: cover; /* fotoğraf oranını bozmadan kutuyu doldurur */
-    display: block; /* altındaki fazladan satır boşluğunu kaldırır */
-    transition: transform 0.3s ease; /* hover büyümesini yumuşatır */
+    width: 100%;
+    /* hücre genişliğini doldurur */
+    height: 220px;
+    /* sabit yükseklik, tüm satırlar hizalı görünür */
+    object-fit: cover;
+    /* fotoğraf oranını bozmadan kutuyu doldurur */
+    display: block;
+    /* altındaki fazladan satır boşluğunu kaldırır */
+    transition: transform 0.3s ease;
+    /* hover büyümesini yumuşatır */
 }
 
 /* Tablo görselinin üzerine gelince hafifçe büyür */
 .TabloGorsel:hover {
-    transform: scale(1.02); /* %2 yakınlaştırma efekti */
+    transform: scale(1.02);
+    /* %2 yakınlaştırma efekti */
 }
 
 /* Haber satırındaki tarih ve görüntülenme sayısı satırı */
 .TabloMeta {
-    opacity: 0.85; /* başlıktan biraz daha sade dursun diye hafif soluk */
+    opacity: 0.85;
+    /* başlıktan biraz daha sade dursun diye hafif soluk */
 }
 
 /* Haberin kısa özeti, monospace fontla rahat okunması için tam opak tuttuk */
 .TabloOzet {
-    opacity: 1; /* yazıyı soldurmuyoruz */
-    line-height: 1.6; /* satırlar arası boşluğu geniş tutarak okumayı kolaylaştırır */
+    opacity: 1;
+    /* yazıyı soldurmuyoruz */
+    line-height: 1.6;
+    /* satırlar arası boşluğu geniş tutarak okumayı kolaylaştırır */
 }
 
 /* Tablodaki haber başlığı linki ve Hakkımızda sayfasındaki vurgu linki */
 .TabloBaslikLink {
-    color: var(--metin-ana); /* link mavi görünmesin, tema metin renginde kalsın */
+    color: var(--metin-ana);
+    /* link mavi görünmesin, tema metin renginde kalsın */
 }
 
 /* Başlık linkinin üzerine gelince hafif soluklaşır */
 .TabloBaslikLink:hover {
-    opacity: 0.75; /* tıklanabilir olduğunu hissettirir */
+    opacity: 0.75;
+    /* tıklanabilir olduğunu hissettirir */
 }
 
 /* Kartların ve satırların sol altındaki yuvarlak "T" yazar/site logosu */
 .YazarYuvarlakLogo {
-    width: 30px; /* genişlik */
-    height: 30px; /* yükseklik */
-    border-radius: 50%; /* tam yuvarlak daire yapar */
-    background-color: var(--vurgu-renk); /* vurgu rengi arka plan */
-    color: var(--vurgu-metin); /* yüksek kontrastlı harf rengi */
-    font-weight: 700; /* kalın harf */
-    font-size: 0.85rem; /* harf boyutu */
-    display: inline-flex; /* yan yana akış içinde içindeki harfi ortalayabilsin */
-    align-items: center; /* dikey ortalama */
-    justify-content: center; /* yatay ortalama */
+    width: 30px;
+    /* genişlik */
+    height: 30px;
+    /* yükseklik */
+    border-radius: 50%;
+    /* tam yuvarlak daire yapar */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi arka plan */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı harf rengi */
+    font-weight: 700;
+    /* kalın harf */
+    font-size: 0.85rem;
+    /* harf boyutu */
+    display: inline-flex;
+    /* yan yana akış içinde içindeki harfi ortalayabilsin */
+    align-items: center;
+    /* dikey ortalama */
+    justify-content: center;
+    /* yatay ortalama */
 }
 
 /* Tablonun sağ altındaki çerçeveli "DEVAMINI OKU" butonu */
 .DevaminiOkuBtn {
-    background-color: transparent; /* normalde içi boş, sadece çerçeveli görünür */
-    color: var(--metin-ana); /* yazı rengi */
-    border: 1.5px solid var(--vurgu-renk); /* vurgu renginde 1.5px çerçeve */
-    border-radius: 4px; /* hafif yuvarlatılmış köşeler */
-    font-size: 0.8rem; /* küçük buton yazısı */
-    letter-spacing: 0.5px; /* harfler arasında hafif boşluk */
-    transition: background-color 0.2s ease, color 0.2s ease; /* üzerine gelince dolgu yumuşakça gelsin */
+    background-color: transparent;
+    /* normalde içi boş, sadece çerçeveli görünür */
+    color: var(--metin-ana);
+    /* yazı rengi */
+    border: 1.5px solid var(--vurgu-renk);
+    /* vurgu renginde 1.5px çerçeve */
+    border-radius: 4px;
+    /* hafif yuvarlatılmış köşeler */
+    font-size: 0.8rem;
+    /* küçük buton yazısı */
+    letter-spacing: 0.5px;
+    /* harfler arasında hafif boşluk */
+    transition: background-color 0.2s ease, color 0.2s ease;
+    /* üzerine gelince dolgu yumuşakça gelsin */
 }
 
 /* Devamını oku butonunun üzerine gelince içi vurgu rengiyle dolar */
 .DevaminiOkuBtn:hover {
-    background-color: var(--vurgu-renk); /* arka plan vurgu rengi olur */
-    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
+    background-color: var(--vurgu-renk);
+    /* arka plan vurgu rengi olur */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı yazı rengi */
 }
 
 /* 767px ve altı mobil ekranlarda tablonun sol ve sağ hücrelerini yan yana sıkıştırmak yerine alt alta diziyoruz */
@@ -571,142 +743,204 @@ body {
     .SonYazilarTablo tbody,
     .SonYazilarTablo tr,
     .SonYazilarTablo td {
-        display: block; /* tablo elemanlarını blok yapıp alt alta akmasını sağlar */
-        width: 100%; /* hepsi ekran genişliğini tam kaplar */
+        display: block;
+        /* tablo elemanlarını blok yapıp alt alta akmasını sağlar */
+        width: 100%;
+        /* hepsi ekran genişliğini tam kaplar */
     }
 
     .TabloGorselHucre {
-        padding-right: 0 !important; /* artık sağında yazı olmadığı için sağ boşluğu sıfırlar */
-        padding-bottom: 12px !important; /* altındaki başlıkla araya 12px boşluk verir */
-        border-bottom: none !important; /* görsel ile kendi yazısı arasındaki çizgiyi kaldırır */
+        padding-right: 0 !important;
+        /* artık sağında yazı olmadığı için sağ boşluğu sıfırlar */
+        padding-bottom: 12px !important;
+        /* altındaki başlıkla araya 12px boşluk verir */
+        border-bottom: none !important;
+        /* görsel ile kendi yazısı arasındaki çizgiyi kaldırır */
     }
 
     .TabloIcerikHucre {
-        padding-top: 0 !important; /* üstteki görsele daha yakın dursun */
+        padding-top: 0 !important;
+        /* üstteki görsele daha yakın dursun */
     }
 }
 
 /* Editörün Seçimi carouselindeki haber kartları */
 .EditorKart {
-    height: 380px; /* kartların boyu sabit 380px olsun, yan yana hepsi eşit hizada dursun */
-    border-radius: 12px; /* köşeleri yuvarlatır */
-    overflow: hidden; /* görsel büyürken dışarı taşmasını engeller */
+    height: 380px;
+    /* kartların boyu sabit 380px olsun, yan yana hepsi eşit hizada dursun */
+    border-radius: 12px;
+    /* köşeleri yuvarlatır */
+    overflow: hidden;
+    /* görsel büyürken dışarı taşmasını engeller */
 }
 
 /* Editörün Seçimi kartlarındaki arka plan fotoğrafı */
 .EditorGorsel {
-    width: 100%; /* tam genişlik */
-    height: 100%; /* tam yükseklik */
-    object-fit: cover; /* görüntüyü bozmadan kutuyu doldurur */
-    transition: transform 0.4s ease; /* yumuşak büyüme geçişi */
+    width: 100%;
+    /* tam genişlik */
+    height: 100%;
+    /* tam yükseklik */
+    object-fit: cover;
+    /* görüntüyü bozmadan kutuyu doldurur */
+    transition: transform 0.4s ease;
+    /* yumuşak büyüme geçişi */
 }
 
 /* Kartın üzerine gelince fotoğraf hafifçe yakınlaşır */
 .EditorKart:hover .EditorGorsel {
-    transform: scale(1.06); /* %6 yakınlaştırır */
+    transform: scale(1.06);
+    /* %6 yakınlaştırır */
 }
 
 /* Özet metni ve başlık okunabilsin diye kartın altından yukarı doğru karartma katmanı */
 .EditorOverlay {
-    padding: 20px; /* içerik kenar boşluğu */
+    padding: 20px;
+    /* içerik kenar boşluğu */
     background: linear-gradient(to top,
             rgba(0, 0, 0, 0.94) 0%,
             rgba(0, 0, 0, 0.62) 55%,
-            rgba(0, 0, 0, 0.08) 100%); /* özet yazısı olduğu için karartmayı biraz daha yukarı taşıdık */
+            rgba(0, 0, 0, 0.08) 100%);
+    /* özet yazısı olduğu için karartmayı biraz daha yukarı taşıdık */
 }
 
 /* Özet metni uzarsa kart düzeni bozulmasın diye en fazla 2 satırda kesip sonuna "..." koyuyoruz */
 .EditorOzet {
-    color: rgba(255, 255, 255, 0.85); /* koyu karartma üstünde hafif kırık beyaz renk */
-    font-size: 0.82rem; /* küçük açıklama boyutu */
-    line-height: 1.45; /* satır aralığı */
-    display: -webkit-box; /* satır sınırlama özelliğinin çalışması için gerekli kutu modeli */
-    -webkit-line-clamp: 2; /* metni en fazla 2 satırla sınırlar */
-    -webkit-box-orient: vertical; /* kutunun dikey akmasını sağlar */
-    overflow: hidden; /* 2 satırdan taşan kısmı gizler */
+    color: rgba(255, 255, 255, 0.85);
+    /* koyu karartma üstünde hafif kırık beyaz renk */
+    font-size: 0.82rem;
+    /* küçük açıklama boyutu */
+    line-height: 1.45;
+    /* satır aralığı */
+    display: -webkit-box;
+    /* satır sınırlama özelliğinin çalışması için gerekli kutu modeli */
+    -webkit-line-clamp: 2;
+    /* metni en fazla 2 satırla sınırlar */
+    -webkit-box-orient: vertical;
+    /* kutunun dikey akmasını sağlar */
+    overflow: hidden;
+    /* 2 satırdan taşan kısmı gizler */
 }
 
 /* Kartların üstündeki kategori etiketi rozeti */
 .EditorRozet {
-    background-color: var(--vurgu-renk); /* vurgu rengi zemin */
-    color: var(--vurgu-metin); /* yüksek kontrastlı yazı rengi */
-    font-weight: 700; /* kalın yazı */
-    font-size: 0.72rem; /* küçük etiket yazısı */
-    letter-spacing: 0.5px; /* harfler arası biraz boşluk */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi zemin */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı yazı rengi */
+    font-weight: 700;
+    /* kalın yazı */
+    font-size: 0.72rem;
+    /* küçük etiket yazısı */
+    letter-spacing: 0.5px;
+    /* harfler arası biraz boşluk */
 }
 
 /* Mobilde Editörün Seçimi kartlarının boyunu biraz kısaltıyoruz */
 @media (max-width: 767px) {
     .EditorKart {
-        height: 300px; /* küçük ekranda 380px çok uzun kaldığı için 300px yaptık */
+        height: 300px;
+        /* küçük ekranda 380px çok uzun kaldığı için 300px yaptık */
     }
 }
 
 /* Tüm sayfaların en altındaki ortak footer alanı */
 .SiteFooter {
-    background-color: var(--header-ust); /* açık temada nane yeşili, koyuda koyu antrasit */
-    color: var(--metin-ana); /* tema yazı rengi */
-    border-top: 1px solid var(--kenarlik); /* üstteki içerikten ayıran çizgi */
+    background-color: var(--header-ust);
+    /* açık temada nane yeşili, koyuda koyu antrasit */
+    color: var(--metin-ana);
+    /* tema yazı rengi */
+    border-top: 1px solid var(--kenarlik);
+    /* üstteki içerikten ayıran çizgi */
 }
 
 /* Footer içindeki sütunlarla telif satırı arasındaki çizgi rengini temaya bağlar */
 .FooterKenarlik {
-    border-color: var(--kenarlik) !important; /* Bootstrap'in varsayılan kenarlık rengini ezer */
+    border-color: var(--kenarlik) !important;
+    /* Bootstrap'in varsayılan kenarlık rengini ezer */
 }
 
 /* Footer'daki sayfa ve kategori bağlantıları (iletişim sayfasındaki mail linkinde de kullandık) */
 .FooterLink {
-    color: var(--metin-ana); /* varsayılan mavi link yerine tema metin rengi */
-    text-decoration: none; /* alt çizgiyi kaldırır */
-    transition: padding-left 0.2s ease, opacity 0.2s ease; /* sağa kayma ve soluklaşma efekti */
+    color: var(--metin-ana);
+    /* varsayılan mavi link yerine tema metin rengi */
+    text-decoration: none;
+    /* alt çizgiyi kaldırır */
+    transition: padding-left 0.2s ease, opacity 0.2s ease;
+    /* sağa kayma ve soluklaşma efekti */
 }
 
 /* Footer linkinin üzerine gelince hafif sağa kayar ve biraz soluklaşır */
 .FooterLink:hover {
-    padding-left: 5px; /* soldan 5px boşluk ekleyip sağa kaymış gibi görünür */
-    opacity: 0.75; /* üzerine gelindiğini belli eder */
+    padding-left: 5px;
+    /* soldan 5px boşluk ekleyip sağa kaymış gibi görünür */
+    opacity: 0.75;
+    /* üzerine gelindiğini belli eder */
 }
 
 /* Sayfa aşağı kaydırılınca sağ altta beliren "Yukarı Çık" butonu */
 .YukariCikBtn {
-    position: fixed; /* sayfa kaysa bile ekranın sağ alt köşesinde sabit durur */
-    bottom: 24px; /* alttan 24px boşluk */
-    right: 24px; /* sağdan 24px boşluk */
-    width: 46px; /* genişlik */
-    height: 46px; /* yükseklik */
-    z-index: 1000; /* diğer içeriklerin üstünde kalır */
-    display: flex; /* ok ikonunu ortalamak için */
-    align-items: center; /* dikey ortalar */
-    justify-content: center; /* yatay ortalar */
-    background-color: var(--vurgu-renk); /* vurgu rengi */
-    color: var(--vurgu-metin); /* yüksek kontrastlı ok ikonu */
-    border: none; /* kenarlık yok */
+    position: fixed;
+    /* sayfa kaysa bile ekranın sağ alt köşesinde sabit durur */
+    bottom: 24px;
+    /* alttan 24px boşluk */
+    right: 24px;
+    /* sağdan 24px boşluk */
+    width: 46px;
+    /* genişlik */
+    height: 46px;
+    /* yükseklik */
+    z-index: 1000;
+    /* diğer içeriklerin üstünde kalır */
+    display: flex;
+    /* ok ikonunu ortalamak için */
+    align-items: center;
+    /* dikey ortalar */
+    justify-content: center;
+    /* yatay ortalar */
+    background-color: var(--vurgu-renk);
+    /* vurgu rengi */
+    color: var(--vurgu-metin);
+    /* yüksek kontrastlı ok ikonu */
+    border: none;
+    /* kenarlık yok */
 
     /* Sayfa ilk açıldığında en tepede olduğumuz için butonu gizli ve tıklanamaz başlatıyoruz */
-    opacity: 0; /* görünmez yapar */
-    visibility: hidden; /* gizliyken yanlışlıkla tıklanmasını önler */
-    transform: translateY(15px); /* biraz aşağıda bekletir, çıkarken yukarı süzülsün diye */
-    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, background-color 0.2s ease; /* belirme ve kaybolma animasyonları */
+    opacity: 0;
+    /* görünmez yapar */
+    visibility: hidden;
+    /* gizliyken yanlışlıkla tıklanmasını önler */
+    transform: translateY(15px);
+    /* biraz aşağıda bekletir, çıkarken yukarı süzülsün diye */
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, background-color 0.2s ease;
+    /* belirme ve kaybolma animasyonları */
 }
 
 /* js/main.js sayfa 300px aşağı inince bu .Gorunur sınıfını ekler ve buton görünür hale gelir */
 .YukariCikBtn.Gorunur {
-    opacity: 1; /* tam görünür yapar */
-    visibility: visible; /* tıklanabilir hale getirir */
-    transform: translateY(0); /* normal konumuna yukarı kaydırır */
+    opacity: 1;
+    /* tam görünür yapar */
+    visibility: visible;
+    /* tıklanabilir hale getirir */
+    transform: translateY(0);
+    /* normal konumuna yukarı kaydırır */
 }
 
 /* Yukarı çık butonunun üzerine gelince koyulaşır ve hafifçe yükselir */
 .YukariCikBtn:hover {
-    background-color: var(--vurgu-hover); /* koyu vurgu tonu */
-    color: var(--vurgu-metin); /* ok rengini sabit tutar */
-    transform: translateY(-3px); /* 3 piksel yukarı çıkar */
+    background-color: var(--vurgu-hover);
+    /* koyu vurgu tonu */
+    color: var(--vurgu-metin);
+    /* ok rengini sabit tutar */
+    transform: translateY(-3px);
+    /* 3 piksel yukarı çıkar */
 }
 
 /* Yukarı çık butonuna klavye ile odaklanıldığında (ID seçici ile) odak halkası gösterir */
 #yukari_cik_butonu:focus-visible {
-    outline: 3px solid var(--vurgu-renk); /* klavye erişilebilirliği için dış odak çizgisi */
-    outline-offset: 3px; /* buton ile odak halkası arasında boşluk bırakır */
+    outline: 3px solid var(--vurgu-renk);
+    /* klavye erişilebilirliği için dış odak çizgisi */
+    outline-offset: 3px;
+    /* buton ile odak halkası arasında boşluk bırakır */
 }
 
 /* Yazar rozeti ve yönetim butonu stilleri */
@@ -885,7 +1119,7 @@ body {
 }
 
 /* Mobil dropdown kapsayıcısının ekran genişliğini aşmasını engeller */
-.MobilOffcanvas #mobil_oturum_alani > div,
+.MobilOffcanvas #mobil_oturum_alani>div,
 .MobilOffcanvas .ProfilDropdownKapsayici {
     max-width: 100%;
     min-width: 0;
@@ -992,7 +1226,7 @@ body {
     gap: 0.35rem;
 }
 
-.btn-group.flex-wrap > .btn {
+.btn-group.flex-wrap>.btn {
     border-radius: 999px !important;
     margin-left: 0 !important;
     flex: 0 0 auto;
@@ -1013,50 +1247,172 @@ body {
 
 /* ==================== TEMA UYUMLU ZENGİN METİN STİLLERİ ==================== */
 
-.tbd-renk-varsayilan { color: var(--metin-ana); }
-.tbd-renk-siyah { color: #0F172A; }
-.tbd-renk-gri { color: #475569; }
-.tbd-renk-kirmizi { color: #DC2626; }
-.tbd-renk-turuncu { color: #EA580C; }
-.tbd-renk-sari { color: #A16207; }
-.tbd-renk-yesil { color: #15803D; }
-.tbd-renk-turkuaz { color: #0F766E; }
-.tbd-renk-mavi { color: #1D4ED8; }
-.tbd-renk-mor { color: #6D28D9; }
-.tbd-renk-pembe { color: #BE185D; }
-.tbd-ozel-renk { color: var(--tbd-c-light, inherit); }
+.tbd-renk-varsayilan {
+    color: var(--metin-ana);
+}
 
-[data-bs-theme="dark"] .tbd-renk-siyah { color: #F8FAFC; }
-[data-bs-theme="dark"] .tbd-renk-gri { color: #CBD5E1; }
-[data-bs-theme="dark"] .tbd-renk-kirmizi { color: #F87171; }
-[data-bs-theme="dark"] .tbd-renk-turuncu { color: #FB923C; }
-[data-bs-theme="dark"] .tbd-renk-sari { color: #FACC15; }
-[data-bs-theme="dark"] .tbd-renk-yesil { color: #4ADE80; }
-[data-bs-theme="dark"] .tbd-renk-turkuaz { color: #2DD4BF; }
-[data-bs-theme="dark"] .tbd-renk-mavi { color: #60A5FA; }
-[data-bs-theme="dark"] .tbd-renk-mor { color: #A78BFA; }
-[data-bs-theme="dark"] .tbd-renk-pembe { color: #F472B6; }
-[data-bs-theme="dark"] .tbd-ozel-renk { color: var(--tbd-c-dark, var(--tbd-c-light, inherit)); }
+.tbd-renk-siyah {
+    color: #0F172A;
+}
+
+.tbd-renk-gri {
+    color: #475569;
+}
+
+.tbd-renk-kirmizi {
+    color: #DC2626;
+}
+
+.tbd-renk-turuncu {
+    color: #EA580C;
+}
+
+.tbd-renk-sari {
+    color: #A16207;
+}
+
+.tbd-renk-yesil {
+    color: #15803D;
+}
+
+.tbd-renk-turkuaz {
+    color: #0F766E;
+}
+
+.tbd-renk-mavi {
+    color: #1D4ED8;
+}
+
+.tbd-renk-mor {
+    color: #6D28D9;
+}
+
+.tbd-renk-pembe {
+    color: #BE185D;
+}
+
+.tbd-ozel-renk {
+    color: var(--tbd-c-light, inherit);
+}
+
+[data-bs-theme="dark"] .tbd-renk-siyah {
+    color: #F8FAFC;
+}
+
+[data-bs-theme="dark"] .tbd-renk-gri {
+    color: #CBD5E1;
+}
+
+[data-bs-theme="dark"] .tbd-renk-kirmizi {
+    color: #F87171;
+}
+
+[data-bs-theme="dark"] .tbd-renk-turuncu {
+    color: #FB923C;
+}
+
+[data-bs-theme="dark"] .tbd-renk-sari {
+    color: #FACC15;
+}
+
+[data-bs-theme="dark"] .tbd-renk-yesil {
+    color: #4ADE80;
+}
+
+[data-bs-theme="dark"] .tbd-renk-turkuaz {
+    color: #2DD4BF;
+}
+
+[data-bs-theme="dark"] .tbd-renk-mavi {
+    color: #60A5FA;
+}
+
+[data-bs-theme="dark"] .tbd-renk-mor {
+    color: #A78BFA;
+}
+
+[data-bs-theme="dark"] .tbd-renk-pembe {
+    color: #F472B6;
+}
+
+[data-bs-theme="dark"] .tbd-ozel-renk {
+    color: var(--tbd-c-dark, var(--tbd-c-light, inherit));
+}
 
 /* Vurgu arka planları */
-.tbd-zemin-yok { background-color: transparent; padding: 0; }
-.tbd-zemin-sari { background-color: rgba(250, 204, 21, 0.34); border-radius: 4px; padding: 0.05em 0.25em; }
-.tbd-zemin-yesil { background-color: rgba(34, 197, 94, 0.22); border-radius: 4px; padding: 0.05em 0.25em; }
-.tbd-zemin-mavi { background-color: rgba(59, 130, 246, 0.20); border-radius: 4px; padding: 0.05em 0.25em; }
-.tbd-zemin-kirmizi { background-color: rgba(239, 68, 68, 0.20); border-radius: 4px; padding: 0.05em 0.25em; }
-.tbd-zemin-mor { background-color: rgba(168, 85, 247, 0.22); border-radius: 4px; padding: 0.05em 0.25em; }
+.tbd-zemin-yok {
+    background-color: transparent;
+    padding: 0;
+}
+
+.tbd-zemin-sari {
+    background-color: rgba(250, 204, 21, 0.34);
+    border-radius: 4px;
+    padding: 0.05em 0.25em;
+}
+
+.tbd-zemin-yesil {
+    background-color: rgba(34, 197, 94, 0.22);
+    border-radius: 4px;
+    padding: 0.05em 0.25em;
+}
+
+.tbd-zemin-mavi {
+    background-color: rgba(59, 130, 246, 0.20);
+    border-radius: 4px;
+    padding: 0.05em 0.25em;
+}
+
+.tbd-zemin-kirmizi {
+    background-color: rgba(239, 68, 68, 0.20);
+    border-radius: 4px;
+    padding: 0.05em 0.25em;
+}
+
+.tbd-zemin-mor {
+    background-color: rgba(168, 85, 247, 0.22);
+    border-radius: 4px;
+    padding: 0.05em 0.25em;
+}
 
 /* Boyut ve yazı tipi sınıfları */
-.tbd-boyut-xs { font-size: 0.84em; }
-.tbd-boyut-normal { font-size: 1em; }
-.tbd-boyut-lg { font-size: 1.15em; }
-.tbd-boyut-xl { font-size: 1.35em; line-height: 1.35; }
-.tbd-boyut-2xl { font-size: 1.6em; line-height: 1.3; }
+.tbd-boyut-xs {
+    font-size: 0.84em;
+}
 
-.tbd-font-varsayilan { font-family: inherit; }
-.tbd-font-sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.tbd-font-serif { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }
-.tbd-font-mono { font-family: "Courier New", Courier, monospace; }
+.tbd-boyut-normal {
+    font-size: 1em;
+}
+
+.tbd-boyut-lg {
+    font-size: 1.15em;
+}
+
+.tbd-boyut-xl {
+    font-size: 1.35em;
+    line-height: 1.35;
+}
+
+.tbd-boyut-2xl {
+    font-size: 1.6em;
+    line-height: 1.3;
+}
+
+.tbd-font-varsayilan {
+    font-family: inherit;
+}
+
+.tbd-font-sans {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tbd-font-serif {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.tbd-font-mono {
+    font-family: "Courier New", Courier, monospace;
+}
 
 .tbd-satir-kod {
     font-family: "Courier New", Courier, monospace;

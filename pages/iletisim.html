@@ -24,10 +24,9 @@
     <link rel="stylesheet" href="css/iletisim.css">
 
     <!-- Bootstrap, jQuery ve iletişim sayfası form doğrulama scriptleri -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        crossorigin="anonymous" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
-        crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
 
     <!-- Ortak yerleşim, tema, jQuery efektleri ve iletişim form yöneticisi -->
     <script src="js/varsayilan-veriler.js" defer></script>
@@ -43,6 +42,7 @@
 </head>
 
 <!-- d-flex flex-column min-vh-100: sayfa içeriği kısa olsa da footer'ı en altta tutar -->
+
 <body class="d-flex flex-column min-vh-100" data-aktif-sayfa="iletisim">
 
     <!-- Ortak üst menü ve mobil offcanvas (js/ortak-yerlesim.js tarafından yüklenir) -->
@@ -57,7 +57,8 @@
                 <div class="BolumBaslikKutusu pb-2">
                     <h1 class="h2 fw-bold mb-1">Bizimle İletişime Geçin</h1>
                     <p class="small mb-0 opacity-75">
-                        Haber önerisi, düzeltme talebi, teknik destek veya iş birliği için aşağıdaki formu doldurabilirsiniz.
+                        Haber önerisi, düzeltme talebi, teknik destek veya iş birliği için aşağıdaki formu
+                        doldurabilirsiniz.
                     </p>
                 </div>
             </section>
@@ -70,210 +71,225 @@
                     <!-- .IletisimKarti kart zeminini, yuvarlak köşeyi ve gölgeyi verir (iletisim.css) -->
                     <div class="IletisimKarti p-4 p-md-5">
                         <!-- Sekme geçiş çubuğu: Mesaj Gönder / Talep Durumu Sorgula -->
-                        <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom KenarlikTema" role="tablist" aria-label="İletişim İşlemleri">
-                            <button type="button" id="tab_mesaj_gonder" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold IletisimSekmeBtn Aktif"
-                                role="tab" aria-selected="true" aria-controls="iletisim_gonder_panel">
+                        <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom KenarlikTema" role="tablist"
+                            aria-label="İletişim İşlemleri">
+                            <button type="button" id="tab_mesaj_gonder"
+                                class="btn btn-sm rounded-pill px-3 py-2 fw-semibold IletisimSekmeBtn Aktif" role="tab"
+                                aria-selected="true" aria-controls="iletisim_gonder_panel">
                                 <i class="bi bi-envelope-paper-fill me-1"></i>Mesaj Gönder
                             </button>
-                            <button type="button" id="tab_talep_sorgula" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold IletisimSekmeBtn"
-                                role="tab" aria-selected="false" aria-controls="iletisim_takip_panel">
+                            <button type="button" id="tab_talep_sorgula"
+                                class="btn btn-sm rounded-pill px-3 py-2 fw-semibold IletisimSekmeBtn" role="tab"
+                                aria-selected="false" aria-controls="iletisim_takip_panel">
                                 <i class="bi bi-search-heart me-1"></i>Talep Durumu Sorgula
                             </button>
                         </div>
 
                         <div id="iletisim_gonder_panel" role="tabpanel" aria-labelledby="tab_mesaj_gonder">
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-                            <h2 id="form_baslik" class="h4 fw-bold mb-0">
-                                <i class="bi bi-envelope-paper-fill me-2"></i>Mesaj Gönder
-                            </h2>
-                            <!-- Ortalama yanıt süresini gösteren vurgu renkli rozet (.IletisimRozet iletisim.css) -->
-                            <span class="badge rounded-pill px-3 py-2 IletisimRozet">Ortalama yanıt: 24 saat</span>
-                        </div>
-
-                        <!-- Form gönderildikten sonra başarı veya hata mesajının gösterildiği Bootstrap Alert kutusu (başlangıçta d-none ile gizli, js/iletisim.js açar) -->
-                        <div id="iletisim_form_uyari" class="alert d-none mb-4" role="alert"></div>
-
-                        <!-- novalidate tarayıcının varsayılan hata balonlarını kapatır; tüm kontrolleri js/iletisim.js içindeki IletisimFormYoneticisi yapar -->
-                        <form id="iletisim_formu" novalidate>
-                            <div class="row g-3">
-
-                                <!-- 1. girdi türü: text (Ad Soyad alanı, en az 3 karakter kontrolü var) -->
-                                <div class="col-md-6">
-                                    <label for="iletisim_ad_soyad" class="form-label fw-semibold small">
-                                        Ad Soyad <span class="text-danger">*</span>
-                                    </label>
-                                    <!-- .IletisimInput arka planı ve odak rengini temaya uyarlar; .invalid-feedback hatalı durumda görünür olur -->
-                                    <input type="text" id="iletisim_ad_soyad" name="ad_soyad"
-                                        class="form-control IletisimInput" placeholder="Örn: Ahmet Yılmaz"
-                                        autocomplete="name" required>
-                                    <div id="hata_ad_soyad" class="invalid-feedback">
-                                        Lütfen adınızı ve soyadınızı en az 3 karakter olacak şekilde girin.
-                                    </div>
-                                </div>
-
-                                <!-- 2. girdi türü: email (E-posta adresi, regex ile format kontrolü yapılır) -->
-                                <div class="col-md-6">
-                                    <label for="iletisim_eposta" class="form-label fw-semibold small">
-                                        E-posta Adresi <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="email" id="iletisim_eposta" name="eposta"
-                                        class="form-control IletisimInput" placeholder="ornek@eposta.com"
-                                        autocomplete="email" required>
-                                    <div id="hata_eposta" class="invalid-feedback">
-                                        Lütfen geçerli bir e-posta adresi girin.
-                                    </div>
-                                </div>
-
-                                <!-- 3. girdi türü: select (Mesaj konusu açılır listesi) -->
-                                <div class="col-md-6">
-                                    <label for="iletisim_konu" class="form-label fw-semibold small">
-                                        Konu <span class="text-danger">*</span>
-                                    </label>
-                                    <select id="iletisim_konu" name="konu" class="form-select IletisimInput" required>
-                                        <option value="" selected disabled>Bir konu seçiniz...</option>
-                                        <option value="haber_onerisi">Haber / İçerik Önerisi</option>
-                                        <option value="duzeltme">Hata veya Bilgi Düzeltme</option>
-                                        <option value="teknik_destek">Teknik Destek</option>
-                                        <option value="is_birligi">İş Birliği ve Reklam</option>
-                                        <option value="diger">Diğer</option>
-                                    </select>
-                                    <div id="hata_konu" class="invalid-feedback">
-                                        Lütfen mesajınız için bir konu seçin.
-                                    </div>
-                                </div>
-
-                                <!-- 4. girdi türü: radio (Talep önceliği seçimi; aynı name="oncelik" ile tek seçim yapılır) -->
-                                <div class="col-md-6">
-                                    <span class="form-label fw-semibold small d-block">
-                                        Talep Önceliği <span class="text-danger">*</span>
-                                    </span>
-                                    <div class="d-flex flex-wrap gap-3 pt-2">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="oncelik"
-                                                id="oncelik_normal" value="normal" checked>
-                                            <label class="form-check-label small" for="oncelik_normal">Normal</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="oncelik"
-                                                id="oncelik_acil" value="acil">
-                                            <label class="form-check-label small" for="oncelik_acil">Acil</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="oncelik"
-                                                id="oncelik_bilgi" value="bilgi">
-                                            <label class="form-check-label small" for="oncelik_bilgi">Sadece Bilgi</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Takip durumu tercihi: Normal/Acil taleplerde varsayılan açık, Sadece Bilgi önceliğinde otomatik kapanır -->
-                                <div class="col-12">
-                                    <div class="IletisimTakipSecimKutusu p-3 rounded-3">
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="checkbox" id="iletisim_takip_aktif" checked>
-                                            <label class="form-check-label fw-semibold small" for="iletisim_takip_aktif">
-                                                Bu talebi takip kodu ve şifre ile sorgulamak istiyorum
-                                            </label>
-                                        </div>
-                                        <div id="iletisim_takip_not" class="form-text small IletisimYardimMetin mt-0">
-                                            Takip açıkken size özel bir <strong>Talep Kodu</strong> üretilir; durumu ve admin yanıtlarını sorgulayabilirsiniz. "Sadece Bilgi" önceliğinde takip otomatik kapatılır.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 5. girdi türü: password (Talep takip şifresi ve şifre tekrar doğrulaması) -->
-                                <div class="col-md-6" id="iletisim_sifre_alan1">
-                                    <label for="iletisim_sifre" class="form-label fw-semibold small">
-                                        Talep Takip Şifresi <span class="text-danger">*</span>
-                                    </label>
-                                    <!-- input-group has-validation: göz butonu ve doğrulama hata mesajını beraber düzgün hizalar -->
-                                    <div class="input-group has-validation">
-                                        <input type="password" id="iletisim_sifre" name="takip_sifre"
-                                            class="form-control IletisimInput" placeholder="En az 6 karakter"
-                                            minlength="6" required>
-                                        <!-- Şifre görünürlüğünü açıp kapatan göz butonu (#sifre_goster_btn js/iletisim.js tarafından dinlenir) -->
-                                        <button type="button" id="sifre_goster_btn"
-                                            class="btn IletisimGozBtn" aria-label="Şifreyi göster veya gizle">
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                        <div id="hata_sifre" class="invalid-feedback">
-                                            Şifre en az 6 karakter olmalıdır.
-                                        </div>
-                                    </div>
-                                    <!-- Kutunun altındaki kısa yardım metni (.IletisimYardimMetin iletisim.css) -->
-                                    <div class="form-text small IletisimYardimMetin">
-                                        Talebinizin durumunu sorgulamak için belirleyin.
-                                    </div>
-                                </div>
-
-                                <!-- Şifre tekrar kutusu: ilk şifreyle eşleşip eşleşmediği js/iletisim.js ile kontrol edilir -->
-                                <div class="col-md-6" id="iletisim_sifre_alan2">
-                                    <label for="iletisim_sifre_tekrar" class="form-label fw-semibold small">
-                                        Takip Şifresi (Tekrar) <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group has-validation">
-                                        <input type="password" id="iletisim_sifre_tekrar" name="takip_sifre_tekrar"
-                                            class="form-control IletisimInput" placeholder="Şifreyi tekrar girin"
-                                            minlength="6" required>
-                                        <button type="button" id="sifre_tekrar_goster_btn"
-                                            class="btn IletisimGozBtn" aria-label="Tekrar şifresini göster veya gizle">
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                        <div id="hata_sifre_tekrar" class="invalid-feedback">
-                                            Şifreler birbiriyle eşleşmiyor.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 6. girdi türü: textarea (Mesaj kutusu ve sağ üstünde canlı karakter sayacı) -->
-                                <div class="col-12">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <label for="iletisim_mesaj" class="form-label fw-semibold small mb-0">
-                                            Mesajınız <span class="text-danger">*</span>
-                                        </label>
-                                        <!-- Kullanıcı yazdıkça js/iletisim.js tarafından güncellenen karakter sayacı -->
-                                        <small id="mesaj_karakter_sayaci" class="opacity-75">0 / 500</small>
-                                    </div>
-                                    <textarea id="iletisim_mesaj" name="mesaj" rows="5" maxlength="500"
-                                        class="form-control IletisimInput"
-                                        placeholder="Mesajınızı detaylı şekilde yazabilirsiniz (en az 15 karakter)..."
-                                        required></textarea>
-                                    <div id="hata_mesaj" class="invalid-feedback">
-                                        Mesajınız en az 15 karakter uzunluğunda olmalıdır.
-                                    </div>
-                                </div>
-
-                                <!-- 7. girdi türü: checkbox (İletişim / KVKK onay kutusu) -->
-                                <div class="col-12">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="iletisim_onay" required>
-                                        <label class="form-check-label small" for="iletisim_onay">
-                                            Paylaştığım iletişim bilgilerinin yalnızca bu talebe yanıt vermek amacıyla kullanılmasını onaylıyorum. <span class="text-danger">*</span>
-                                        </label>
-                                        <div id="hata_onay" class="invalid-feedback">
-                                            Devam etmek için onay kutusunu işaretlemelisiniz.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Form aksiyon butonları: gönderme ve formu temizleme -->
-                                <div class="col-12 d-flex flex-wrap gap-2 pt-2">
-                                    <!-- Ana gönder butonu (.IletisimGonderBtn iletisim.css) -->
-                                    <button type="submit" class="btn px-4 py-2 fw-bold IletisimGonderBtn">
-                                        <i class="bi bi-send-fill me-2"></i>Mesajı Gönder
-                                    </button>
-                                    <!-- Reset butonu: alanları boşaltır, js/iletisim.js doğrulama renklerini ve sayacı da sıfırlar -->
-                                    <button type="reset" id="iletisim_temizle_btn" class="btn px-4 py-2 fw-semibold IletisimTemizleBtn">
-                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Temizle
-                                    </button>
-                                </div>
-
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                                <h2 id="form_baslik" class="h4 fw-bold mb-0">
+                                    <i class="bi bi-envelope-paper-fill me-2"></i>Mesaj Gönder
+                                </h2>
+                                <!-- Ortalama yanıt süresini gösteren vurgu renkli rozet (.IletisimRozet iletisim.css) -->
+                                <span class="badge rounded-pill px-3 py-2 IletisimRozet">Ortalama yanıt: 24 saat</span>
                             </div>
-                        </form>
+
+                            <!-- Form gönderildikten sonra başarı veya hata mesajının gösterildiği Bootstrap Alert kutusu (başlangıçta d-none ile gizli, js/iletisim.js açar) -->
+                            <div id="iletisim_form_uyari" class="alert d-none mb-4" role="alert"></div>
+
+                            <!-- novalidate tarayıcının varsayılan hata balonlarını kapatır; tüm kontrolleri js/iletisim.js içindeki IletisimFormYoneticisi yapar -->
+                            <form id="iletisim_formu" novalidate>
+                                <div class="row g-3">
+
+                                    <!-- 1. girdi türü: text (Ad Soyad alanı, en az 3 karakter kontrolü var) -->
+                                    <div class="col-md-6">
+                                        <label for="iletisim_ad_soyad" class="form-label fw-semibold small">
+                                            Ad Soyad <span class="text-danger">*</span>
+                                        </label>
+                                        <!-- .IletisimInput arka planı ve odak rengini temaya uyarlar; .invalid-feedback hatalı durumda görünür olur -->
+                                        <input type="text" id="iletisim_ad_soyad" name="ad_soyad"
+                                            class="form-control IletisimInput" placeholder="Örn: Ahmet Yılmaz"
+                                            autocomplete="name" required>
+                                        <div id="hata_ad_soyad" class="invalid-feedback">
+                                            Lütfen adınızı ve soyadınızı en az 3 karakter olacak şekilde girin.
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. girdi türü: email (E-posta adresi, regex ile format kontrolü yapılır) -->
+                                    <div class="col-md-6">
+                                        <label for="iletisim_eposta" class="form-label fw-semibold small">
+                                            E-posta Adresi <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="email" id="iletisim_eposta" name="eposta"
+                                            class="form-control IletisimInput" placeholder="ornek@eposta.com"
+                                            autocomplete="email" required>
+                                        <div id="hata_eposta" class="invalid-feedback">
+                                            Lütfen geçerli bir e-posta adresi girin.
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. girdi türü: select (Mesaj konusu açılır listesi) -->
+                                    <div class="col-md-6">
+                                        <label for="iletisim_konu" class="form-label fw-semibold small">
+                                            Konu <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="iletisim_konu" name="konu" class="form-select IletisimInput"
+                                            required>
+                                            <option value="" selected disabled>Bir konu seçiniz...</option>
+                                            <option value="haber_onerisi">Haber / İçerik Önerisi</option>
+                                            <option value="duzeltme">Hata veya Bilgi Düzeltme</option>
+                                            <option value="teknik_destek">Teknik Destek</option>
+                                            <option value="is_birligi">İş Birliği ve Reklam</option>
+                                            <option value="diger">Diğer</option>
+                                        </select>
+                                        <div id="hata_konu" class="invalid-feedback">
+                                            Lütfen mesajınız için bir konu seçin.
+                                        </div>
+                                    </div>
+
+                                    <!-- 4. girdi türü: radio (Talep önceliği seçimi; aynı name="oncelik" ile tek seçim yapılır) -->
+                                    <div class="col-md-6">
+                                        <span class="form-label fw-semibold small d-block">
+                                            Talep Önceliği <span class="text-danger">*</span>
+                                        </span>
+                                        <div class="d-flex flex-wrap gap-3 pt-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="oncelik"
+                                                    id="oncelik_normal" value="normal" checked>
+                                                <label class="form-check-label small"
+                                                    for="oncelik_normal">Normal</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="oncelik"
+                                                    id="oncelik_acil" value="acil">
+                                                <label class="form-check-label small" for="oncelik_acil">Acil</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="oncelik"
+                                                    id="oncelik_bilgi" value="bilgi">
+                                                <label class="form-check-label small" for="oncelik_bilgi">Sadece
+                                                    Bilgi</label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Takip durumu tercihi: Normal/Acil taleplerde varsayılan açık, Sadece Bilgi önceliğinde otomatik kapanır -->
+                                    <div class="col-12">
+                                        <div class="IletisimTakipSecimKutusu p-3 rounded-3">
+                                            <div class="form-check mb-1">
+                                                <input class="form-check-input" type="checkbox"
+                                                    id="iletisim_takip_aktif" checked>
+                                                <label class="form-check-label fw-semibold small"
+                                                    for="iletisim_takip_aktif">
+                                                    Bu talebi takip kodu ve şifre ile sorgulamak istiyorum
+                                                </label>
+                                            </div>
+                                            <div id="iletisim_takip_not"
+                                                class="form-text small IletisimYardimMetin mt-0">
+                                                Takip açıkken size özel bir <strong>Talep Kodu</strong> üretilir; durumu
+                                                ve admin yanıtlarını sorgulayabilirsiniz. "Sadece Bilgi" önceliğinde
+                                                takip otomatik kapatılır.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 5. girdi türü: password (Talep takip şifresi ve şifre tekrar doğrulaması) -->
+                                    <div class="col-md-6" id="iletisim_sifre_alan1">
+                                        <label for="iletisim_sifre" class="form-label fw-semibold small">
+                                            Talep Takip Şifresi <span class="text-danger">*</span>
+                                        </label>
+                                        <!-- input-group has-validation: göz butonu ve doğrulama hata mesajını beraber düzgün hizalar -->
+                                        <div class="input-group has-validation">
+                                            <input type="password" id="iletisim_sifre" name="takip_sifre"
+                                                class="form-control IletisimInput" placeholder="En az 6 karakter"
+                                                minlength="6" required>
+                                            <!-- Şifre görünürlüğünü açıp kapatan göz butonu (#sifre_goster_btn js/iletisim.js tarafından dinlenir) -->
+                                            <button type="button" id="sifre_goster_btn" class="btn IletisimGozBtn"
+                                                aria-label="Şifreyi göster veya gizle">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <div id="hata_sifre" class="invalid-feedback">
+                                                Şifre en az 6 karakter olmalıdır.
+                                            </div>
+                                        </div>
+                                        <!-- Kutunun altındaki kısa yardım metni (.IletisimYardimMetin iletisim.css) -->
+                                        <div class="form-text small IletisimYardimMetin">
+                                            Talebinizin durumunu sorgulamak için belirleyin.
+                                        </div>
+                                    </div>
+
+                                    <!-- Şifre tekrar kutusu: ilk şifreyle eşleşip eşleşmediği js/iletisim.js ile kontrol edilir -->
+                                    <div class="col-md-6" id="iletisim_sifre_alan2">
+                                        <label for="iletisim_sifre_tekrar" class="form-label fw-semibold small">
+                                            Takip Şifresi (Tekrar) <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group has-validation">
+                                            <input type="password" id="iletisim_sifre_tekrar" name="takip_sifre_tekrar"
+                                                class="form-control IletisimInput" placeholder="Şifreyi tekrar girin"
+                                                minlength="6" required>
+                                            <button type="button" id="sifre_tekrar_goster_btn"
+                                                class="btn IletisimGozBtn"
+                                                aria-label="Tekrar şifresini göster veya gizle">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <div id="hata_sifre_tekrar" class="invalid-feedback">
+                                                Şifreler birbiriyle eşleşmiyor.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 6. girdi türü: textarea (Mesaj kutusu ve sağ üstünde canlı karakter sayacı) -->
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="iletisim_mesaj" class="form-label fw-semibold small mb-0">
+                                                Mesajınız <span class="text-danger">*</span>
+                                            </label>
+                                            <!-- Kullanıcı yazdıkça js/iletisim.js tarafından güncellenen karakter sayacı -->
+                                            <small id="mesaj_karakter_sayaci" class="opacity-75">0 / 500</small>
+                                        </div>
+                                        <textarea id="iletisim_mesaj" name="mesaj" rows="5" maxlength="500"
+                                            class="form-control IletisimInput"
+                                            placeholder="Mesajınızı detaylı şekilde yazabilirsiniz (en az 15 karakter)..."
+                                            required></textarea>
+                                        <div id="hata_mesaj" class="invalid-feedback">
+                                            Mesajınız en az 15 karakter uzunluğunda olmalıdır.
+                                        </div>
+                                    </div>
+
+                                    <!-- 7. girdi türü: checkbox (İletişim / KVKK onay kutusu) -->
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="iletisim_onay" required>
+                                            <label class="form-check-label small" for="iletisim_onay">
+                                                Paylaştığım iletişim bilgilerinin yalnızca bu talebe yanıt vermek
+                                                amacıyla kullanılmasını onaylıyorum. <span class="text-danger">*</span>
+                                            </label>
+                                            <div id="hata_onay" class="invalid-feedback">
+                                                Devam etmek için onay kutusunu işaretlemelisiniz.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Form aksiyon butonları: gönderme ve formu temizleme -->
+                                    <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                                        <!-- Ana gönder butonu (.IletisimGonderBtn iletisim.css) -->
+                                        <button type="submit" class="btn px-4 py-2 fw-bold IletisimGonderBtn">
+                                            <i class="bi bi-send-fill me-2"></i>Mesajı Gönder
+                                        </button>
+                                        <!-- Reset butonu: alanları boşaltır, js/iletisim.js doğrulama renklerini ve sayacı da sıfırlar -->
+                                        <button type="reset" id="iletisim_temizle_btn"
+                                            class="btn px-4 py-2 fw-semibold IletisimTemizleBtn">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Temizle
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </form>
                         </div>
 
                         <!-- 2. Sekme: Talep Durumu Sorgula paneli -->
-                        <div id="iletisim_takip_panel" class="d-none" role="tabpanel" aria-labelledby="tab_talep_sorgula">
+                        <div id="iletisim_takip_panel" class="d-none" role="tabpanel"
+                            aria-labelledby="tab_talep_sorgula">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                                 <h2 class="h4 fw-bold mb-0">
                                     <i class="bi bi-search-heart me-2"></i>Talep Durumu Sorgula
@@ -281,7 +297,9 @@
                                 <span class="badge rounded-pill px-3 py-2 IletisimRozet">Anlık Durum &amp; Yanıt</span>
                             </div>
                             <p class="small opacity-75 mb-4">
-                                İletişim talebinizi oluştururken belirlediğiniz takip şifresi ve size verilen <strong>Talep Kodu</strong> (veya e-posta adresiniz) ile talebinizin güncel durumunu ve admin yanıtlarını görüntüleyebilirsiniz.
+                                İletişim talebinizi oluştururken belirlediğiniz takip şifresi ve size verilen
+                                <strong>Talep Kodu</strong> (veya e-posta adresiniz) ile talebinizin güncel durumunu ve
+                                admin yanıtlarını görüntüleyebilirsiniz.
                             </p>
 
                             <div id="takip_sorgu_uyari" class="alert d-none mb-4" role="alert"></div>
@@ -300,9 +318,11 @@
                                             Talep Takip Şifresi <span class="text-danger">*</span>
                                         </label>
                                         <div class="input-group">
-                                            <input type="password" id="takip_sorgu_sifre" class="form-control IletisimInput"
+                                            <input type="password" id="takip_sorgu_sifre"
+                                                class="form-control IletisimInput"
                                                 placeholder="Belirlediğiniz takip şifresi" required>
-                                            <button type="button" id="takip_sorgu_goz_btn" class="btn IletisimGozBtn" aria-label="Şifreyi göster veya gizle">
+                                            <button type="button" id="takip_sorgu_goz_btn" class="btn IletisimGozBtn"
+                                                aria-label="Şifreyi göster veya gizle">
                                                 <i class="bi bi-eye"></i>
                                             </button>
                                         </div>
@@ -342,7 +362,8 @@
                                 </span>
                                 <div>
                                     <div class="fw-bold">Adres</div>
-                                    <div class="opacity-75">Kırklareli Üniversitesi, Mühendislik Fakültesi, Yazılım Mühendisliği Bölümü, Kayalı Kampüsü</div>
+                                    <div class="opacity-75">Kırklareli Üniversitesi, Mühendislik Fakültesi, Yazılım
+                                        Mühendisliği Bölümü, Kayalı Kampüsü</div>
                                 </div>
                             </li>
 
@@ -382,15 +403,17 @@
                             <!-- 1. SSS sorusu -->
                             <div class="accordion-item bg-transparent">
                                 <h3 class="accordion-header">
-                                    <button class="accordion-button collapsed bg-transparent fw-semibold small" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#sss_cevap_1"
+                                    <button class="accordion-button collapsed bg-transparent fw-semibold small"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#sss_cevap_1"
                                         aria-expanded="false" aria-controls="sss_cevap_1">
                                         Haber önerisi nasıl gönderebilirim?
                                     </button>
                                 </h3>
-                                <div id="sss_cevap_1" class="accordion-collapse collapse" data-bs-parent="#iletisim_sss_accordion">
+                                <div id="sss_cevap_1" class="accordion-collapse collapse"
+                                    data-bs-parent="#iletisim_sss_accordion">
                                     <div class="accordion-body small opacity-75 pt-0">
-                                        Formdaki konu alanından "Haber / İçerik Önerisi" seçeneğini seçip kaynak bağlantısıyla birlikte mesajınızı gönderebilirsiniz.
+                                        Formdaki konu alanından "Haber / İçerik Önerisi" seçeneğini seçip kaynak
+                                        bağlantısıyla birlikte mesajınızı gönderebilirsiniz.
                                     </div>
                                 </div>
                             </div>
@@ -398,15 +421,17 @@
                             <!-- 2. SSS sorusu -->
                             <div class="accordion-item bg-transparent">
                                 <h3 class="accordion-header">
-                                    <button class="accordion-button collapsed bg-transparent fw-semibold small" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#sss_cevap_2"
+                                    <button class="accordion-button collapsed bg-transparent fw-semibold small"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#sss_cevap_2"
                                         aria-expanded="false" aria-controls="sss_cevap_2">
                                         Mesajlara ne kadar sürede dönüş yapılıyor?
                                     </button>
                                 </h3>
-                                <div id="sss_cevap_2" class="accordion-collapse collapse" data-bs-parent="#iletisim_sss_accordion">
+                                <div id="sss_cevap_2" class="accordion-collapse collapse"
+                                    data-bs-parent="#iletisim_sss_accordion">
                                     <div class="accordion-body small opacity-75 pt-0">
-                                        Editör ekibimiz hafta içi gönderilen tüm mesajlara genellikle 24 saat içinde e-posta üzerinden yanıt vermektedir.
+                                        Editör ekibimiz hafta içi gönderilen tüm mesajlara genellikle 24 saat içinde
+                                        e-posta üzerinden yanıt vermektedir.
                                     </div>
                                 </div>
                             </div>
@@ -414,15 +439,18 @@
                             <!-- 3. SSS sorusu -->
                             <div class="accordion-item bg-transparent">
                                 <h3 class="accordion-header">
-                                    <button class="accordion-button collapsed bg-transparent fw-semibold small" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#sss_cevap_3"
+                                    <button class="accordion-button collapsed bg-transparent fw-semibold small"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#sss_cevap_3"
                                         aria-expanded="false" aria-controls="sss_cevap_3">
                                         Talep takip şifresi ne işe yarar?
                                     </button>
                                 </h3>
-                                <div id="sss_cevap_3" class="accordion-collapse collapse" data-bs-parent="#iletisim_sss_accordion">
+                                <div id="sss_cevap_3" class="accordion-collapse collapse"
+                                    data-bs-parent="#iletisim_sss_accordion">
                                     <div class="accordion-body small opacity-75 pt-0">
-                                        Talep gönderirken takip seçeneği açıksa size özel bir Talep Kodu üretilir. Üstteki "Talep Durumu Sorgula" sekmesinden kodunuz ve belirlediğiniz şifreyle talebinizin durumunu ve admin yanıtlarını görebilirsiniz.
+                                        Talep gönderirken takip seçeneği açıksa size özel bir Talep Kodu üretilir.
+                                        Üstteki "Talep Durumu Sorgula" sekmesinden kodunuz ve belirlediğiniz şifreyle
+                                        talebinizin durumunu ve admin yanıtlarını görebilirsiniz.
                                     </div>
                                 </div>
                             </div>
@@ -442,10 +470,12 @@
     <!-- Form başarıyla gönderilince js/iletisim.js tarafından sağ altta gösterilen Bootstrap Toast bildirimi -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3 ToastKatman">
         <!-- .IletisimToast temaya göre arka planı ve sol vurgu şeridini verir -->
-        <div id="iletisim_bildirim_toast" class="toast IletisimToast" role="status" aria-live="polite" aria-atomic="true">
+        <div id="iletisim_bildirim_toast" class="toast IletisimToast" role="status" aria-live="polite"
+            aria-atomic="true">
             <div class="d-flex align-items-center">
                 <div id="iletisim_toast_metin" class="toast-body fw-semibold small"></div>
-                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Bildirimi kapat"></button>
             </div>
         </div>
     </div>

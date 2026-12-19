@@ -10,13 +10,15 @@
     <meta name="description" content="Tekno Bilim Dünyası giriş yap sayfası">
     <title>Giriş Yap | Tekno Bilim Dünyası</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/giris.css">
 
     <!-- Bootstrap, jQuery ve giriş sayfası oturum doğrulama scriptleri -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        defer></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
@@ -38,12 +40,15 @@
                 <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
                     <section class="GirisKarti p-4 p-sm-5" aria-labelledby="giris-baslik">
                         <div class="text-center mb-4">
-                            <span class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3" aria-hidden="true">
+                            <span
+                                class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3"
+                                aria-hidden="true">
                                 <i class="bi bi-person-lock fs-3"></i>
                             </span>
                             <div class="small text-uppercase fw-bold GirisUstBaslik mb-2">Tekno Bilim Dünyası</div>
                             <h1 id="giris-baslik" class="h2 fw-bold mb-2">Hesabına giriş yap</h1>
-                            <p class="GirisAciklama mb-0">Devam etmek için e-posta adresini (veya kullanıcı adını) ve şifreni gir.</p>
+                            <p class="GirisAciklama mb-0">Devam etmek için e-posta adresini (veya kullanıcı adını) ve
+                                şifreni gir.</p>
                         </div>
 
                         <!-- Giriş sonuç uyarı alanı -->
@@ -51,22 +56,29 @@
 
                         <form id="girisFormu" novalidate>
                             <div class="mb-3">
-                                <label for="girisEposta" class="form-label fw-semibold">E-posta adresi veya kullanıcı adı</label>
+                                <label for="girisEposta" class="form-label fw-semibold">E-posta adresi veya kullanıcı
+                                    adı</label>
                                 <div class="input-group has-validation">
-                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope"
+                                            aria-hidden="true"></i></span>
                                     <input id="girisEposta" name="eposta" type="text" class="form-control GirisInput"
-                                        placeholder="ornek@eposta.com" autocomplete="username" required aria-describedby="epostaHata">
-                                    <div id="epostaHata" class="invalid-feedback">E-posta adresini veya kullanıcı adını gir.</div>
+                                        placeholder="ornek@eposta.com" autocomplete="username" required
+                                        aria-describedby="epostaHata">
+                                    <div id="epostaHata" class="invalid-feedback">E-posta adresini veya kullanıcı adını
+                                        gir.</div>
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label for="girisSifre" class="form-label fw-semibold">Şifre</label>
                                 <div class="input-group has-validation">
-                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                                    <span class="input-group-text GirisInputIkon"><i class="bi bi-lock"
+                                            aria-hidden="true"></i></span>
                                     <input id="girisSifre" name="sifre" type="password" class="form-control GirisInput"
-                                        placeholder="Şifreni gir" autocomplete="current-password" minlength="6" required aria-describedby="sifreHata">
-                                    <button id="sifreGosterButon" class="btn GirisSifreButon" type="button" aria-label="Şifreyi göster" aria-pressed="false">
+                                        placeholder="Şifreni gir" autocomplete="current-password" minlength="6" required
+                                        aria-describedby="sifreHata">
+                                    <button id="sifreGosterButon" class="btn GirisSifreButon" type="button"
+                                        aria-label="Şifreyi göster" aria-pressed="false">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </button>
                                     <div id="sifreHata" class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
@@ -78,11 +90,14 @@
                                     <input class="form-check-input" type="checkbox" id="beniHatirla">
                                     <label for="beniHatirla" class="form-check-label small">E-postamı hatırla</label>
                                 </div>
-                                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Yerel Oturum</span>
+                                <span class="GirisGuvenlikNotu small"><i class="bi bi-shield-check me-1"
+                                        aria-hidden="true"></i> Yerel Oturum</span>
                             </div>
 
                             <!-- Giriş formunu doğrulayarak oturumu başlatan gönderme butonu -->
-                            <button class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3" type="submit">
+                            <button
+                                class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3"
+                                type="submit">
                                 Giriş Yap <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </button>
                         </form>
@@ -94,7 +109,8 @@
                                 <a href="pages/kayit.html" class="fw-bold AuthGecisLink ms-1">Hemen Kayıt Ol</a>
                             </p>
                             <div>
-                                <a href="index.html" class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none">
+                                <a href="index.html"
+                                    class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none">
                                     <i class="bi bi-arrow-left" aria-hidden="true"></i> Ana Sayfaya Dön
                                 </a>
                             </div>
@@ -113,7 +129,8 @@
         <div id="girisBildirim" class="toast GirisToast" role="status" aria-live="polite" aria-atomic="true">
             <div class="d-flex align-items-center">
                 <div id="girisBildirimMetni" class="toast-body fw-semibold small"></div>
-                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Bildirimi kapat"></button>
             </div>
         </div>
     </div>

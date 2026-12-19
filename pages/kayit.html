@@ -10,13 +10,15 @@
     <meta name="description" content="Tekno Bilim Dünyası yeni üyelik ve kayıt ol sayfası">
     <title>Kayıt Ol | Tekno Bilim Dünyası</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/giris.css">
 
     <!-- Bootstrap, jQuery ve yeni üyelik kayıt doğrulama scriptleri -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        defer></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous" defer></script>
     <script src="js/varsayilan-veriler.js" defer></script>
     <script src="js/veri-yoneticisi.js" defer></script>
@@ -38,12 +40,15 @@
                 <div class="col-12 col-sm-11 col-md-9 col-lg-7 col-xl-6">
                     <section class="GirisKarti p-4 p-sm-5" aria-labelledby="kayit-baslik">
                         <div class="text-center mb-4">
-                            <span class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3" aria-hidden="true">
+                            <span
+                                class="GirisAmblem d-inline-flex justify-content-center align-items-center rounded-circle mb-3"
+                                aria-hidden="true">
                                 <i class="bi bi-person-plus-fill fs-3"></i>
                             </span>
                             <div class="small text-uppercase fw-bold GirisUstBaslik mb-2">Tekno Bilim Dünyası</div>
                             <h1 id="kayit-baslik" class="h2 fw-bold mb-2">Yeni Hesap Oluştur</h1>
-                            <p class="GirisAciklama mb-0">Haberlere yorum yapmak ve içerikleri takip etmek için ücretsiz kayıt ol.</p>
+                            <p class="GirisAciklama mb-0">Haberlere yorum yapmak ve içerikleri takip etmek için ücretsiz
+                                kayıt ol.</p>
                         </div>
 
                         <!-- Form sonucu uyarı alanı -->
@@ -55,10 +60,13 @@
                                 <div class="col-md-6">
                                     <label for="kayitAdSoyad" class="form-label fw-semibold">Ad Soyad</label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-person" aria-hidden="true"></i></span>
-                                        <input id="kayitAdSoyad" name="adSoyad" type="text" class="form-control GirisInput"
-                                            placeholder="Örn: Zeynep Kaya" autocomplete="name" required>
-                                        <div id="adSoyadHata" class="invalid-feedback">Ad soyad en az 3 karakter olmalıdır.</div>
+                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-person"
+                                                aria-hidden="true"></i></span>
+                                        <input id="kayitAdSoyad" name="adSoyad" type="text"
+                                            class="form-control GirisInput" placeholder="Örn: Zeynep Kaya"
+                                            autocomplete="name" required>
+                                        <div id="adSoyadHata" class="invalid-feedback">Ad soyad en az 3 karakter
+                                            olmalıdır.</div>
                                     </div>
                                 </div>
 
@@ -66,10 +74,13 @@
                                 <div class="col-md-6">
                                     <label for="kayitKullaniciAdi" class="form-label fw-semibold">Kullanıcı Adı</label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-at" aria-hidden="true"></i></span>
-                                        <input id="kayitKullaniciAdi" name="kullaniciAdi" type="text" class="form-control GirisInput"
-                                            placeholder="zeynepkaya" autocomplete="username" required>
-                                        <div id="kullaniciAdiHata" class="invalid-feedback">En az 3 karakter (harf, rakam, . veya _) girin.</div>
+                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-at"
+                                                aria-hidden="true"></i></span>
+                                        <input id="kayitKullaniciAdi" name="kullaniciAdi" type="text"
+                                            class="form-control GirisInput" placeholder="zeynepkaya"
+                                            autocomplete="username" required>
+                                        <div id="kullaniciAdiHata" class="invalid-feedback">En az 3 karakter (harf,
+                                            rakam, . veya _) girin.</div>
                                     </div>
                                 </div>
 
@@ -77,10 +88,13 @@
                                 <div class="col-12">
                                     <label for="kayitEposta" class="form-label fw-semibold">E-posta Adresi</label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-                                        <input id="kayitEposta" name="eposta" type="email" class="form-control GirisInput"
-                                            placeholder="ornek@eposta.com" autocomplete="email" inputmode="email" required>
-                                        <div id="kayitEpostaHata" class="invalid-feedback">Geçerli bir e-posta adresi girin.</div>
+                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-envelope"
+                                                aria-hidden="true"></i></span>
+                                        <input id="kayitEposta" name="eposta" type="email"
+                                            class="form-control GirisInput" placeholder="ornek@eposta.com"
+                                            autocomplete="email" inputmode="email" required>
+                                        <div id="kayitEpostaHata" class="invalid-feedback">Geçerli bir e-posta adresi
+                                            girin.</div>
                                     </div>
                                 </div>
 
@@ -88,20 +102,25 @@
                                 <div class="col-md-6">
                                     <label for="kayitSifre" class="form-label fw-semibold">Şifre</label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                                        <input id="kayitSifre" name="sifre" type="password" class="form-control GirisInput"
-                                            placeholder="En az 6 karakter" autocomplete="new-password" minlength="6" required>
-                                        <button id="kayitSifreGosterBtn" class="btn GirisSifreButon" type="button" aria-label="Şifreyi göster" aria-pressed="false">
+                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-lock"
+                                                aria-hidden="true"></i></span>
+                                        <input id="kayitSifre" name="sifre" type="password"
+                                            class="form-control GirisInput" placeholder="En az 6 karakter"
+                                            autocomplete="new-password" minlength="6" required>
+                                        <button id="kayitSifreGosterBtn" class="btn GirisSifreButon" type="button"
+                                            aria-label="Şifreyi göster" aria-pressed="false">
                                             <i class="bi bi-eye" aria-hidden="true"></i>
                                         </button>
-                                        <div id="kayitSifreHata" class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+                                        <div id="kayitSifreHata" class="invalid-feedback">Şifre en az 6 karakter
+                                            olmalıdır.</div>
                                     </div>
                                     <!-- Canlı şifre gücü göstergesi -->
                                     <div class="mt-2">
                                         <div class="SifreGucCubuk">
                                             <div id="sifreGucDolgu" class="SifreGucDolgu"></div>
                                         </div>
-                                        <small id="sifreGucMetin" class="GirisAciklama d-block mt-1">Şifre gücü: Henüz girilmedi</small>
+                                        <small id="sifreGucMetin" class="GirisAciklama d-block mt-1">Şifre gücü: Henüz
+                                            girilmedi</small>
                                     </div>
                                 </div>
 
@@ -109,19 +128,24 @@
                                 <div class="col-md-6">
                                     <label for="kayitSifreTekrar" class="form-label fw-semibold">Şifre (Tekrar)</label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
-                                        <input id="kayitSifreTekrar" name="sifreTekrar" type="password" class="form-control GirisInput"
-                                            placeholder="Şifreni tekrar gir" autocomplete="new-password" minlength="6" required>
-                                        <button id="kayitSifreTekrarGosterBtn" class="btn GirisSifreButon" type="button" aria-label="Tekrar şifresini göster" aria-pressed="false">
+                                        <span class="input-group-text GirisInputIkon"><i class="bi bi-lock-fill"
+                                                aria-hidden="true"></i></span>
+                                        <input id="kayitSifreTekrar" name="sifreTekrar" type="password"
+                                            class="form-control GirisInput" placeholder="Şifreni tekrar gir"
+                                            autocomplete="new-password" minlength="6" required>
+                                        <button id="kayitSifreTekrarGosterBtn" class="btn GirisSifreButon" type="button"
+                                            aria-label="Tekrar şifresini göster" aria-pressed="false">
                                             <i class="bi bi-eye" aria-hidden="true"></i>
                                         </button>
-                                        <div id="kayitSifreTekrarHata" class="invalid-feedback">Girdiğiniz şifreler birbiriyle eşleşmiyor.</div>
+                                        <div id="kayitSifreTekrarHata" class="invalid-feedback">Girdiğiniz şifreler
+                                            birbiriyle eşleşmiyor.</div>
                                     </div>
                                 </div>
 
                                 <!-- Favori Kategori -->
                                 <div class="col-12">
-                                    <label for="kayitIlgiAlani" class="form-label fw-semibold">İlgi Duyduğun Kategori</label>
+                                    <label for="kayitIlgiAlani" class="form-label fw-semibold">İlgi Duyduğun
+                                        Kategori</label>
                                     <select id="kayitIlgiAlani" name="ilgiAlani" class="form-select GirisInput">
                                         <option value="yapay-zeka">Yapay Zeka</option>
                                     </select>
@@ -132,14 +156,18 @@
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="kayitKosulOnay" required>
                                         <label for="kayitKosulOnay" class="form-check-label small">
-                                            Üyelik bilgilerimin yalnızca tarayıcı belleğinde (ön yüz demo verisi olarak) saklanmasını kabul ediyorum.
+                                            Üyelik bilgilerimin yalnızca tarayıcı belleğinde (ön yüz demo verisi olarak)
+                                            saklanmasını kabul ediyorum.
                                         </label>
-                                        <div id="kayitOnayHata" class="invalid-feedback">Devam etmek için onay kutusunu işaretlemelisiniz.</div>
+                                        <div id="kayitOnayHata" class="invalid-feedback">Devam etmek için onay kutusunu
+                                            işaretlemelisiniz.</div>
                                     </div>
                                 </div>
 
                                 <div class="col-12 pt-1">
-                                    <button class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3" type="submit">
+                                    <button
+                                        class="btn GirisGonderButon w-100 d-flex align-items-center justify-content-center gap-2 fw-bold py-3"
+                                        type="submit">
                                         Kayıt Ol <i class="bi bi-check2-circle" aria-hidden="true"></i>
                                     </button>
                                 </div>
@@ -153,7 +181,8 @@
                                 <a href="pages/giris.html" class="fw-bold AuthGecisLink ms-1">Giriş Yap</a>
                             </p>
                             <div>
-                                <a href="index.html" class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none">
+                                <a href="index.html"
+                                    class="GirisAnaSayfaLink d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none">
                                     <i class="bi bi-arrow-left" aria-hidden="true"></i> Ana Sayfaya Dön
                                 </a>
                             </div>
@@ -172,7 +201,8 @@
         <div id="kayitBildirim" class="toast GirisToast" role="status" aria-live="polite" aria-atomic="true">
             <div class="d-flex align-items-center">
                 <div id="kayitBildirimMetni" class="toast-body fw-semibold small"></div>
-                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Bildirimi kapat"></button>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Bildirimi kapat"></button>
             </div>
         </div>
     </div>

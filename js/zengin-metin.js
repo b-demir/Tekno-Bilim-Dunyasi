@@ -1054,7 +1054,7 @@
             if (!editEl) return editEl;
             const baslangicDeger = secenekler.deger || "";
             const placeholder = secenekler.placeholder || "";
-            const onDegis = typeof secenekler.onDegis === "function" ? secenekler.onDegis : () => {};
+            const onDegis = typeof secenekler.onDegis === "function" ? secenekler.onDegis : () => { };
 
             editEl.contentEditable = "true";
             editEl.setAttribute("role", "textbox");

@@ -83,15 +83,15 @@
     flex-wrap: nowrap;
 }
 
-.AdminNavbarWrap.NavbarDinamikMobil > .d-none.d-xl-block {
+.AdminNavbarWrap.NavbarDinamikMobil>.d-none.d-xl-block {
     display: none !important;
 }
 
-.AdminNavbarWrap.NavbarDinamikMobil > .d-xl-none.AdminMobilBar {
+.AdminNavbarWrap.NavbarDinamikMobil>.d-xl-none.AdminMobilBar {
     display: block !important;
 }
 
-.AdminNavbarWrap.NavbarOlcumModu > .d-none.d-xl-block {
+.AdminNavbarWrap.NavbarOlcumModu>.d-none.d-xl-block {
     display: block !important;
     visibility: hidden !important;
     position: absolute !important;

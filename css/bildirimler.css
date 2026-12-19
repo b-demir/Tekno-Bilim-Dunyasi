@@ -160,7 +160,7 @@
     }
 
     /* Bildirimler sayfasındaki yazar ataması bildirimlerinde sol sütun görsel kutusunu oluşturur */
-.BildirimYazarGorselKutu {
+    .BildirimYazarGorselKutu {
         height: 170px;
     }
 }

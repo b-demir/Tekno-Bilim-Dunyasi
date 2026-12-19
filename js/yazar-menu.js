@@ -335,7 +335,7 @@
                 document.addEventListener(olay, navbarKontrolPlanla);
             });
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(navbarKontrolPlanla).catch(() => {});
+                document.fonts.ready.then(navbarKontrolPlanla).catch(() => { });
             }
         }
 
